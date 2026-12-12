@@ -13,9 +13,11 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.linear.triton_cosformer import (TritonCosformerAttention,
-                                                   inject_triton_cosformer,
-                                                   triton_cosformer_attention)
+from neuralops.attentions.linear.triton_cosformer import (
+    TritonCosformerAttention,
+    inject_triton_cosformer,
+    triton_cosformer_attention,
+)
 
 
 def test_triton_cosformer_config_handling():
@@ -77,10 +79,13 @@ def test_triton_cosformer_attention_masking():
     attn = TritonCosformerAttention(embed_dim=D, num_heads=4, is_decoder=True)
     x = torch.randn(B, N, D, requires_grad=True)
 
-    mask = torch.tensor([
-        [1, 1, 1, 1, 1, 1, 1, 1],
-        [1, 1, 1, 1, 1, 0, 0, 0],
-    ], dtype=torch.float32)
+    mask = torch.tensor(
+        [
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 0, 0, 0],
+        ],
+        dtype=torch.float32,
+    )
 
     out, _ = attn(x, attention_mask=mask)
     assert out.shape == (B, N, D)
@@ -106,7 +111,8 @@ def test_triton_cosformer_clean_autograd():
         loss.backward()
 
         double_bwd_warnings = [
-            str(item.message) for item in w
+            str(item.message)
+            for item in w
             if "double" in str(item.message).lower() or "graph" in str(item.message).lower()
         ]
         assert len(double_bwd_warnings) == 0, f"Unexpected autograd warnings: {double_bwd_warnings}"
@@ -172,6 +178,7 @@ def test_triton_cosformer_weight_copy_multi_arch():
 
 def test_triton_cosformer_injection_pipeline():
     """Verify inject_triton_cosformer installs cleanly into a model with attention layers."""
+
     class DummyBlock(nn.Module):
         def __init__(self):
             super().__init__()

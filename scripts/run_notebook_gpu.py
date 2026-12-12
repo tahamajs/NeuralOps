@@ -10,6 +10,7 @@ Stand-alone GPU Notebook Runner without jupyter/nbconvert dependencies.
 Executes code cells in sequence on GPU-3090-1, collects outputs/errors,
 and saves the executed notebook into results/notebooks_executed/.
 """
+
 import sys
 import os
 import io
@@ -43,8 +44,10 @@ os.chdir(project_root)
 os.environ["MPLBACKEND"] = "Agg"
 try:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     plt.show = lambda *args, **kwargs: None
 except Exception:
     pass
@@ -77,6 +80,7 @@ try:
 
     # Patch F.scaled_dot_product_attention if missing (PyTorch < 2.0)
     if not hasattr(F, "scaled_dot_product_attention"):
+
         def scaled_dot_product_attention(query, key, value, attn_mask=None, dropout_p=0.0, is_causal=False, scale=None):
             L, S = query.size(-2), key.size(-2)
             scale_factor = 1.0 / math.sqrt(query.size(-1)) if scale is None else scale
@@ -96,10 +100,12 @@ try:
             if dropout_p > 0.0:
                 attn_weight = torch.dropout(attn_weight, dropout_p, train=True)
             return attn_weight @ value
+
         F.scaled_dot_product_attention = scaled_dot_product_attention
 
     # Patch nn.Transformer.generate_square_subsequent_mask for device kwarg
     _orig_gen_mask = nn.Transformer.generate_square_subsequent_mask
+
     def _safe_gen_mask(sz, device=None, dtype=None):
         try:
             if device is not None and dtype is not None:
@@ -114,10 +120,12 @@ try:
             if dtype is not None:
                 m = m.to(dtype)
             return m
+
     nn.Transformer.generate_square_subsequent_mask = staticmethod(_safe_gen_mask)
 
     # Patch torch.load for weights_only kwarg in older PyTorch
     _orig_load = torch.load
+
     def _safe_load(*args, **kwargs):
         try:
             return _orig_load(*args, **kwargs)
@@ -126,6 +134,7 @@ try:
                 kwargs.pop("weights_only", None)
                 return _orig_load(*args, **kwargs)
             raise
+
     torch.load = _safe_load
 
 except ImportError:
@@ -141,10 +150,10 @@ try:
     def _clean_latex_math(s):
         if not isinstance(s, str):
             return s
-        s = re.sub(r'\\(?:text|mbox|mathrm|mathbf)\{([^}]*)\}', r'\1', s)
-        s = re.sub(r'\\ge\b', r'\\geq', s)
-        s = re.sub(r'\\le\b', r'\\leq', s)
-        s = re.sub(r'\\[,:;!]', r' ', s)
+        s = re.sub(r"\\(?:text|mbox|mathrm|mathbf)\{([^}]*)\}", r"\1", s)
+        s = re.sub(r"\\ge\b", r"\\geq", s)
+        s = re.sub(r"\\le\b", r"\\leq", s)
+        s = re.sub(r"\\[,:;!]", r" ", s)
         return s
 
     def _safe_parse(self, s, *args, **kwargs):
@@ -162,11 +171,14 @@ try:
 except ImportError:
     pass
 
+
 class DummyIPython:
     def run_line_magic(self, *args, **kwargs):
         return None
+
     def system(self, *args, **kwargs):
         return None
+
 
 def execute_notebook(nb_path, out_path):
     print("=" * 80)
@@ -194,12 +206,14 @@ def execute_notebook(nb_path, out_path):
 
     try:
         import matplotlib.pyplot as plt
+
         exec_globals["plt"] = plt
     except Exception:
         pass
 
     try:
         import numpy as np
+
         exec_globals["np"] = np
     except Exception:
         pass
@@ -208,6 +222,7 @@ def execute_notebook(nb_path, out_path):
         import torch
         import torch.nn as nn
         import torch.nn.functional as F
+
         exec_globals["torch"] = torch
         exec_globals["nn"] = nn
         exec_globals["F"] = F
@@ -241,12 +256,12 @@ def execute_notebook(nb_path, out_path):
         exec_code = "\n".join(clean_lines)
 
         # Register code in linecache so inspect.getsource works for Triton JIT & reflection
-        cell_filename = f"<notebook_{os.path.basename(nb_path)}_cell_{idx+1}>"
+        cell_filename = f"<notebook_{os.path.basename(nb_path)}_cell_{idx + 1}>"
         linecache.cache[cell_filename] = (
             len(exec_code),
             None,
             [line + "\n" for line in exec_code.splitlines()],
-            cell_filename
+            cell_filename,
         )
 
         stdout_buf = io.StringIO()
@@ -272,17 +287,9 @@ def execute_notebook(nb_path, out_path):
         err_txt = stderr_buf.getvalue()
 
         if out_txt:
-            cell_outputs.append({
-                "output_type": "stream",
-                "name": "stdout",
-                "text": out_txt.splitlines(True)
-            })
+            cell_outputs.append({"output_type": "stream", "name": "stdout", "text": out_txt.splitlines(True)})
         if err_txt:
-            cell_outputs.append({
-                "output_type": "stream",
-                "name": "stderr",
-                "text": err_txt.splitlines(True)
-            })
+            cell_outputs.append({"output_type": "stream", "name": "stderr", "text": err_txt.splitlines(True)})
 
         cell["outputs"] = cell_outputs
         cell["execution_count"] = total_code_cells
@@ -298,11 +305,14 @@ def execute_notebook(nb_path, out_path):
         json.dump(nb_data, f, indent=1)
 
     print("-" * 80)
-    print("Completed: {} | Code Cells: {} (Passed: {}, Failed: {})".format(
-        os.path.basename(nb_path), total_code_cells, passed_cells, failed_cells
-    ))
+    print(
+        "Completed: {} | Code Cells: {} (Passed: {}, Failed: {})".format(
+            os.path.basename(nb_path), total_code_cells, passed_cells, failed_cells
+        )
+    )
     print("Saved to: {}\n".format(out_path))
     return passed_cells, failed_cells
+
 
 def main():
     if len(sys.argv) < 2:
@@ -317,6 +327,7 @@ def main():
         out_path = os.path.join(out_dir, os.path.basename(nb_path))
 
     execute_notebook(nb_path, out_path)
+
 
 if __name__ == "__main__":
     main()

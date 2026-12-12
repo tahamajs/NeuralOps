@@ -68,7 +68,7 @@ def test_paged_attention_parity_across_shapes_and_seeds() -> None:
                     k_tok = torch.randn(num_heads, head_dim, device=device, dtype=torch.float32)
                     v_tok = torch.randn(num_heads, head_dim, device=device, dtype=torch.float32)
                     cache.append_token(b, k_tok, v_tok)
-                
+
                 blocks = cache.block_tables[b]
                 block_table_list.append(blocks + [0] * (num_blocks_per_seq - len(blocks)))
                 seq_lens_list.append(cur_slen)
@@ -87,9 +87,15 @@ def test_paged_attention_parity_across_shapes_and_seeds() -> None:
 
             # Numerical Precision Gate: max diff < 1e-3
             max_diff = (ref_out - kernel_out).abs().max().item()
-            assert not torch.isnan(kernel_out).any(), f"NaN detected in kernel output at seed {seed}, shape {batch_size}x{seq_len}"
-            assert not torch.isinf(kernel_out).any(), f"Inf detected in kernel output at seed {seed}, shape {batch_size}x{seq_len}"
-            assert max_diff < 1e-3, f"Parity failure: max diff {max_diff} >= 1e-3 at seed {seed}, batch={batch_size}, seq_len={seq_len}"
+            assert not torch.isnan(kernel_out).any(), (
+                f"NaN detected in kernel output at seed {seed}, shape {batch_size}x{seq_len}"
+            )
+            assert not torch.isinf(kernel_out).any(), (
+                f"Inf detected in kernel output at seed {seed}, shape {batch_size}x{seq_len}"
+            )
+            assert max_diff < 1e-3, (
+                f"Parity failure: max diff {max_diff} >= 1e-3 at seed {seed}, batch={batch_size}, seq_len={seq_len}"
+            )
 
 
 def test_paged_attention_causal_mask_verification() -> None:
@@ -113,11 +119,15 @@ def test_paged_attention_causal_mask_verification() -> None:
     # Sequence 0 has 10 tokens, Sequence 1 has 25 tokens
     cache.allocate_sequence(0)
     for _ in range(10):
-        cache.append_token(0, torch.randn(num_heads, head_dim, device=device), torch.randn(num_heads, head_dim, device=device))
+        cache.append_token(
+            0, torch.randn(num_heads, head_dim, device=device), torch.randn(num_heads, head_dim, device=device)
+        )
 
     cache.allocate_sequence(1)
     for _ in range(25):
-        cache.append_token(1, torch.randn(num_heads, head_dim, device=device), torch.randn(num_heads, head_dim, device=device))
+        cache.append_token(
+            1, torch.randn(num_heads, head_dim, device=device), torch.randn(num_heads, head_dim, device=device)
+        )
 
     # Construct block tables with padding
     max_blocks = (25 + block_sz - 1) // block_sz
@@ -129,8 +139,12 @@ def test_paged_attention_causal_mask_verification() -> None:
     q = torch.randn(batch_size, num_heads, head_dim, device=device)
 
     # Reference execution
-    ref_out = paged_attention_reference(q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz)
-    kernel_out = paged_attention_kernel(q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz)
+    ref_out = paged_attention_reference(
+        q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz
+    )
+    kernel_out = paged_attention_kernel(
+        q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz
+    )
 
     diff = (ref_out - kernel_out).abs().max().item()
     assert diff < 1e-3, f"Causal/masked paged attention mismatch: {diff}"
@@ -143,9 +157,13 @@ def test_paged_attention_causal_mask_verification() -> None:
     cache.value_cache[tail_block_seq0, 10:16] = 1e6
 
     # Re-run; output must remain identical within strict numerical tolerance
-    masked_out = paged_attention_reference(q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz)
+    masked_out = paged_attention_reference(
+        q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz
+    )
     causal_leak = (ref_out - masked_out).abs().max().item()
-    assert causal_leak < 1e-5, f"Causal mask leakage: corrupted tail tokens affected attention output (diff: {causal_leak})"
+    assert causal_leak < 1e-5, (
+        f"Causal mask leakage: corrupted tail tokens affected attention output (diff: {causal_leak})"
+    )
 
 
 def test_paged_attention_numerical_stability_and_dtypes() -> None:
@@ -197,7 +215,9 @@ def test_paged_attention_numerical_stability_and_dtypes() -> None:
         assert out.dtype == dtype, f"Output dtype mismatch: expected {dtype}, got {out.dtype}"
 
         # Parity check against reference
-        ref_out = paged_attention_reference(q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz)
+        ref_out = paged_attention_reference(
+            q, cache.key_cache, cache.value_cache, block_tables, seq_lens, block_size=block_sz
+        )
         max_diff = (out.float() - ref_out.float()).abs().max().item()
         tol = 1e-2 if dtype in (torch.float16, torch.bfloat16) else 1e-3
         assert max_diff < tol, f"Numerical parity failure for {dtype}: max diff {max_diff} >= {tol}"

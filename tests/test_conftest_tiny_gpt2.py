@@ -25,6 +25,7 @@ def test_tiny_gpt2_dummy_fixture_explicit(tiny_gpt2_dummy):
 def test_tiny_gpt2_fails_when_transformers_missing(monkeypatch):
     """Verify tiny_gpt2 fixture fails loudly with Skip/ImportError when transformers is missing."""
     import builtins
+
     real_import = builtins.__import__
 
     def mock_import(name, *args, **kwargs):

@@ -135,15 +135,11 @@ def test_phase_067_svd_adapter_weight_inheritance() -> None:
 
     # Check spectral energy preservation (>= 92%)
     spectral_energy = telemetry["spectral_energy_ratio"]
-    assert spectral_energy >= 0.92, (
-        f"DoD Gate failed: Preserved spectral energy {spectral_energy * 100:.2f}% < 92.00%"
-    )
+    assert spectral_energy >= 0.92, f"DoD Gate failed: Preserved spectral energy {spectral_energy * 100:.2f}% < 92.00%"
 
     # Check initial perplexity degradation gate (< 0.15)
     initial_ppl_delta = telemetry["initial_ppl_delta"]
-    assert initial_ppl_delta < 0.15, (
-        f"DoD Gate failed: Initial PPL delta {initial_ppl_delta:.4f} >= 0.15"
-    )
+    assert initial_ppl_delta < 0.15, f"DoD Gate failed: Initial PPL delta {initial_ppl_delta:.4f} >= 0.15"
     assert telemetry["dod_gate_passed"] is True
 
     # Verify initialized shapes and weight consistency

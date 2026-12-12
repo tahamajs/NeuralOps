@@ -12,6 +12,7 @@ Hardware Benchmark Measuring Native CUDA Speedup vs PyTorch Reference on GPU.
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 

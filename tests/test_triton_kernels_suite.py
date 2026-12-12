@@ -16,6 +16,7 @@ Validates:
   5. gqa (grouped query repeat/expansion)
   6. triton_dispatch (correct execution or graceful PyTorch fallback)
 """
+
 from __future__ import annotations
 
 import math
@@ -24,15 +25,20 @@ import pytest
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from neuralops.core.triton_kernels import (HAS_TRITON, gqa,
-                                           gqa_pytorch_fallback, linear_attn,
-                                           linear_attn_pytorch_fallback,
-                                           low_rank, low_rank_pytorch_fallback,
-                                           sparse_attn,
-                                           sparse_attn_pytorch_fallback,
-                                           state_update,
-                                           state_update_pytorch_fallback,
-                                           triton_dispatch)
+from neuralops.core.triton_kernels import (
+    HAS_TRITON,
+    gqa,
+    gqa_pytorch_fallback,
+    linear_attn,
+    linear_attn_pytorch_fallback,
+    low_rank,
+    low_rank_pytorch_fallback,
+    sparse_attn,
+    sparse_attn_pytorch_fallback,
+    state_update,
+    state_update_pytorch_fallback,
+    triton_dispatch,
+)
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 DTYPE = torch.float16 if torch.cuda.is_available() else torch.float32

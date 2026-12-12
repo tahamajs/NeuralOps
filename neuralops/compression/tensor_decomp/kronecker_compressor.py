@@ -77,7 +77,7 @@ class KroneckerLinear(nn.Module):
         if m1 is not None and m2 is not None and n1 is not None and n2 is not None:
             if m1 * m2 != self.out_features or n1 * n2 != self.in_features:
                 raise ValueError(
-                    f"Factor dims mismatch: {m1}*{m2}!={self.out_features} " f"or {n1}*{n2}!={self.in_features}"
+                    f"Factor dims mismatch: {m1}*{m2}!={self.out_features} or {n1}*{n2}!={self.in_features}"
                 )
             self.m1, self.m2 = int(m1), int(m2)
             self.n1, self.n2 = int(n1), int(n2)

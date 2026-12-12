@@ -151,7 +151,9 @@ def test_registry_names_match_expected() -> None:
     if hasattr(ATTENTION_REGISTRY, "load_errors"):
         assert len(ATTENTION_REGISTRY.load_errors()) == 0, f"Attention load errors: {ATTENTION_REGISTRY.load_errors()}"
     if hasattr(COMPRESSOR_REGISTRY, "load_errors"):
-        assert len(COMPRESSOR_REGISTRY.load_errors()) == 0, f"Compressor load errors: {COMPRESSOR_REGISTRY.load_errors()}"
+        assert len(COMPRESSOR_REGISTRY.load_errors()) == 0, (
+            f"Compressor load errors: {COMPRESSOR_REGISTRY.load_errors()}"
+        )
 
 
 def test_all_registered_attentions_subclass_base_attention_or_exempt() -> None:
@@ -197,9 +199,7 @@ def test_experimental_not_counted_as_canonical() -> None:
     ATTENTION_REGISTRY._load_all()
     canonical_keys = ATTENTION_REGISTRY.canonical_keys()
 
-    assert "template_attention" not in canonical_keys, (
-        "template_attention should be an alias, not a canonical key"
-    )
+    assert "template_attention" not in canonical_keys, "template_attention should be an alias, not a canonical key"
 
     experimental_canonicals = {}
     for key in canonical_keys:
@@ -209,8 +209,4 @@ def test_experimental_not_counted_as_canonical() -> None:
             if "layers.experimental" in mod:
                 experimental_canonicals[key] = f"{mod}.{getattr(val, '__name__', str(val))}"
 
-    assert not experimental_canonicals, (
-        f"Found experimental classes registered as canonical: {experimental_canonicals}"
-    )
-
-
+    assert not experimental_canonicals, f"Found experimental classes registered as canonical: {experimental_canonicals}"

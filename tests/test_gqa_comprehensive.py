@@ -9,10 +9,7 @@
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.gqa_attention import (GroupedQueryAttention,
-                                                LoRALinear,
-                                                apply_rotary_pos_emb,
-                                                inject_gqa)
+from neuralops.attentions.gqa_attention import GroupedQueryAttention, LoRALinear, apply_rotary_pos_emb, inject_gqa
 
 
 def test_gqa_standalone():
@@ -25,6 +22,7 @@ def test_gqa_standalone():
     assert block.query.lora_A.grad is not None
     assert block.query.weight.grad is None
 
+
 def test_gqa_copy_weights_and_freezing():
     class DummyAttn(nn.Module):
         def __init__(self):
@@ -33,11 +31,13 @@ def test_gqa_copy_weights_and_freezing():
             self.k_proj = nn.Linear(64, 32)
             self.v_proj = nn.Linear(64, 32)
             self.out_proj = nn.Linear(64, 64)
+
     old = DummyAttn()
     block = GroupedQueryAttention(dim=64, num_heads=4, num_kv_heads=2, pretrained_attn=old, lora_rank=8)
     assert not block.query.weight.requires_grad
     assert block.query.lora_A.requires_grad
     assert block.query.lora_B.requires_grad
+
 
 def test_gqa_odd_dim_rope():
     q = torch.randn(2, 4, 8, 17)
@@ -48,6 +48,7 @@ def test_gqa_odd_dim_rope():
     assert q_out.shape == q.shape
     assert k_out.shape == k.shape
 
+
 def test_gqa_whole_model_injection():
     class MockLayer(nn.Module):
         def __init__(self):
@@ -55,11 +56,13 @@ def test_gqa_whole_model_injection():
             self.attention = nn.Linear(64, 64)
             self.attention.hidden_size = 64
             self.attention.num_heads = 4
+
     class MockModel(nn.Module):
         def __init__(self):
             super().__init__()
             self.transformer = nn.Module()
             self.transformer.h = nn.ModuleList([MockLayer() for _ in range(2)])
+
     model = MockModel()
     res = inject_gqa(model=model, lora_rank=8)
     assert res is not None
@@ -67,6 +70,7 @@ def test_gqa_whole_model_injection():
     x = torch.randn(2, 8, 64)
     out, _ = model.transformer.h[0].attention(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_nested_encoder_bypass():
     block = GroupedQueryAttention(dim=64, num_heads=4, num_kv_heads=2)

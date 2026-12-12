@@ -12,6 +12,7 @@ Example 02: Model Compression Comparison across 4 SVD Factorization Algorithms.
 from __future__ import annotations
 
 import os
+
 os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
 
 import sys
@@ -116,13 +117,15 @@ def run_compression_suite(device: str) -> bool:
             status_str = "PASS" if is_finite else "FAIL"
             all_passed = all_passed and is_finite
 
-            table_rows.append([
-                label,
-                f"{reduction_pct:+.2f}%",
-                f"{energy_pct:.2f}%",
-                f"{frob_err:.4f}",
-                status_str,
-            ])
+            table_rows.append(
+                [
+                    label,
+                    f"{reduction_pct:+.2f}%",
+                    f"{energy_pct:.2f}%",
+                    f"{frob_err:.4f}",
+                    status_str,
+                ]
+            )
             pass_fail(f"{label} ({method_name})", is_finite, f"reduction={reduction_pct}%, energy={energy_pct}%")
 
         except Exception as exc:

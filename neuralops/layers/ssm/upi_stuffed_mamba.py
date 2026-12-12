@@ -518,7 +518,11 @@ class SelectiveMamba(BaseAttention):
                 y_c, h_running = _scan_chunk(x_c, dt_c, B_c, C_c, h_running)
             y_chunks.append(y_c)
 
-        y = torch.cat(y_chunks, dim=1) if len(y_chunks) > 1 else (y_chunks[0] if y_chunks else x.new_zeros(batch, 0, self.inner_dim))
+        y = (
+            torch.cat(y_chunks, dim=1)
+            if len(y_chunks) > 1
+            else (y_chunks[0] if y_chunks else x.new_zeros(batch, 0, self.inner_dim))
+        )
         y = (y + self.D.to(x.dtype) * x).to(x.dtype)
 
         if reverse:

@@ -1,4 +1,5 @@
 from typing import Any
+
 try:
     import triton
     import triton.language as tl
@@ -43,4 +44,3 @@ except (ImportError, ModuleNotFoundError):
 
     triton = _DummyTriton
     tl = _DummyTL
-

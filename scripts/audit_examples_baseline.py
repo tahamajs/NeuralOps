@@ -27,7 +27,7 @@ for i in range(1, 21):
         continue
     target = ex_files[0]
     code = target.read_text(encoding="utf-8")
-    
+
     # 1. AST Analysis
     tree = ast.parse(code)
     randn_calls = []
@@ -35,7 +35,7 @@ for i in range(1, 21):
     silent_skips = []
     reimplemented_pillars = []
     fragile_paths = []
-    
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             try:
@@ -60,20 +60,15 @@ for i in range(1, 21):
         if isinstance(node, ast.FunctionDef):
             if node.name.startswith("pillar") or node.name.startswith("loss_pillar"):
                 reimplemented_pillars.append((node.lineno, node.name))
-    
+
     for idx, line in enumerate(code.splitlines(), 1):
         if re.search(r"\.transformer\.layer\[|\._wrapped_attention", line):
             fragile_paths.append(idx)
-            
+
     # 2. Subprocess execution timing
     t0 = time.time()
     try:
-        proc = subprocess.run(
-            [sys.executable, str(target)],
-            capture_output=True,
-            text=True,
-            timeout=45
-        )
+        proc = subprocess.run([sys.executable, str(target)], capture_output=True, text=True, timeout=45)
         ret_code = proc.returncode
         err_msg = proc.stderr[-200:].strip() if ret_code != 0 else ""
     except subprocess.TimeoutExpired:
@@ -82,9 +77,9 @@ for i in range(1, 21):
     except Exception as exc:
         ret_code = 1
         err_msg = str(exc)
-        
+
     elapsed = round(time.time() - t0, 2)
-    
+
     results[target.name] = {
         "example_num": i,
         "exit_code": ret_code,
@@ -122,7 +117,9 @@ for name, r in sorted(results.items(), key=lambda x: x[1]["example_num"]):
     pf_str = ", ".join(str(l) for l in r["pass_fail_true_lines"]) if r["pass_fail_true_lines"] else "None"
     skip_str = ", ".join(str(l) for l in r["silent_skip_lines"]) if r["silent_skip_lines"] else "None"
     status_label = "CLEAN" if exit_c == 0 and not r["pass_fail_true_lines"] and not r["inline_pillars"] else "FLAGGED"
-    md_lines.append(f"| {num} | `{name}` | {exit_c} | {sec}s | {randn_str} | {pf_str} | {skip_str} | **{status_label}** |")
+    md_lines.append(
+        f"| {num} | `{name}` | {exit_c} | {sec}s | {randn_str} | {pf_str} | {skip_str} | **{status_label}** |"
+    )
 
 md_lines.append("")
 md_lines.append("## 2. Issues Requiring Remediation")

@@ -78,7 +78,7 @@ def _infer_hidden_size(old_attn: nn.Module, attn_attr: str = "", model_type: str
     if hasattr(old_attn, "self") and hasattr(old_attn.self, "query"):
         return int(old_attn.self.query.in_features)
     raise ValueError(
-        f"Cannot infer hidden_size from {type(old_attn).__name__} " f"(model_type={model_type}, attn_attr={attn_attr})"
+        f"Cannot infer hidden_size from {type(old_attn).__name__} (model_type={model_type}, attn_attr={attn_attr})"
     )
 
 

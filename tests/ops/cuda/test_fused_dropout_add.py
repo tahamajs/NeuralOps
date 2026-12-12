@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.fused_dropout_add import fused_dropout_add
 
+
 def test_fused_dropout_add_cpu_fallback():
     x = torch.randn(2, 16)
     residual = torch.randn(2, 16)
@@ -16,11 +17,13 @@ def test_fused_dropout_add_cpu_fallback():
     assert out.shape == (2, 16)
     assert not torch.isnan(out).any()
 
+
 def test_fused_dropout_add_top_level_dispatch():
     x = torch.randn(1, 8)
     residual = torch.randn(1, 8)
     out = noc.fused_dropout_add(x, residual, p=0.0, training=False)
     assert out.shape == (1, 8)
+
 
 def test_fused_dropout_add_compliance():
     base = Path("neuralops/ops/cuda/fused_dropout_add")

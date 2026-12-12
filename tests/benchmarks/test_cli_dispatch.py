@@ -31,18 +31,28 @@ class TestCLIDispatch(unittest.TestCase):
         """Verify parsing of all flags for 'eval' subcommand."""
         cmd_line = [
             "eval",
-            "--model", "meta-llama/Llama-2-7b-hf",
-            "--sweep-attentions", "fms_scan,gla_attention",
-            "--sweep-compressors", "svd,hnc",
-            "--benchmarks", "perplexity,flash_attn_tflops",
-            "--pre-train-steps", "100",
-            "--pre-train-engine", "multi_level_kd",
-            "--pre-train-optimizer", "muon",
-            "--pre-train-scheduler", "wsd",
+            "--model",
+            "meta-llama/Llama-2-7b-hf",
+            "--sweep-attentions",
+            "fms_scan,gla_attention",
+            "--sweep-compressors",
+            "svd,hnc",
+            "--benchmarks",
+            "perplexity,flash_attn_tflops",
+            "--pre-train-steps",
+            "100",
+            "--pre-train-engine",
+            "multi_level_kd",
+            "--pre-train-optimizer",
+            "muon",
+            "--pre-train-scheduler",
+            "wsd",
             "--auto-calibrate",
             "--resume",
-            "--output-dir", "results/test_eval",
-            "--device", "cpu",
+            "--output-dir",
+            "results/test_eval",
+            "--device",
+            "cpu",
         ]
         args = self.parser.parse_args(cmd_line)
         self.assertEqual(args.subcommand, "eval")
@@ -78,12 +88,18 @@ class TestCLIDispatch(unittest.TestCase):
     def test_legacy_benchmark_arguments_compatibility(self) -> None:
         """Verify backward compatibility for legacy 'neuralops bench' arguments."""
         cmd_line = [
-            "--module", "fms_scan",
-            "--mode", "profile",
-            "--model", "gpt2",
-            "--dataset", "sst2",
-            "--rank", "16",
-            "--device", "cpu",
+            "--module",
+            "fms_scan",
+            "--mode",
+            "profile",
+            "--model",
+            "gpt2",
+            "--dataset",
+            "sst2",
+            "--rank",
+            "16",
+            "--device",
+            "cpu",
         ]
         args = self.parser.parse_args(cmd_line)
         self.assertIsNone(args.subcommand)

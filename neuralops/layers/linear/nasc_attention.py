@@ -544,12 +544,9 @@ class NASCAttention(BaseAttention):
                     den = intra_scores.sum(dim=-1).unsqueeze(-1).clamp(min=1e-6) + 1e-6
                 else:
                     num = torch.matmul(qc, state_kv) + torch.matmul(intra_scores, vc)
-                    den = (
-                        (torch.matmul(qc, state_k.unsqueeze(-1)).squeeze(-1) + intra_scores.sum(dim=-1))
-                        .unsqueeze(-1)
-                        .clamp(min=1e-6)
-                        + 1e-6
-                    )
+                    den = (torch.matmul(qc, state_k.unsqueeze(-1)).squeeze(-1) + intra_scores.sum(dim=-1)).unsqueeze(
+                        -1
+                    ).clamp(min=1e-6) + 1e-6
                 outs.append(num / den)
 
                 if end < L:
@@ -676,13 +673,11 @@ class NASCAttention(BaseAttention):
 
                     if eff_mask is not None:
                         if eff_mask.dim() == 2:
-                            scores_c = scores_c + (eff_mask[:, :k_end].unsqueeze(1).unsqueeze(2).float() - 1.0) * 10000.0
-                        elif eff_mask.dim() == 3:
-                            m3 = (
-                                eff_mask[:, :, :k_end]
-                                if eff_mask.shape[1] == 1
-                                else eff_mask[:, start:end, :k_end]
+                            scores_c = (
+                                scores_c + (eff_mask[:, :k_end].unsqueeze(1).unsqueeze(2).float() - 1.0) * 10000.0
                             )
+                        elif eff_mask.dim() == 3:
+                            m3 = eff_mask[:, :, :k_end] if eff_mask.shape[1] == 1 else eff_mask[:, start:end, :k_end]
                             scores_c = scores_c + m3.unsqueeze(1).float()
                         elif eff_mask.dim() == 4:
                             m4 = (

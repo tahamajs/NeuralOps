@@ -42,7 +42,7 @@ def test_retnet_scan_fp16_parity():
 
     torch.manual_seed(42)
     B, H, L, D = 2, 4, 64, 64
-    scale = D ** -0.5
+    scale = D**-0.5
     q = torch.randn(B, H, L, D, device="cuda", dtype=torch.float16) * scale
     k = torch.randn(B, H, L, D, device="cuda", dtype=torch.float16)
     v = torch.randn(B, H, L, D, device="cuda", dtype=torch.float16)

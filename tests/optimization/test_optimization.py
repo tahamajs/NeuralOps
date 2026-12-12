@@ -45,11 +45,7 @@ def test_no_empty_optimization_kernels():
     from pathlib import Path
 
     kernels_init = (
-        Path(__file__).resolve().parent.parent.parent
-        / "neuralops"
-        / "optimization"
-        / "kernels"
-        / "__init__.py"
+        Path(__file__).resolve().parent.parent.parent / "neuralops" / "optimization" / "kernels" / "__init__.py"
     )
     assert kernels_init.exists()
     text = kernels_init.read_text(encoding="utf-8")

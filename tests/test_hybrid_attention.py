@@ -56,7 +56,10 @@ def test_gate_init_is_softmax_dominant():
 def test_causal_mask_no_nan():
     """Causal mode produces valid output."""
     block = HybridAttention(
-        config=None, hidden_size=64, num_heads=4, is_decoder=True,
+        config=None,
+        hidden_size=64,
+        num_heads=4,
+        is_decoder=True,
     )
     x = torch.randn(2, 8, 64)
     out, _ = block(x)
@@ -68,7 +71,10 @@ def test_causal_mask_no_nan():
 def test_causal_future_does_not_affect_past():
     """In causal mode, changing future tokens does not affect past."""
     block = HybridAttention(
-        config=None, hidden_size=64, num_heads=4, is_decoder=True,
+        config=None,
+        hidden_size=64,
+        num_heads=4,
+        is_decoder=True,
     )
     block.eval()
     x = torch.randn(1, 16, 64)
@@ -90,13 +96,16 @@ def test_long_sequence_memory_bounded():
         print("[SKIP] test_long_sequence_memory_bounded (no CUDA)")
         return
     block = HybridAttention(
-        config=None, hidden_size=256, num_heads=4, is_decoder=True,
+        config=None,
+        hidden_size=256,
+        num_heads=4,
+        is_decoder=True,
     ).cuda()
     x = torch.randn(1, 1024, 256).cuda()
     torch.cuda.reset_peak_memory_stats()
     with torch.no_grad():
         out, _ = block(x)
-    peak_mb = torch.cuda.max_memory_allocated() / (1024 ** 2)
+    peak_mb = torch.cuda.max_memory_allocated() / (1024**2)
     assert peak_mb < 500, f"Memory too high: {peak_mb} MB"
     print(f"[OK] test_long_sequence_memory_bounded (peak={peak_mb:.0f} MB)")
 
@@ -145,6 +154,7 @@ def test_valid_mask_extraction():
 
 def test_nested_encoder_detection():
     """BertSelfAttention-like class is detected as nested."""
+
     class FakeBertSelfAttention(nn.Module):
         def __init__(self):
             super().__init__()
@@ -168,6 +178,7 @@ def test_alias_class():
 def test_registry_keys_preserved():
     """Old registry keys still work."""
     from neuralops.core.registry import ATTENTION_REGISTRY
+
     assert ATTENTION_REGISTRY.get("weighted_ensemble") is not None
     assert ATTENTION_REGISTRY.get("smart_weighted_ensemble") is not None
     assert ATTENTION_REGISTRY.get("hybrid_attention") is not None
@@ -221,7 +232,7 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"[ERROR] {t.__name__}: {e}")
             failed += 1
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"PASSED: {passed}/{len(tests)}")
     print(f"FAILED: {failed}/{len(tests)}")
     sys.exit(0 if failed == 0 else 1)

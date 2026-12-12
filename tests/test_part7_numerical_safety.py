@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Part 7 Verification: Project-Wide Numerical Safety (RCA-7, RCA-8, RCA-9)."""
+
 import pytest
 import torch
 import torch.nn as nn
@@ -23,6 +24,7 @@ class DummyConfig(PretrainedConfig):
         self.head_dim = 16
         self.d_model = hidden_size
 
+
 def test_performer_fp16_clamped():
     cfg = DummyConfig()
     mod = PerformerAttention(cfg)
@@ -31,12 +33,15 @@ def test_performer_fp16_clamped():
     out, _ = wrapper(x)
     assert torch.isfinite(out).all()
 
+
 def test_amp_scaler_guard():
     class MockScaler:
         def __init__(self):
             self.called = False
+
         def is_enabled(self):
             return True
+
         def unscale_(self, opt):
             if self.called:
                 raise RuntimeError("unscale_ already called")

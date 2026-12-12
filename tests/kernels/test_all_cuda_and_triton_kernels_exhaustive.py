@@ -83,14 +83,21 @@ def test_selective_scan_autograd_gradients():
     D2 = D1.clone().detach().requires_grad_(True)
 
     out1, _ = selective_scan(u1, delta1, A1, B1, C1, D1)
-    loss1 = (out1 ** 2).sum()
+    loss1 = (out1**2).sum()
     loss1.backward()
 
     out2, _ = selective_scan_pytorch_ref(u2, delta2, A2, B2, C2, D2)
-    loss2 = (out2 ** 2).sum()
+    loss2 = (out2**2).sum()
     loss2.backward()
 
-    for p1, p2, name in [(u1, u2, "u"), (delta1, delta2, "delta"), (A1, A2, "A"), (B1, B2, "B"), (C1, C2, "C"), (D1, D2, "D")]:
+    for p1, p2, name in [
+        (u1, u2, "u"),
+        (delta1, delta2, "delta"),
+        (A1, A2, "A"),
+        (B1, B2, "B"),
+        (C1, C2, "C"),
+        (D1, D2, "D"),
+    ]:
         assert p1.grad is not None, f"{name}.grad is None"
         assert torch.isfinite(p1.grad).all(), f"{name}.grad contains NaN/Inf"
         cos_sim = F.cosine_similarity(p1.grad.flatten().unsqueeze(0), p2.grad.flatten().unsqueeze(0)).item()
@@ -127,11 +134,11 @@ def test_sliding_window_autograd_gradients():
     v2 = v1.clone().detach().requires_grad_(True)
 
     out1 = sliding_window_attn(q1, k1, v1, window_size=16, num_sinks=4)
-    loss1 = (out1 ** 2).sum()
+    loss1 = (out1**2).sum()
     loss1.backward()
 
     out2 = sliding_window_pytorch_ref(q2, k2, v2, window_size=16, num_sinks=4)
-    loss2 = (out2 ** 2).sum()
+    loss2 = (out2**2).sum()
     loss2.backward()
 
     for p1, p2, name in [(q1, q2, "q"), (k1, k2, "k"), (v1, v2, "v")]:
@@ -177,11 +184,11 @@ def test_w4a16_gemm_parity_and_gradients(shape, group_size, dtype):
     A2 = A1.clone().detach().requires_grad_(True)
 
     out1 = w4a16_gemm(A1, W_q, scales, zeros, group_size=group_size)
-    loss1 = (out1 ** 2).sum()
+    loss1 = (out1**2).sum()
     loss1.backward()
 
     out2 = w4a16_gemm_pytorch_ref(A2, W_q, scales, zeros, group_size=group_size)
-    loss2 = (out2 ** 2).sum()
+    loss2 = (out2**2).sum()
     loss2.backward()
 
     tol = 1e-3 if dtype == torch.float32 else (5e-2 if dtype == torch.bfloat16 else 1e-2)
@@ -206,11 +213,11 @@ def test_fp8_gemm_parity_and_gradients(shape, dtype):
     B2 = B1.clone().detach().requires_grad_(True)
 
     out1 = fp8_gemm(A1, B1, sa, sb)
-    loss1 = (out1 ** 2).sum()
+    loss1 = (out1**2).sum()
     loss1.backward()
 
     out2 = fp8_gemm_pytorch_ref(A2, B2, sa, sb)
-    loss2 = (out2 ** 2).sum()
+    loss2 = (out2**2).sum()
     loss2.backward()
 
     tol = 1e-3 if dtype == torch.float32 else (5e-2 if dtype == torch.bfloat16 else 1e-2)

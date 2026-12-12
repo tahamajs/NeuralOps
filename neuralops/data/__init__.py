@@ -136,8 +136,7 @@ class BenchmarkDatasetRegistry:
         if key in cls._datasets:
             return cls._datasets[key]
         raise KeyError(
-            f"Dataset '{name}' is not registered in BenchmarkDatasetRegistry. "
-            f"Available: {cls.list_datasets()}"
+            f"Dataset '{name}' is not registered in BenchmarkDatasetRegistry. Available: {cls.list_datasets()}"
         )
 
 

@@ -12,6 +12,7 @@ Mirrors the BERT SST-2 Teacher preparation protocol: raises the uncompressed
 teacher accuracy from zero-shot (~46.9%) to a strong fine-tuned reference ceiling
 (~75-85%+) before distilling all 110 subquadratic attention variants.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -93,15 +94,30 @@ def main() -> None:
     expected_img_tokens = (img_sz // patch_sz) ** 2 + (0 if strategy == "full" else -1 if strategy == "default" else 0)
 
     train_ex = prepare_scienceqa_batches(
-        args.train_data, processor, max_samples=args.max_train_samples, image_token_id=img_tok_id, expected_img_tokens=expected_img_tokens
+        args.train_data,
+        processor,
+        max_samples=args.max_train_samples,
+        image_token_id=img_tok_id,
+        expected_img_tokens=expected_img_tokens,
     )
     val_ex = prepare_scienceqa_batches(
-        args.val_data, processor, max_samples=args.max_val_samples, image_token_id=img_tok_id, expected_img_tokens=expected_img_tokens
+        args.val_data,
+        processor,
+        max_samples=args.max_val_samples,
+        image_token_id=img_tok_id,
+        expected_img_tokens=expected_img_tokens,
     )
 
     pad_id = processor.tokenizer.pad_token_id if processor.tokenizer.pad_token_id is not None else 0
-    base_acc, base_ppl = evaluate_vlm_scienceqa(model, val_ex, processor, device, batch_size=args.batch_size, max_samples=len(val_ex))
-    logger.info("Pre-FT VLM Teacher Baseline: ScienceQA Acc=%.2f%% | Answer PPL=%.2f (n_val=%d)", base_acc, base_ppl, len(val_ex))
+    base_acc, base_ppl = evaluate_vlm_scienceqa(
+        model, val_ex, processor, device, batch_size=args.batch_size, max_samples=len(val_ex)
+    )
+    logger.info(
+        "Pre-FT VLM Teacher Baseline: ScienceQA Acc=%.2f%% | Answer PPL=%.2f (n_val=%d)",
+        base_acc,
+        base_ppl,
+        len(val_ex),
+    )
 
     trainable = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.01)
@@ -127,7 +143,9 @@ def main() -> None:
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
             lbls = batch["labels"].to(device, non_blocking=True)
-            px = batch["pixel_values"].to(device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True)
+            px = batch["pixel_values"].to(
+                device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True
+            )
 
             with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16):
                 out = model(input_ids=in_ids, attention_mask=att_m, pixel_values=px, labels=lbls, use_cache=False)
@@ -146,7 +164,9 @@ def main() -> None:
                 sched.step()
                 opt.zero_grad(set_to_none=True)
 
-        val_acc, val_ppl = evaluate_vlm_scienceqa(model, val_ex, processor, device, batch_size=args.batch_size, max_samples=len(val_ex))
+        val_acc, val_ppl = evaluate_vlm_scienceqa(
+            model, val_ex, processor, device, batch_size=args.batch_size, max_samples=len(val_ex)
+        )
         logger.info(
             "Epoch %d/%d (%.1fs): avg_loss=%.4f | Val ScienceQA Acc=%.2f%% | Answer PPL=%.2f",
             epoch,
@@ -167,7 +187,9 @@ def main() -> None:
                     model.multi_modal_projector.float()
                 model.language_model.float()
 
-    logger.info("Finished ScienceQA Teacher Fine-Tuning: %.2f%% -> Best %.2f%% saved at %s", base_acc, best_acc, out_dir)
+    logger.info(
+        "Finished ScienceQA Teacher Fine-Tuning: %.2f%% -> Best %.2f%% saved at %s", base_acc, best_acc, out_dir
+    )
     del model, opt, sched, scaler
     if device.type == "cuda":
         torch.cuda.empty_cache()

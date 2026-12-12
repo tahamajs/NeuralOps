@@ -27,9 +27,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
-from neuralops.compression_engine.armor_pruner import (ARMORLinear,
-                                                       ARMORPruner,
-                                                       armor_pruner_factory)
+from neuralops.compression_engine.armor_pruner import ARMORLinear, ARMORPruner, armor_pruner_factory
 from neuralops.utils.compat import get_recovery_params
 
 
@@ -92,11 +90,13 @@ class ToyTransformer(nn.Module):
     def __init__(self, hidden_dim: int = 64, num_classes: int = 2):
         super().__init__()
         self.attn = ToyAttention(hidden_dim)
-        self.mlp = nn.ModuleDict({
-            "gate_proj": nn.Linear(hidden_dim, hidden_dim * 2),
-            "up_proj": nn.Linear(hidden_dim, hidden_dim * 2),
-            "down_proj": nn.Linear(hidden_dim * 2, hidden_dim),
-        })
+        self.mlp = nn.ModuleDict(
+            {
+                "gate_proj": nn.Linear(hidden_dim, hidden_dim * 2),
+                "up_proj": nn.Linear(hidden_dim, hidden_dim * 2),
+                "down_proj": nn.Linear(hidden_dim * 2, hidden_dim),
+            }
+        )
         self.classifier = nn.Linear(hidden_dim, num_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -144,7 +144,9 @@ class TestARMORHardened(unittest.TestCase):
         self.assertIsNotNone(comp1)
 
         model2 = ToyTransformer()
-        comp2 = armor_pruner_factory(model2, comp_config={"armor_rank": 8, "armor_max_error": 0.45}, target_attention_only=True)
+        comp2 = armor_pruner_factory(
+            model2, comp_config={"armor_rank": 8, "armor_max_error": 0.45}, target_attention_only=True
+        )
         self.assertIsNotNone(comp2)
 
         class DummyConfig:
@@ -241,7 +243,7 @@ class TestARMORHardened(unittest.TestCase):
         x = torch.randn(4, 16, in_dim)
 
         x_flat = x.reshape(-1, in_dim)
-        w_eff = (linear.weight.data * mask)
+        w_eff = linear.weight.data * mask
         expected_sparse = F.linear(x_flat, w_eff)
         expected_lr = scaling * ((x_flat @ lora_A.t()) @ lora_B.t())
         expected_out = (expected_sparse + expected_lr + linear.bias.data).view(4, 16, out_dim)

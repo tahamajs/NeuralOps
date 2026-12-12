@@ -10,6 +10,7 @@ Backward-compatibility adapter for Offline Teacher Representation Caching.
 
 Re-exports canonical utilities from `neuralops.benchmarks.kd.teacher_cache`.
 """
+
 from __future__ import annotations
 
 import sys

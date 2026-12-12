@@ -9,6 +9,7 @@
 
 Tests import, basic forward pass, and edge-cases (shapes, masks, configuration).
 """
+
 import pytest
 import torch
 import torch.nn as nn
@@ -32,6 +33,7 @@ SMOKE_COMPRESSORS = [
     "aa_svd_compressor",
 ]
 
+
 class DummyConfig:
     def __init__(self, hidden_size=64, num_heads=4):
         self.hidden_size = hidden_size
@@ -42,6 +44,7 @@ class DummyConfig:
         self.head_dim = hidden_size // num_heads
         self.max_position_embeddings = 512
         self.vocab_size = 1000
+
 
 @pytest.mark.parametrize("attn_name", SMOKE_ATTENTIONS)
 def test_attention_smoke_import_and_forward(attn_name):
@@ -59,6 +62,7 @@ def test_attention_smoke_import_and_forward(attn_name):
         out = out[0]
     assert out is not None
     assert out.shape == x.shape
+
 
 @pytest.mark.parametrize("attn_name", SMOKE_ATTENTIONS)
 def test_attention_smoke_edge_cases(attn_name):
@@ -81,19 +85,17 @@ def test_attention_smoke_edge_cases(attn_name):
         out2 = out2[0]
     assert out2.shape == (1, 16, 64)
 
+
 @pytest.mark.parametrize("comp_name", SMOKE_COMPRESSORS)
 def test_compressor_smoke_import(comp_name):
     assert comp_name in COMPRESSOR_REGISTRY
     cls = COMPRESSOR_REGISTRY[comp_name]
     assert cls is not None
 
+
 @pytest.mark.parametrize("comp_name", SMOKE_COMPRESSORS)
 def test_compressor_smoke_basic_instantiation(comp_name):
     cls = COMPRESSOR_REGISTRY[comp_name]
-    dummy_model = nn.Sequential(
-        nn.Linear(32, 32),
-        nn.ReLU(),
-        nn.Linear(32, 10)
-    )
+    dummy_model = nn.Sequential(nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, 10))
     compressor = cls(dummy_model)
     assert compressor is not None

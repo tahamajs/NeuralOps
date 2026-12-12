@@ -11,6 +11,7 @@ Pretrained BERT & Generative Compressor Zoo API.
 Allows users to load, list, and fine-tune any of the compressed and distilled
 transformer models hosted on the Hugging Face Hub (org: Hooshaai).
 """
+
 from __future__ import annotations
 
 import json
@@ -194,13 +195,16 @@ def list_pretrained_compressed_bert_models(
         # Fallback to loading registered keys
         try:
             from neuralops.core.registry import COMPRESSOR_REGISTRY
+
             for k in sorted(COMPRESSOR_REGISTRY.keys()):
                 slug = k.replace("_", "-")
-                models.append({
-                    "compressor": k,
-                    "repo_id": f"{hf_org}/bert-comp-{slug}-sst2",
-                    "status": "REGISTERED",
-                })
+                models.append(
+                    {
+                        "compressor": k,
+                        "repo_id": f"{hf_org}/bert-comp-{slug}-sst2",
+                        "status": "REGISTERED",
+                    }
+                )
         except Exception:
             pass
 

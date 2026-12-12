@@ -8,6 +8,7 @@
 """
 Batch Runner for all canonical notebooks directly on GPU-3090-1.
 """
+
 import os
 import glob
 import subprocess
@@ -19,10 +20,9 @@ notebooks_dir = os.path.join(project_dir, "notebooks")
 output_dir = os.path.join(project_dir, "results", "notebooks_executed")
 os.makedirs(output_dir, exist_ok=True)
 
-all_notebooks = sorted([
-    f for f in glob.glob(os.path.join(notebooks_dir, "*.ipynb"))
-    if not os.path.basename(f).startswith(".")
-])
+all_notebooks = sorted(
+    [f for f in glob.glob(os.path.join(notebooks_dir, "*.ipynb")) if not os.path.basename(f).startswith(".")]
+)
 
 print("Total Notebooks queued for Physical GPU execution: {}".format(len(all_notebooks)), flush=True)
 results = []
@@ -32,17 +32,17 @@ for idx, nb in enumerate(all_notebooks, 1):
     out_nb = os.path.join(output_dir, nb_name)
     print("\n[{}/{}] STARTING ON GPU-3090-1: {}".format(idx, len(all_notebooks), nb_name), flush=True)
     t0 = time.time()
-    
+
     cmd = [
         os.path.expanduser("~/.conda/envs/neuralops_cu113/bin/python"),
         os.path.join(project_dir, "scripts", "run_notebook_gpu.py"),
         nb,
-        out_nb
+        out_nb,
     ]
     env = os.environ.copy()
     env["LD_LIBRARY_PATH"] = os.path.expanduser("~/.conda/envs/neuralops_cu113/lib:") + env.get("LD_LIBRARY_PATH", "")
     env["PYTHONPATH"] = project_dir + ":" + env.get("PYTHONPATH", "")
-    
+
     proc = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     dt = time.time() - t0
     status = "SUCCESS" if proc.returncode == 0 else "FAILED (code {})".format(proc.returncode)

@@ -9,16 +9,19 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.dynamic_conv import dynamic_conv_attention_forward
 
+
 def test_dynamic_conv_cpu_fallback():
     q = torch.randn(2, 4, 16, 32)
     out = dynamic_conv_attention_forward(q)
     assert out.shape == q.shape
     assert not torch.isnan(out).any()
 
+
 def test_dynamic_conv_top_level_dispatch():
     q = torch.randn(1, 2, 8, 16)
     out = noc.dynamic_conv(q)
     assert out.shape == q.shape
+
 
 def test_dynamic_conv_compliance():
     base = Path("neuralops/ops/cuda/dynamic_conv")

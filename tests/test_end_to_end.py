@@ -168,7 +168,9 @@ def test_torch_save_load_after_surgery():
         with torch.no_grad():
             out2 = replaced2(input_ids).last_hidden_state
 
-    assert torch.allclose(out1, out2, atol=1e-5), "Reloaded model outputs diverged from original surgically modified model"
+    assert torch.allclose(out1, out2, atol=1e-5), (
+        "Reloaded model outputs diverged from original surgically modified model"
+    )
 
 
 def test_triton_kernels_import():

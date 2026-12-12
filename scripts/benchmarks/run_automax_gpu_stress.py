@@ -115,6 +115,7 @@ def get_gpu_telemetry(device_idx: int = 0) -> dict[str, float]:
     # Attempt to query NVML for real-time power (Watts)
     try:
         import pynvml
+
         pynvml.nvmlInit()
         handle = pynvml.nvmlDeviceGetHandleByIndex(device_idx)
         power_mw = pynvml.nvmlDeviceGetPowerUsage(handle)
@@ -268,18 +269,22 @@ def main() -> int:
         power_str = f"{telem.get('power_watts', 'N/A')}W"
 
         if step % 5 == 0 or step == 1 or step == args.steps:
-            print(f" {step:5d}/{args.steps} | {loss.item():8.4f} | {step_ms:8.2f} ms | {step_tflops:6.1f} TFLOPs | {vram_str:<12} | {power_str:<9}")
+            print(
+                f" {step:5d}/{args.steps} | {loss.item():8.4f} | {step_ms:8.2f} ms | {step_tflops:6.1f} TFLOPs | {vram_str:<12} | {power_str:<9}"
+            )
 
-        records.append({
-            "step": step,
-            "loss": round(float(loss.item()), 4),
-            "step_ms": round(step_ms, 2),
-            "tflops": round(step_tflops, 2),
-            "tokens_per_sec": round(step_tok_per_sec, 1),
-            "vram_alloc_gb": telem.get("vram_alloc_gb", 0),
-            "power_watts": telem.get("power_watts", None),
-            "gpu_sm_util_pct": telem.get("gpu_sm_util_pct", None),
-        })
+        records.append(
+            {
+                "step": step,
+                "loss": round(float(loss.item()), 4),
+                "step_ms": round(step_ms, 2),
+                "tflops": round(step_tflops, 2),
+                "tokens_per_sec": round(step_tok_per_sec, 1),
+                "vram_alloc_gb": telem.get("vram_alloc_gb", 0),
+                "power_watts": telem.get("power_watts", None),
+                "gpu_sm_util_pct": telem.get("gpu_sm_util_pct", None),
+            }
+        )
 
     total_time = time.perf_counter() - t_start_all
     avg_tflops = sum(r["tflops"] for r in records) / len(records)
@@ -295,7 +300,7 @@ def main() -> int:
     print(f"  Peak VRAM Allocated : {max_vram:.2f} GB ({max_vram / total_vram_gb * 100:.1f}% saturation)")
     powers = [r["power_watts"] for r in records if r["power_watts"] is not None]
     if powers:
-        print(f"  Peak Power Draw     : {max(powers):.1f} Watts (Avg: {sum(powers)/len(powers):.1f} W)")
+        print(f"  Peak Power Draw     : {max(powers):.1f} Watts (Avg: {sum(powers) / len(powers):.1f} W)")
     print("======================================================================")
 
     # Save structured telemetry results

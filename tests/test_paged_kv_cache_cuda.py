@@ -34,8 +34,9 @@ def test_paged_kv_cache_dtypes_and_shapes(dtype, block_mapping_dtype, num_heads,
     dst_k_ref = torch.zeros_like(src_k)
     dst_v_ref = torch.zeros_like(src_v)
 
-    mapping = torch.tensor([[0, 5], [1, 7], [3, 12], [4, 15], [8, 2], [9, 6], [10, 11], [14, 20]],
-                           device="cuda", dtype=block_mapping_dtype)
+    mapping = torch.tensor(
+        [[0, 5], [1, 7], [3, 12], [4, 15], [8, 2], [9, 6], [10, 11], [14, 20]], device="cuda", dtype=block_mapping_dtype
+    )
 
     copy_blocks_cow(dst_k_cuda, dst_v_cuda, src_k, src_v, mapping, block_size, num_heads, head_dim)
     copy_blocks_cow_pytorch_ref(dst_k_ref, dst_v_ref, src_k, src_v, mapping, block_size, num_heads, head_dim)

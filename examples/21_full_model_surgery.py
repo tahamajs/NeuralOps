@@ -83,11 +83,7 @@ def main() -> int:
     after_params = sum(parameter.numel() for parameter in surg_model.parameters())
 
     # Step 3: Layer replacement verification
-    replaced_count = sum(
-        1
-        for mod in surg_model.modules()
-        if mod.__class__.__name__ == "UniversalAttentionWrapper"
-    )
+    replaced_count = sum(1 for mod in surg_model.modules() if mod.__class__.__name__ == "UniversalAttentionWrapper")
     layers_replaced_clean = bool(replaced_count == args.layers)
     pass_fail(
         "All Layers Attention Replacement",

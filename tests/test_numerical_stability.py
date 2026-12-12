@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for safe_softmax and safe_log numerical stability."""
+
 import torch
 import torch.nn.functional as F
 from neuralops.core.attention_utils import safe_softmax, safe_log

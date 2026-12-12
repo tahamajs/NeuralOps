@@ -19,6 +19,7 @@ Saturates GPU compute and VRAM on modern accelerators (e.g. NVIDIA RTX 3090 24GB
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -153,7 +154,9 @@ def run_heavy_stress_training(
     device = torch.device(device)
     logger.info("=" * 75)
     logger.info("  [*] NeuralOps Heavy GPU Stress Training & Workload Engine")
-    logger.info(f"  Target Device     : {device} ({torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'})")
+    logger.info(
+        f"  Target Device     : {device} ({torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'})"
+    )
     if torch.cuda.is_available():
         vram_total = torch.cuda.get_device_properties(0).total_memory / 1e9
         logger.info(f"  VRAM Capacity     : {vram_total:.2f} GB")
@@ -254,7 +257,7 @@ def run_heavy_stress_training(
                 vram_info = f" | VRAM: {vram_alloc:.2f}/{vram_res:.2f} GB"
 
             logger.info(
-                f"  [Step {step+1:4d}/{steps:4d}] "
+                f"  [Step {step + 1:4d}/{steps:4d}] "
                 f"Loss: {total_loss.item() * accum_steps:.4f} "
                 f"(CE: {loss_ce.item():.3f}, KD: {loss_kd.item():.3f}) | "
                 f"LR: {lr:.2e} | "
@@ -266,7 +269,7 @@ def run_heavy_stress_training(
 
         # Checkpointing
         if (step + 1) % 250 == 0:
-            ckpt_file = ckpt_path / f"stress_checkpoint_step_{step+1}.pt"
+            ckpt_file = ckpt_path / f"stress_checkpoint_step_{step + 1}.pt"
             torch.save(
                 {
                     "step": step + 1,
@@ -282,7 +285,7 @@ def run_heavy_stress_training(
     overall_throughput = tokens_processed / max(1e-4, total_duration)
     logger.info("\n" + "=" * 75)
     logger.info("  [SUCCESS] Heavy GPU Stress Training Completed Successfully!")
-    logger.info(f"  Total Duration    : {total_duration:.2f}s ({total_duration/60:.2f} min)")
+    logger.info(f"  Total Duration    : {total_duration:.2f}s ({total_duration / 60:.2f} min)")
     logger.info(f"  Total Tokens      : {tokens_processed:,}")
     logger.info(f"  Mean Throughput   : {overall_throughput:.1f} tokens/second")
     logger.info("=" * 75, flush=True)

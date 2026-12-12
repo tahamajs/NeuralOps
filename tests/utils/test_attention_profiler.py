@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for AttentionProfiler."""
+
 import torch
 import torch.nn as nn
 from neuralops.utils.attention_profiler import AttentionProfiler, profile_attention_layer

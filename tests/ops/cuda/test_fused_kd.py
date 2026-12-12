@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.fused_kd import fused_kd_loss
 
+
 def test_fused_kd_cpu_fallback():
     s = torch.randn(4, 10)
     t = torch.randn(4, 10)
@@ -16,11 +17,13 @@ def test_fused_kd_cpu_fallback():
     assert out.numel() == 1
     assert not torch.isnan(out).any()
 
+
 def test_fused_kd_top_level_dispatch():
     s = torch.randn(2, 5)
     t = torch.randn(2, 5)
     out = noc.fused_kd(s, t, temperature=2.0)
     assert out.numel() == 1
+
 
 def test_fused_kd_compliance():
     base = Path("neuralops/ops/cuda/fused_kd")

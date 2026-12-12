@@ -263,9 +263,7 @@ def dispatch(
     pytorch_fn = pytorch_ref
 
     if pytorch_fn is None:
-        raise RuntimeError(
-            f"No PyTorch fallback supplied for kernel '{kernel_name}'; " "CUDA and Triton both unavailable"
-        )
+        raise RuntimeError(f"No PyTorch fallback supplied for kernel '{kernel_name}'; CUDA and Triton both unavailable")
 
     forced = _FORCED_BACKEND.get()
     requested_backend = kwargs.pop("backend", "auto")
@@ -395,7 +393,9 @@ def dispatch(
 
     debug_dispatch = os.environ.get("NEURALOPS_DEBUG_DISPATCH") == "1"
     if debug_dispatch:
-        logger.debug(f"[dispatch] {kernel_name}: cuda={'yes' if cuda_fn else 'no'} triton={'yes' if triton_fn else 'no'} pytorch=yes")
+        logger.debug(
+            f"[dispatch] {kernel_name}: cuda={'yes' if cuda_fn else 'no'} triton={'yes' if triton_fn else 'no'} pytorch=yes"
+        )
 
     if cuda_fn is not None:
         try:
@@ -509,7 +509,7 @@ def dispatch_direct_svd(*args: Any, pytorch_fn: Any = None, backend: str = "auto
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'direct_svd'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'direct_svd'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -549,7 +549,7 @@ def dispatch_asvd(*args: Any, pytorch_fn: Any = None, backend: str = "auto", **k
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'asvd'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'asvd'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -589,7 +589,7 @@ def dispatch_fwsvd(*args: Any, pytorch_fn: Any = None, backend: str = "auto", **
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'fwsvd'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'fwsvd'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -629,7 +629,7 @@ def dispatch_hnc_svd(*args: Any, pytorch_fn: Any = None, backend: str = "auto", 
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'hnc_svd'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'hnc_svd'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -669,7 +669,7 @@ def dispatch_awq(*args: Any, pytorch_fn: Any = None, backend: str = "auto", **kw
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'awq'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'awq'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -709,9 +709,7 @@ def dispatch_fp8_compressor(*args: Any, pytorch_fn: Any = None, backend: str = "
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'fp8_compressor'; " "CUDA and Triton both unavailable"
-        )
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'fp8_compressor'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -752,7 +750,7 @@ def dispatch_kmeans_quantize(*args: Any, pytorch_fn: Any = None, backend: str = 
             target_backend = "pytorch"
     if pytorch_fn is None:
         raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'kmeans_quantize'; " "CUDA and Triton both unavailable"
+            "No PyTorch fallback supplied for kernel 'kmeans_quantize'; CUDA and Triton both unavailable"
         )
     return pytorch_fn(*args, **kwargs)
 
@@ -793,7 +791,7 @@ def dispatch_wanda(*args: Any, pytorch_fn: Any = None, backend: str = "auto", **
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'wanda'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'wanda'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -833,7 +831,7 @@ def dispatch_sparsegpt(*args: Any, pytorch_fn: Any = None, backend: str = "auto"
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'sparsegpt'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'sparsegpt'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -873,7 +871,7 @@ def dispatch_admm(*args: Any, pytorch_fn: Any = None, backend: str = "auto", **k
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'admm'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'admm'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -914,7 +912,7 @@ def dispatch_routing_attention(*args: Any, pytorch_fn: Any = None, backend: str 
             target_backend = "pytorch"
     if pytorch_fn is None:
         raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'routing_attention'; " "CUDA and Triton both unavailable"
+            "No PyTorch fallback supplied for kernel 'routing_attention'; CUDA and Triton both unavailable"
         )
     return pytorch_fn(*args, **kwargs)
 
@@ -955,9 +953,7 @@ def dispatch_lsh_attention(*args: Any, pytorch_fn: Any = None, backend: str = "a
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'lsh_attention'; " "CUDA and Triton both unavailable"
-        )
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'lsh_attention'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -998,7 +994,7 @@ def dispatch_cross_attention(*args: Any, pytorch_fn: Any = None, backend: str = 
             target_backend = "pytorch"
     if pytorch_fn is None:
         raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'cross_attention'; " "CUDA and Triton both unavailable"
+            "No PyTorch fallback supplied for kernel 'cross_attention'; CUDA and Triton both unavailable"
         )
     return pytorch_fn(*args, **kwargs)
 
@@ -1040,7 +1036,7 @@ def dispatch_adaptive_sparse(*args: Any, pytorch_fn: Any = None, backend: str = 
             target_backend = "pytorch"
     if pytorch_fn is None:
         raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'adaptive_sparse'; " "CUDA and Triton both unavailable"
+            "No PyTorch fallback supplied for kernel 'adaptive_sparse'; CUDA and Triton both unavailable"
         )
     return pytorch_fn(*args, **kwargs)
 
@@ -1081,9 +1077,7 @@ def dispatch_dynamic_conv(*args: Any, pytorch_fn: Any = None, backend: str = "au
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'dynamic_conv'; " "CUDA and Triton both unavailable"
-        )
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'dynamic_conv'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -1126,7 +1120,7 @@ def dispatch_token_compressed(*args: Any, pytorch_fn: Any = None, backend: str =
             target_backend = "pytorch"
     if pytorch_fn is None:
         raise RuntimeError(
-            "No PyTorch fallback supplied for kernel 'token_compressed'; " "CUDA and Triton both unavailable"
+            "No PyTorch fallback supplied for kernel 'token_compressed'; CUDA and Triton both unavailable"
         )
     return pytorch_fn(*args, **kwargs)
 
@@ -1167,7 +1161,7 @@ def dispatch_chela_slay(*args: Any, pytorch_fn: Any = None, backend: str = "auto
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'chela_slay'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'chela_slay'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 
@@ -1207,7 +1201,7 @@ def dispatch_rala(*args: Any, pytorch_fn: Any = None, backend: str = "auto", **k
         if is_auto:
             target_backend = "pytorch"
     if pytorch_fn is None:
-        raise RuntimeError("No PyTorch fallback supplied for kernel 'rala'; " "CUDA and Triton both unavailable")
+        raise RuntimeError("No PyTorch fallback supplied for kernel 'rala'; CUDA and Triton both unavailable")
     return pytorch_fn(*args, **kwargs)
 
 

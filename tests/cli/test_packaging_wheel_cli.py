@@ -80,6 +80,4 @@ def test_py_typed_shipped_in_wheel(tmp_path: pathlib.Path) -> None:
     with zipfile.ZipFile(wheel_files[0], "r") as zf:
         members = set(zf.namelist())
 
-    assert "neuralops/py.typed" in members, (
-        f"'neuralops/py.typed' was missing from built wheel {wheel_files[0].name}"
-    )
+    assert "neuralops/py.typed" in members, f"'neuralops/py.typed' was missing from built wheel {wheel_files[0].name}"

@@ -81,6 +81,7 @@ class SparseGPTFunction(Function):
         if W.is_cuda and (diag_h_inv is None or diag_h_inv.is_cuda):
             try:
                 from neuralops.ops.triton.prune_sparsegpt import sparsegpt_compress as _triton_compress
+
                 out = _triton_compress(W, sparsity=float(sparsity), diag_h_inv=diag_h_inv)
                 _fallback.set_last_dispatch_backend("sparsegpt", "triton")
                 return out

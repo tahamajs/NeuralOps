@@ -93,7 +93,7 @@ def get_surgery(name: str) -> SurgeryMetadata:
     """Retrieve metadata for a registered surgery operator."""
     if name not in SURGERY_REGISTRY:
         raise KeyError(
-            f"Surgery operator '{name}' not found in SURGERY_REGISTRY. " f"Available surgeries: {list_surgeries()}"
+            f"Surgery operator '{name}' not found in SURGERY_REGISTRY. Available surgeries: {list_surgeries()}"
         )
     return SURGERY_REGISTRY[name]
 

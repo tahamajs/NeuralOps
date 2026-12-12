@@ -40,5 +40,7 @@ def test_import_api_without_torch_fails_with_clear_error() -> None:
         "    print('CLEAN_ERROR_RAISED')\n"
     )
     res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert res.returncode == 0, f"Importing neuralops.api without torch did not raise expected error:\n{res.stdout}\n{res.stderr}"
+    assert res.returncode == 0, (
+        f"Importing neuralops.api without torch did not raise expected error:\n{res.stdout}\n{res.stderr}"
+    )
     assert "CLEAN_ERROR_RAISED" in res.stdout

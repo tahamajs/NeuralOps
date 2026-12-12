@@ -33,7 +33,10 @@ from neuralops.benchmarks.adapters.attention import AttentionBenchmarkAdapter
 from neuralops.benchmarks.adapters.base import BaseBenchmarkAdapter
 from neuralops.benchmarks.adapters.compressor import CompressorModuleAdapter
 from neuralops.benchmarks.adapters.cuda_adapter import CANONICAL_CUDA_MODULES, CUDAKernelAdapter as CUDABenchmarkAdapter
-from neuralops.benchmarks.adapters.triton_adapter import CANONICAL_TRITON_MODULES, TritonKernelAdapter as TritonBenchmarkAdapter
+from neuralops.benchmarks.adapters.triton_adapter import (
+    CANONICAL_TRITON_MODULES,
+    TritonKernelAdapter as TritonBenchmarkAdapter,
+)
 from neuralops.benchmarks.results.schema import BenchmarkResult, BenchmarkStatus
 from neuralops.core.registry import ATTENTION_REGISTRY, COMPRESSOR_REGISTRY
 
@@ -395,8 +398,17 @@ class BenchmarkMatrixOrchestrator:
         jsonl_file = out_path / "matrix_results.jsonl"
 
         for idx, pt in enumerate(points, 1):
-            logger.info("[%d/%d] Testing %s (B=%d, T=%d, D=%d, %s, causal=%s)...",
-                        idx, len(points), pt.module, pt.batch_size, pt.seq_len, pt.hidden_dim, pt.dtype, pt.causal)
+            logger.info(
+                "[%d/%d] Testing %s (B=%d, T=%d, D=%d, %s, causal=%s)...",
+                idx,
+                len(points),
+                pt.module,
+                pt.batch_size,
+                pt.seq_len,
+                pt.hidden_dim,
+                pt.dtype,
+                pt.causal,
+            )
             res = self.execute_cell(pt)
             self._results.append(res)
 
@@ -439,35 +451,51 @@ class BenchmarkMatrixOrchestrator:
         # Write CSV
         if self._results:
             fieldnames = [
-                "module", "regime", "batch_size", "seq_len", "hidden_dim", "dtype", "causal",
-                "status", "latency_ms_median", "latency_ms_p10", "latency_ms_p90", "latency_ms_p99",
-                "throughput_tokens_per_s", "tflops",
-                "effective_bandwidth_gb_s", "speedup_vs_reference", "speedup_gate_passed", "error"
+                "module",
+                "regime",
+                "batch_size",
+                "seq_len",
+                "hidden_dim",
+                "dtype",
+                "causal",
+                "status",
+                "latency_ms_median",
+                "latency_ms_p10",
+                "latency_ms_p90",
+                "latency_ms_p99",
+                "throughput_tokens_per_s",
+                "tflops",
+                "effective_bandwidth_gb_s",
+                "speedup_vs_reference",
+                "speedup_gate_passed",
+                "error",
             ]
             with open(csv_file, "w", newline="", encoding="utf-8") as f:
                 writer = csv.DictWriter(f, fieldnames=fieldnames)
                 writer.writeheader()
                 for r in self._results:
-                    writer.writerow({
-                        "module": r.point.module,
-                        "regime": r.regime,
-                        "batch_size": r.point.batch_size,
-                        "seq_len": r.point.seq_len,
-                        "hidden_dim": r.point.hidden_dim,
-                        "dtype": r.point.dtype,
-                        "causal": r.point.causal,
-                        "status": r.status,
-                        "latency_ms_median": r.latency_ms_median,
-                        "latency_ms_p10": r.latency_ms_p10,
-                        "latency_ms_p90": r.latency_ms_p90,
-                        "latency_ms_p99": r.latency_ms_p99,
-                        "throughput_tokens_per_s": r.throughput_tokens_per_s,
-                        "tflops": r.tflops,
-                        "effective_bandwidth_gb_s": r.effective_bandwidth_gb_s,
-                        "speedup_vs_reference": r.speedup_vs_reference,
-                        "speedup_gate_passed": r.speedup_gate_passed,
-                        "error": r.error or "",
-                    })
+                    writer.writerow(
+                        {
+                            "module": r.point.module,
+                            "regime": r.regime,
+                            "batch_size": r.point.batch_size,
+                            "seq_len": r.point.seq_len,
+                            "hidden_dim": r.point.hidden_dim,
+                            "dtype": r.point.dtype,
+                            "causal": r.point.causal,
+                            "status": r.status,
+                            "latency_ms_median": r.latency_ms_median,
+                            "latency_ms_p10": r.latency_ms_p10,
+                            "latency_ms_p90": r.latency_ms_p90,
+                            "latency_ms_p99": r.latency_ms_p99,
+                            "throughput_tokens_per_s": r.throughput_tokens_per_s,
+                            "tflops": r.tflops,
+                            "effective_bandwidth_gb_s": r.effective_bandwidth_gb_s,
+                            "speedup_vs_reference": r.speedup_vs_reference,
+                            "speedup_gate_passed": r.speedup_gate_passed,
+                            "error": r.error or "",
+                        }
+                    )
 
         return summary_data
 

@@ -10,8 +10,8 @@ from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.expert_choice_moe import (ExpertChoiceMoEAttention,
-                                                    inject_expert_choice_moe)
+from neuralops.attentions.expert_choice_moe import ExpertChoiceMoEAttention, inject_expert_choice_moe
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -20,6 +20,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -27,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -40,6 +43,7 @@ class DummyQwenAttention(nn.Module):
         self.k_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
+
 
 def test_expert_choice_moe_init_and_forward_basic():
     cfg = MockConfig()
@@ -50,11 +54,13 @@ def test_expert_choice_moe_init_and_forward_basic():
     assert weights.shape == (2, 4, 8, 8)
     assert attn.aux_loss is not None
 
+
 def test_expert_choice_moe_none_config():
     attn = ExpertChoiceMoEAttention(config=None, hidden_size=64, num_attention_heads=4, lora_rank=4)
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_expert_choice_moe_distilbert_weight_copy():
     cfg = MockConfig()
@@ -65,6 +71,7 @@ def test_expert_choice_moe_distilbert_weight_copy():
     assert not attn.q_lin.weight.requires_grad
     assert attn.q_lin.lora_A.requires_grad
 
+
 def test_expert_choice_moe_roberta_weight_copy():
     cfg = MockConfig()
     old_attn = DummyRobertaAttention(64)
@@ -74,6 +81,7 @@ def test_expert_choice_moe_roberta_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_expert_choice_moe_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -86,8 +94,11 @@ def test_expert_choice_moe_gpt2_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_expert_choice_moe_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = ExpertChoiceMoEAttention(config=cfg, old_attn=old_attn)
     assert attn.kv_repeat == 2
@@ -96,6 +107,7 @@ def test_expert_choice_moe_qwen_gqa_and_rope():
     sin = torch.randn(2, 1, 8, 16)
     out, _ = attn(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
+
 
 def test_expert_choice_moe_inject_safe():
     class DummyLayer(nn.Module):

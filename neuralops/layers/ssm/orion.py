@@ -37,7 +37,6 @@ from .orion_weights import copy_weights
 from .orion_injection import inject_orion, inject_orion_attention
 
 
-
 @ATTENTION_REGISTRY.register("orion", supports_causal=True, supports_gqa=True)
 class ORIONAttention(BaseAttention):
     """ORIONAttention neural operator.
@@ -302,9 +301,7 @@ class ORIONAttention(BaseAttention):
     def c_proj(self) -> FactorisedLinear:
         return self.out_proj
 
-
     copy_weights = copy_weights
-
 
     def _kernel_linear_attention(
         self,
@@ -630,7 +627,6 @@ class ORIONAttention(BaseAttention):
         W = self.q_proj.down.weight
         diff = torch.matmul(W, W.t()) - torch.eye(W.size(0), device=W.device, dtype=W.dtype)
         return torch.norm(diff, p="fro") / (W.size(0) ** 2)
-
 
 
 __all__ = [

@@ -87,9 +87,9 @@ class SyntheticDistilBertModel(nn.Module):
         self.config = config or SyntheticDistilBertConfig()
         self.embeddings = nn.Embedding(self.config.vocab_size, self.config.hidden_size)
         self.transformer = nn.Module()
-        self.transformer.layer = nn.ModuleList([
-            DistilBertTransformerBlock(self.config) for _ in range(self.config.n_layers)
-        ])
+        self.transformer.layer = nn.ModuleList(
+            [DistilBertTransformerBlock(self.config) for _ in range(self.config.n_layers)]
+        )
         self.classifier = nn.Linear(self.config.hidden_size, 2)
 
     def forward(self, input_ids):

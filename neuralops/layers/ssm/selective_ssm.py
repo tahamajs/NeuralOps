@@ -570,9 +570,7 @@ class SelectiveSSM(BaseAttention):
                 ).to(device=hidden_states.device, dtype=hidden_states.dtype)
 
             enc_mask = (
-                encoder_attention_mask
-                if encoder_attention_mask is not None
-                else kwargs.get("encoder_attention_mask")
+                encoder_attention_mask if encoder_attention_mask is not None else kwargs.get("encoder_attention_mask")
             )
             cross_out = self.cross_attn_bridge(
                 hidden_states,

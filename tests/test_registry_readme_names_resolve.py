@@ -71,9 +71,8 @@ def test_no_unresolvable_alias_chain():
         if res_alias is None:
             dead_ends.append((alias, target, "alias_unresolved"))
 
-    assert not dead_ends, (
-        f"Found {len(dead_ends)} dead-end alias chain(s) in deprecated_aliases.json:\n"
-        + "\n".join(f"  {a} -> {t} ({reason})" for a, t, reason in dead_ends[:20])
+    assert not dead_ends, f"Found {len(dead_ends)} dead-end alias chain(s) in deprecated_aliases.json:\n" + "\n".join(
+        f"  {a} -> {t} ({reason})" for a, t, reason in dead_ends[:20]
     )
 
 

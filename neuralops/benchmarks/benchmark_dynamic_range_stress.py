@@ -1,5 +1,5 @@
-
 import logging
+
 logger = logging.getLogger(__name__)
 #!/usr/bin/env python3
 # Copyright (c) 2024-2026, Taha Majlesi
@@ -14,11 +14,18 @@ Dynamic Range Stress Test across extreme numerical scales (1e-4 to 1e4)
 Evaluates numerical stability, min/max values, frobenius norms, and NaN/Inf robustness under extreme dynamic ranges across flagship kernels (GLA Scan, Block Sparse, Rotational SVD, Samba MoE).
 """
 
-from neuralops.benchmarks.utils.timer import benchmark_callable
-from neuralops.benchmarks.results_v2.ledger import BenchmarkLedger
-from neuralops.benchmarks.results_v2.record import CanonicalRecord, BenchmarkStatus
-import uuid
+import argparse
+import csv
 import datetime
+import json
+import math
+import sys
+import uuid
+from pathlib import Path
+
+from neuralops.benchmarks.results_v2.ledger import BenchmarkLedger
+from neuralops.benchmarks.results_v2.record import BenchmarkStatus, CanonicalRecord
+from neuralops.benchmarks.utils.timer import benchmark_callable
 
 import torch
 import torch.nn.functional as F
@@ -130,7 +137,7 @@ def run_dynamic_range_benchmark(
                     "zero_inf": not has_inf,
                     "status": "PASS" if (not has_nan and not has_inf) else "FAIL",
                 }
-                
+
                 # Write to ledger
                 record = CanonicalRecord(
                     run_id=run_id,
@@ -149,7 +156,7 @@ def run_dynamic_range_benchmark(
                     checksum=str(uuid.uuid4()),
                 )
                 ledger.write(record)
-                
+
                 results.append(row)
                 logger.info(
                     f"  Scale {scale_str:<6} | Latency: {lat_ms:6.3f} ms | Min: {min_val:10.2e} | Max: {max_val:10.2e} | Norm: {norm_val:10.2e} | Stable: {row['status']}"
@@ -305,5 +312,5 @@ def _legacy_main():
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    sys.exit(main())
+    #
+    sys.exit(_legacy_main())

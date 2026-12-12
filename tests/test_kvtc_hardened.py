@@ -39,8 +39,12 @@ import torch.nn as nn
 
 _PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 from neuralops.compression_engine.kvtc_compressor import (
-    KVTCCompressor, KVTCQuantizedLoRALinear, KVTCStore, SimpleEntropyCoder,
-    kvtc_factory)
+    KVTCCompressor,
+    KVTCQuantizedLoRALinear,
+    KVTCStore,
+    SimpleEntropyCoder,
+    kvtc_factory,
+)
 from neuralops.core.registry import COMPRESSOR_REGISTRY
 
 
@@ -63,7 +67,7 @@ class ToyTransformerBlock(nn.Module):
         q = self.q_lin(x)
         k = self.k_lin(x)
         v = self.v_lin(x)
-        attn = torch.matmul(q, k.transpose(-2, -1)) / (self.d_model ** 0.5)
+        attn = torch.matmul(q, k.transpose(-2, -1)) / (self.d_model**0.5)
         attn_weights = self.softmax(attn)
         attn_out = self.out_lin(torch.matmul(attn_weights, v))
         x = x + attn_out
@@ -76,11 +80,15 @@ class MockGQAModel(nn.Module):
 
     def __init__(self, hidden_size: int = 64):
         super().__init__()
-        self.config = type("Config", (), {
-            "num_attention_heads": 8,
-            "num_key_value_heads": 2,
-            "hidden_size": hidden_size,
-        })()
+        self.config = type(
+            "Config",
+            (),
+            {
+                "num_attention_heads": 8,
+                "num_key_value_heads": 2,
+                "hidden_size": hidden_size,
+            },
+        )()
         self.q_proj = nn.Linear(hidden_size, hidden_size)
         self.k_proj = nn.Linear(hidden_size, hidden_size // 4)
         self.v_proj = nn.Linear(hidden_size, hidden_size // 4)
@@ -176,7 +184,14 @@ class TestKVTCHardened(unittest.TestCase):
 
     def test_registry_aliases(self):
         """Verify both original aliases and honest PCA-quant aliases exist in registry."""
-        for alias in ["kvtc", "kvtc_quantizer", "kvtc_factory", "pca_quant", "pca_quant_compressor", "pca_quant_factory"]:
+        for alias in [
+            "kvtc",
+            "kvtc_quantizer",
+            "kvtc_factory",
+            "pca_quant",
+            "pca_quant_compressor",
+            "pca_quant_factory",
+        ]:
             self.assertIn(alias, COMPRESSOR_REGISTRY, f"Missing alias: {alias}")
 
     def test_end_to_end_compression(self):

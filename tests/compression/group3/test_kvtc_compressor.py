@@ -10,6 +10,7 @@ Unit tests for KVTCCompressor & KVTCQuantizedLoRALinear (Group 3, Key 47).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 

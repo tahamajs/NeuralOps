@@ -18,6 +18,7 @@ Architectural Contracts (AGENTS.md):
   5. Decoupled Asynchronous Upload: Physical GPU never waits for network I/O;
      uploader runs on the HPC login node in parallel.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -46,8 +47,10 @@ os.environ["TRANSFORMERS_OFFLINE"] = "1"
 # Monkey-patch PyTorch 1.12 compatibility
 try:
     _orig_named_parameters = nn.Module.named_parameters
+
     def _compat_named_parameters(self, prefix="", recurse=True, remove_duplicate=True):
         return _orig_named_parameters(self, prefix=prefix, recurse=recurse)
+
     nn.Module.named_parameters = _compat_named_parameters
 except Exception:
     pass
@@ -95,10 +98,12 @@ def build_cached_dataloader(cache: dict[str, Any], batch_size: int, is_cuda: boo
         layer_target = cache["teacher_attn_outputs"].permute(1, 0, 2, 3).contiguous()
         tensors.extend([layer_in, layer_target])
 
-    tensors.extend([
-        cache["teacher_last_hidden"],
-        cache["teacher_cls_logits"],
-    ])
+    tensors.extend(
+        [
+            cache["teacher_last_hidden"],
+            cache["teacher_cls_logits"],
+        ]
+    )
     dataset = TensorDataset(*tensors)
     return DataLoader(
         dataset,
@@ -153,13 +158,16 @@ def train_single_attention_cached(
     logger.info("=" * 80)
 
     from transformers import BertForSequenceClassification
+
     student = BertForSequenceClassification.from_pretrained(teacher_model_path, local_files_only=True)
     student = replace_attention(student, attention=attn_key, copy_weights=True)
     student = student.to(device)
 
     # Pre-KD Evaluation
     pre_acc, pre_loss = evaluate_sst2_accuracy(student, val_loader, device)
-    logger.info("[%s] Pre-KD Baseline: SST-2 Accuracy=%.2f%% | Loss=%.4f (Teacher: 91.63%%)", attn_key, pre_acc, pre_loss)
+    logger.info(
+        "[%s] Pre-KD Baseline: SST-2 Accuracy=%.2f%% | Loss=%.4f (Teacher: 91.63%%)", attn_key, pre_acc, pre_loss
+    )
 
     t_train_start = time.time()
     t_s1_deadline = t_train_start + (train_secs * 0.50)
@@ -170,7 +178,7 @@ def train_single_attention_cached(
     # Stage 1: Parallel Layer-by-Layer Attention Approximation (50% of budget)
     # Freeze all weights except attention layers
     for name, p in student.named_parameters():
-        p.requires_grad = ("attention" in name)
+        p.requires_grad = "attention" in name
 
     opt1 = torch.optim.AdamW([p for p in student.parameters() if p.requires_grad], lr=4.0e-4, weight_decay=0.01)
     student.train()
@@ -229,12 +237,22 @@ def train_single_attention_cached(
 
             if step_s1 % 25 == 0:
                 if has_layerwise:
-                    logger.info("[%s] [Stage 1 Step %d] Parallel Layer-wise Loss: %.4f (L0=%.4f, L6=%.4f, L11=%.4f)",
-                                attn_key, step_s1, float(loss.item() * grad_accum),
-                                float(l_losses[0].item()), float(l_losses[6].item()), float(l_losses[11].item()))
+                    logger.info(
+                        "[%s] [Stage 1 Step %d] Parallel Layer-wise Loss: %.4f (L0=%.4f, L6=%.4f, L11=%.4f)",
+                        attn_key,
+                        step_s1,
+                        float(loss.item() * grad_accum),
+                        float(l_losses[0].item()),
+                        float(l_losses[6].item()),
+                        float(l_losses[11].item()),
+                    )
                 else:
-                    logger.info("[%s] [Stage 1 Step %d] Alignment Loss: %.4f",
-                                attn_key, step_s1, float(loss.item() * grad_accum))
+                    logger.info(
+                        "[%s] [Stage 1 Step %d] Alignment Loss: %.4f",
+                        attn_key,
+                        step_s1,
+                        float(loss.item() * grad_accum),
+                    )
 
     if step_s1 > 0 and step_s1 % grad_accum != 0:
         scaler.unscale_(opt1)
@@ -256,10 +274,13 @@ def train_single_attention_cached(
 
     attn_params = [p for n, p in student.named_parameters() if "attention" in n]
     bb_params = [p for n, p in student.named_parameters() if "attention" not in n]
-    opt2 = torch.optim.AdamW([
-        {"params": attn_params, "lr": 1.0e-4},
-        {"params": bb_params, "lr": 2.0e-5},
-    ], weight_decay=0.01)
+    opt2 = torch.optim.AdamW(
+        [
+            {"params": attn_params, "lr": 1.0e-4},
+            {"params": bb_params, "lr": 2.0e-5},
+        ],
+        weight_decay=0.01,
+    )
 
     student.train()
     step_s2 = 0
@@ -309,8 +330,15 @@ def train_single_attention_cached(
                 opt2.zero_grad(set_to_none=True)
 
             if step_s2 % 25 == 0:
-                logger.info("[%s] [Stage 2 Step %d] Distillation Loss: %.4f (KL=%.4f, CE=%.4f, Hid=%.4f)",
-                            attn_key, step_s2, float(total_loss.item() * grad_accum), float(loss_kl.item()), float(loss_ce.item()), float(loss_hid.item()))
+                logger.info(
+                    "[%s] [Stage 2 Step %d] Distillation Loss: %.4f (KL=%.4f, CE=%.4f, Hid=%.4f)",
+                    attn_key,
+                    step_s2,
+                    float(total_loss.item() * grad_accum),
+                    float(loss_kl.item()),
+                    float(loss_ce.item()),
+                    float(loss_hid.item()),
+                )
 
     if step_s2 > 0 and step_s2 % grad_accum != 0:
         scaler.unscale_(opt2)
@@ -331,7 +359,12 @@ def train_single_attention_cached(
 
     logger.info(
         "[%s] Post-KD Evaluation: SST-2 Acc=%.2f%% (Δ=%+.2f%%) | Loss=%.4f | Time=%.1fs | Peak VRAM=%d MB",
-        attn_key, post_acc, post_acc - pre_acc, post_loss, total_time, peak_vram,
+        attn_key,
+        post_acc,
+        post_acc - pre_acc,
+        post_loss,
+        total_time,
+        peak_vram,
     )
 
     result = {
@@ -543,7 +576,11 @@ class NeuralOpsBertForSequenceClassification(BertForSequenceClassification):
 def main() -> None:
     parser = argparse.ArgumentParser(description="Authoritative Cached Distillation Engine for BERT Dual Zoo")
     parser.add_argument("--keys_json", default="results/bert_attention_zoo/registry_keys.json")
-    default_cache = "/dev/shm/cached_teacher_representations.pt" if os.path.exists("/dev/shm/cached_teacher_representations.pt") else "data/cached_teacher_representations.pt"
+    default_cache = (
+        "/dev/shm/cached_teacher_representations.pt"
+        if os.path.exists("/dev/shm/cached_teacher_representations.pt")
+        else "data/cached_teacher_representations.pt"
+    )
     parser.add_argument("--cache_path", default=default_cache)
     parser.add_argument("--teacher_path", default="models/bert_sst2_teacher")
     parser.add_argument("--train_secs", type=float, default=300.0)
@@ -645,12 +682,18 @@ def main() -> None:
     # If single_key is explicitly passed, run only that key directly in this process
     if args.single_key:
         from transformers import AutoTokenizer
+
         tokenizer = AutoTokenizer.from_pretrained(args.teacher_path, local_files_only=True)
         cache = torch.load(args.cache_path, map_location="cpu")
         import datasets
+
         raw_val = datasets.load_dataset("glue", "sst2", split="validation")
-        val_enc = tokenizer(raw_val["sentence"], padding="max_length", truncation=True, max_length=128, return_tensors="pt")
-        val_dataset = TensorDataset(val_enc["input_ids"], val_enc["attention_mask"], torch.tensor(raw_val["label"], dtype=torch.long))
+        val_enc = tokenizer(
+            raw_val["sentence"], padding="max_length", truncation=True, max_length=128, return_tensors="pt"
+        )
+        val_dataset = TensorDataset(
+            val_enc["input_ids"], val_enc["attention_mask"], torch.tensor(raw_val["label"], dtype=torch.long)
+        )
 
         ckpt_dir = out_base / args.single_key
         logger.info("[WORKER] Training single attention: %s", args.single_key)
@@ -680,6 +723,7 @@ def main() -> None:
     logger.info("Found %d already passed keys in %s", len(completed_keys), args.metrics_log)
 
     import subprocess
+
     for i, key in enumerate(keys):
         ckpt_dir = out_base / key
         metrics_file = ckpt_dir / "training_metrics.json"
@@ -694,20 +738,34 @@ def main() -> None:
             cmd = [
                 sys.executable,
                 os.path.abspath(__file__),
-                "--single_key", key,
-                "--keys_json", args.keys_json,
-                "--cache_path", args.cache_path,
-                "--teacher_path", args.teacher_path,
-                "--train_secs", str(args.train_secs),
-                "--batch_size", str(args.batch_size),
-                "--grad_accum", str(args.grad_accum),
-                "--out_dir", args.out_dir,
-                "--metrics_log", args.metrics_log,
-                "--device", args.device,
+                "--single_key",
+                key,
+                "--keys_json",
+                args.keys_json,
+                "--cache_path",
+                args.cache_path,
+                "--teacher_path",
+                args.teacher_path,
+                "--train_secs",
+                str(args.train_secs),
+                "--batch_size",
+                str(args.batch_size),
+                "--grad_accum",
+                str(args.grad_accum),
+                "--out_dir",
+                args.out_dir,
+                "--metrics_log",
+                args.metrics_log,
+                "--device",
+                args.device,
             ]
             proc = subprocess.run(cmd)
             if proc.returncode != 0:
-                logger.error("[ISOLATION] Worker for %s failed with exit code %d (CUDA context preserved for next module)", key, proc.returncode)
+                logger.error(
+                    "[ISOLATION] Worker for %s failed with exit code %d (CUDA context preserved for next module)",
+                    key,
+                    proc.returncode,
+                )
                 fail_record = {
                     "attn_key": key,
                     "status": "FAIL_CRASH",
@@ -718,18 +776,29 @@ def main() -> None:
         else:
             # In-process execution
             from transformers import AutoTokenizer
+
             tokenizer = AutoTokenizer.from_pretrained(args.teacher_path, local_files_only=True)
             cache = torch.load(args.cache_path, map_location="cpu")
             import datasets
+
             raw_val = datasets.load_dataset("glue", "sst2", split="validation")
-            val_enc = tokenizer(raw_val["sentence"], padding="max_length", truncation=True, max_length=128, return_tensors="pt")
-            val_dataset = TensorDataset(val_enc["input_ids"], val_enc["attention_mask"], torch.tensor(raw_val["label"], dtype=torch.long))
+            val_enc = tokenizer(
+                raw_val["sentence"], padding="max_length", truncation=True, max_length=128, return_tensors="pt"
+            )
+            val_dataset = TensorDataset(
+                val_enc["input_ids"], val_enc["attention_mask"], torch.tensor(raw_val["label"], dtype=torch.long)
+            )
 
             try:
                 res = _run_with_oom_retry(key, cache, val_dataset, tokenizer, ckpt_dir)
             except Exception as e:
                 logger.error("[%s] Training exception: %s", key, e, exc_info=True)
-                res = {"attn_key": key, "status": "FAIL_TRAINING", "error": str(e), "timestamp": datetime.datetime.utcnow().isoformat()}
+                res = {
+                    "attn_key": key,
+                    "status": "FAIL_TRAINING",
+                    "error": str(e),
+                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                }
 
             if device.type == "cuda":
                 torch.cuda.empty_cache()

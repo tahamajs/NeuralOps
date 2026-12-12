@@ -116,8 +116,7 @@ def _find_attention_modules(model: nn.Module) -> List[Tuple[str, nn.Module]]:
         if any(kw in lower_name for kw in attn_keywords) or "attention" in module_cls_name:
             # Check if this module is a leaf attention module or container
             has_sub_attn = any(
-                any(kw in sub_name.lower() for kw in attn_keywords)
-                for sub_name, _ in module.named_children()
+                any(kw in sub_name.lower() for kw in attn_keywords) for sub_name, _ in module.named_children()
             )
             if not has_sub_attn or hasattr(module, "chunk_size") or hasattr(module, "block_size"):
                 attn_modules.append((name, module))
@@ -199,12 +198,14 @@ class AttentionConfigureOperation(Operation):
             # Record configured state in module attributes
             if not hasattr(mod, "_attention_config"):
                 mod._attention_config = {}
-            mod._attention_config.update({
-                "chunk_size": effective_chunk_size,
-                "clamp_min": clamp_min,
-                "clamp_max": clamp_max,
-                "auto_tuned": auto_tune,
-            })
+            mod._attention_config.update(
+                {
+                    "chunk_size": effective_chunk_size,
+                    "clamp_min": clamp_min,
+                    "clamp_max": clamp_max,
+                    "auto_tuned": auto_tune,
+                }
+            )
             configured_paths.append(path)
 
         evidence: Dict[str, Any] = {

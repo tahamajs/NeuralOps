@@ -11,8 +11,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.cluster_attention import (ClusterAttention,
-                                                    LoRALinear, inject_cluster)
+from neuralops.attentions.cluster_attention import ClusterAttention, LoRALinear, inject_cluster
 
 
 def test_cluster_lora_config_independence():
@@ -29,6 +28,7 @@ def test_cluster_lora_config_independence():
     p3 = ClusterAttention(config=cfg)
     assert p3.lora_rank == 12
     assert p3.lora_alpha == 24.0
+
 
 def test_cluster_rotary_fallback():
     class MockRotaryEmb(nn.Module):
@@ -54,6 +54,7 @@ def test_cluster_rotary_fallback():
     assert out.shape == (2, 8, 64)
     assert torch.isfinite(out).all()
 
+
 def test_cluster_bidirectional_and_causal_shapes():
     x = torch.randn(2, 10, 64)
     mask = torch.ones(2, 10)
@@ -69,6 +70,7 @@ def test_cluster_bidirectional_and_causal_shapes():
     assert out_causal.shape == (2, 10, 64)
     assert torch.isfinite(out_causal).all()
 
+
 def test_cluster_kmeans_forward():
     p = ClusterAttention(d_model=64, num_heads=4, num_clusters=4, n_iters=3, window_size=16)
     x = torch.randn(2, 12, 64)
@@ -77,6 +79,7 @@ def test_cluster_kmeans_forward():
     assert torch.isfinite(out).all()
     if attn is not None:
         assert attn.shape == (2, 4, 4, 12)
+
 
 def test_cluster_frobenius_norm_verification():
     class ZeroAttn(nn.Module):
@@ -92,6 +95,7 @@ def test_cluster_frobenius_norm_verification():
     with pytest.raises(RuntimeError, match="norm"):
         ClusterAttention(d_model=64, num_heads=4, pretrained_attn=old)
 
+
 def test_cluster_fallback_on_copy_weights_failure():
     class BrokenLayer(nn.Module):
         def __init__(self):
@@ -103,6 +107,7 @@ def test_cluster_fallback_on_copy_weights_failure():
     res = inject_cluster(layer=layer)
     assert res is None
 
+
 def test_cluster_lora_adapters_freezing():
     class DummyAttn(nn.Module):
         def __init__(self):
@@ -111,6 +116,7 @@ def test_cluster_lora_adapters_freezing():
             self.k_proj = nn.Linear(64, 64)
             self.v_proj = nn.Linear(64, 64)
             self.out_proj = nn.Linear(64, 64)
+
     old = DummyAttn()
     p = ClusterAttention(d_model=64, num_heads=4, pretrained_attn=old, lora_rank=8)
     assert not p.q_proj.weight.requires_grad
@@ -119,6 +125,7 @@ def test_cluster_lora_adapters_freezing():
     assert not p.out_proj.weight.requires_grad
     assert p.out_proj.lora_A.requires_grad
     assert p.out_proj.lora_B.requires_grad
+
 
 def test_cluster_injection_all_4_architectures():
     class MockAttn(nn.Module):
@@ -139,6 +146,7 @@ def test_cluster_injection_all_4_architectures():
             self.distilbert = nn.Module()
             self.distilbert.transformer = nn.Module()
             self.distilbert.transformer.layer = nn.ModuleList([layer])
+
     d_model = DistilBertClone()
     res_d = inject_cluster(model=d_model, lora_rank=8)
     assert res_d is not None
@@ -152,6 +160,7 @@ def test_cluster_injection_all_4_architectures():
             self.roberta = nn.Module()
             self.roberta.encoder = nn.Module()
             self.roberta.encoder.layer = nn.ModuleList([layer])
+
     r_model = RobertaClone()
     res_r = inject_cluster(model=r_model, lora_rank=8)
     assert res_r is not None
@@ -164,6 +173,7 @@ def test_cluster_injection_all_4_architectures():
             block.attn = MockAttn()
             self.transformer = nn.Module()
             self.transformer.h = nn.ModuleList([block])
+
     g_model = GPT2Clone()
     res_g = inject_cluster(model=g_model, lora_rank=8)
     assert res_g is not None
@@ -176,6 +186,7 @@ def test_cluster_injection_all_4_architectures():
             layer.self_attn = MockAttn()
             self.model = nn.Module()
             self.model.layers = nn.ModuleList([layer])
+
     q_model = QwenClone()
     res_q = inject_cluster(model=q_model, lora_rank=8)
     assert res_q is not None
@@ -225,6 +236,7 @@ def test_cluster_rope_uses_query_not_key():
 
 def test_cluster_num_kv_heads_from_source_attn():
     """num_kv_heads should be picked up from source_attn when config=None."""
+
     class GQAAttn(nn.Module):
         def __init__(self):
             super().__init__()
@@ -238,8 +250,11 @@ def test_cluster_num_kv_heads_from_source_attn():
 
     old = GQAAttn()
     p = ClusterAttention(
-        config=None, d_model=64, num_heads=4,
-        pretrained_attn=old, lora_rank=0,
+        config=None,
+        d_model=64,
+        num_heads=4,
+        pretrained_attn=old,
+        lora_rank=0,
     )
     assert p.num_kv_heads == 2, f"Expected num_kv_heads=2, got {p.num_kv_heads}"
     assert p.kv_repeat == 2

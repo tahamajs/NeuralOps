@@ -15,8 +15,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
-from neuralops.attentions.svd_linear_attention import (
-    SVDLinear, SVDLinearAttention, inject_svd_linear_attention)
+from neuralops.attentions.svd_linear_attention import SVDLinear, SVDLinearAttention, inject_svd_linear_attention
 from neuralops.core.registry import ATTENTION_REGISTRY
 
 
@@ -24,7 +23,9 @@ def test_svdlinear_no_custom_attention_attr():
     """Test 1: SVDLinear does not have is_custom_attention = True as class attribute."""
     assert not getattr(SVDLinear, "is_custom_attention", False), "SVDLinear must not have is_custom_attention=True"
     linear = SVDLinear(in_features=32, out_features=64, rank=16)
-    assert not getattr(linear, "is_custom_attention", False), "SVDLinear instance must not have is_custom_attention=True"
+    assert not getattr(linear, "is_custom_attention", False), (
+        "SVDLinear instance must not have is_custom_attention=True"
+    )
     assert getattr(SVDLinearAttention, "is_custom_attention", False) is True
     print("[OK] test_svdlinear_no_custom_attention_attr")
 
@@ -32,9 +33,9 @@ def test_svdlinear_no_custom_attention_attr():
 def test_svdlinear_get_weight():
     """Test 2: SVDLinear has get_weight() method and not weight property."""
     linear = SVDLinear(in_features=32, out_features=64, rank=16, bias=True)
-    assert not hasattr(linear.__class__, "weight") or not isinstance(
-        linear.__class__.weight, property
-    ), "SVDLinear must not define @property def weight"
+    assert not hasattr(linear.__class__, "weight") or not isinstance(linear.__class__.weight, property), (
+        "SVDLinear must not define @property def weight"
+    )
     assert hasattr(linear, "get_weight") and callable(linear.get_weight)
     W = linear.get_weight()
     assert W.shape == (64, 32)
@@ -192,9 +193,7 @@ def test_sdpa_in_exact_mode():
 
 def test_chunked_decay_scan_bf16():
     """Test 11: chunked decay scan handles BF16 tensors without type promotion crash."""
-    attn = SVDLinearAttention(
-        hidden_size=64, num_heads=4, rank=16, mode="decay_linear", use_decay_gating=True
-    )
+    attn = SVDLinearAttention(hidden_size=64, num_heads=4, rank=16, mode="decay_linear", use_decay_gating=True)
     x = torch.randn(2, 128, 64, dtype=torch.bfloat16)
     attn.to(torch.bfloat16)
     out, _ = attn(x)
@@ -206,9 +205,7 @@ def test_chunked_decay_scan_bf16():
 
 def test_linear_kernel_and_recurrent():
     """Test 12: linear kernel mode and step_recurrent execution."""
-    attn = SVDLinearAttention(
-        hidden_size=64, num_heads=4, rank=16, mode="linear", is_decoder=True
-    )
+    attn = SVDLinearAttention(hidden_size=64, num_heads=4, rank=16, mode="linear", is_decoder=True)
     x = torch.randn(2, 16, 64)
     out, _ = attn(x)
     assert out.shape == (2, 16, 64)

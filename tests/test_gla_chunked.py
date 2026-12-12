@@ -22,29 +22,32 @@ def recurrent_gla(q, k, v, log_gate):
         S = S * alpha[:, :, None, None]
         k_t = k[:, :, t]
         v_t = v[:, :, t]
-        S = S + torch.einsum('bhd,bhe->bhde', k_t, v_t)
-        o_t = torch.einsum('bhd,bhde->bhe', q[:, :, t], S)
+        S = S + torch.einsum("bhd,bhe->bhde", k_t, v_t)
+        o_t = torch.einsum("bhd,bhde->bhe", q[:, :, t], S)
         outputs.append(o_t)
     return torch.stack(outputs, dim=2).to(dtype), S
 
 
-@pytest.mark.parametrize("B,H,N,D,C", [
-    (1, 2, 64, 32, 64),
-    (1, 2, 128, 32, 64),
-    (1, 2, 256, 32, 64),
-    (1, 2, 512, 32, 64),
-    (2, 4, 1024, 64, 64),
-    (1, 2, 129, 32, 64),
-])
+@pytest.mark.parametrize(
+    "B,H,N,D,C",
+    [
+        (1, 2, 64, 32, 64),
+        (1, 2, 128, 32, 64),
+        (1, 2, 256, 32, 64),
+        (1, 2, 512, 32, 64),
+        (2, 4, 1024, 64, 64),
+        (1, 2, 129, 32, 64),
+    ],
+)
 def test_chunked_matches_recurrent(B, H, N, D, C):
     torch.manual_seed(42)
-    q = torch.randn(B, H, N, D, device='cuda', dtype=torch.float32)
-    k = torch.randn(B, H, N, D, device='cuda', dtype=torch.float32)
-    v = torch.randn(B, H, N, D, device='cuda', dtype=torch.float32)
-    gate_logits = torch.randn(B, H, N, device='cuda', dtype=torch.float32) * 0.5
+    q = torch.randn(B, H, N, D, device="cuda", dtype=torch.float32)
+    k = torch.randn(B, H, N, D, device="cuda", dtype=torch.float32)
+    v = torch.randn(B, H, N, D, device="cuda", dtype=torch.float32)
+    gate_logits = torch.randn(B, H, N, device="cuda", dtype=torch.float32) * 0.5
     log_gate = torch.nn.functional.logsigmoid(gate_logits)
 
-    attn = GLAttention(hidden_size=H*D, num_heads=H, head_dim=D, use_fla=False).cuda()
+    attn = GLAttention(hidden_size=H * D, num_heads=H, head_dim=D, use_fla=False).cuda()
     out_chunked, state_chunked = attn._chunked_gla_forward(q, k, v, log_gate, C)
 
     out_rec, state_rec = recurrent_gla(q, k, v, log_gate)

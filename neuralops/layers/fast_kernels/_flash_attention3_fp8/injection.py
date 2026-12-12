@@ -17,6 +17,7 @@ import torch.nn as nn
 
 logger = logging.getLogger(__name__)
 
+
 def inject_flash3_fp8(
     layer: Any = None,
     model: Any = None,
@@ -85,6 +86,7 @@ def inject_flash3_fp8(
 
     try:
         from neuralops.layers.fast_kernels.flash_attention3_fp8 import FlashAttention3FP8
+
         new_attn = FlashAttention3FP8(
             config=model_config,
             comp_config=comp_config,
@@ -113,4 +115,3 @@ def inject_flash3_fp8(
     except Exception as e:
         logger.error(f"FlashAttention3FP8 injection failed: {e}")
         return None
-

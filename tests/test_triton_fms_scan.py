@@ -17,6 +17,7 @@ Coverage:
 - Determinism
 - Gradient correctness
 """
+
 import pytest
 import torch
 import torch.nn.functional as F
@@ -45,8 +46,8 @@ def reference_fms_scan_pytorch(q, k, v, decay):
         y_t    = num_t / den_t                           # (D,)
     """
     B, H, L, D = q.shape
-    q_f = (F.elu(q.float()) + 1.0)
-    k_f = (F.elu(k.float()) + 1.0) / (D ** 0.5)
+    q_f = F.elu(q.float()) + 1.0
+    k_f = (F.elu(k.float()) + 1.0) / (D**0.5)
     v_f = v.float()
     decay_f = decay.float()
 

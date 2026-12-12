@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Numerical verification tests for production GPTQ."""
+
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.quantization.gptq import GPTQQuantizer, quantize_model_gptq

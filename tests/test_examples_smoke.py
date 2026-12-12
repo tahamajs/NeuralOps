@@ -27,7 +27,9 @@ def get_all_numbered_examples() -> list[Path]:
 def test_all_35_numbered_examples_present() -> None:
     """Verify that exactly 35 numbered demonstration scripts exist in examples/."""
     scripts = get_all_numbered_examples()
-    assert len(scripts) == 35, f"Expected 35 numbered example scripts, found {len(scripts)}: {[s.name for s in scripts]}"
+    assert len(scripts) == 35, (
+        f"Expected 35 numbered example scripts, found {len(scripts)}: {[s.name for s in scripts]}"
+    )
 
 
 @pytest.mark.parametrize("script_path", get_all_numbered_examples(), ids=lambda p: p.name)

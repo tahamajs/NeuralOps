@@ -11,9 +11,7 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.vig_attention import (LoRALinear, ViGAttention,
-                                                apply_rotary_pos_emb,
-                                                inject_vig)
+from neuralops.attentions.vig_attention import LoRALinear, ViGAttention, apply_rotary_pos_emb, inject_vig
 from neuralops.core.utils.rope import _rotate_half
 
 

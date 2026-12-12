@@ -93,10 +93,13 @@ def run_demonstration(
     # 2. Query and display theoretical memory compression telemetry
     bytes_per_elem = 2  # FP16 / BF16
     mla_cache_bytes = mla_bridge.get_mla_cache_bytes_per_token(bytes_per_elem=bytes_per_elem)
-    compression_pct = mla_bridge.get_theoretical_compression_ratio(
-        standard_mha_bytes_per_token=8192,
-        bytes_per_elem=bytes_per_elem,
-    ) * 100.0
+    compression_pct = (
+        mla_bridge.get_theoretical_compression_ratio(
+            standard_mha_bytes_per_token=8192,
+            bytes_per_elem=bytes_per_elem,
+        )
+        * 100.0
+    )
     kv_reduction_pct = mla_bridge.get_kv_compression_ratio(uncompressed_kv_dim=4096) * 100.0
     recurrent_telemetry = mla_bridge.get_recurrent_state_memory_summary(bytes_per_elem=4)
 
@@ -133,10 +136,9 @@ def run_demonstration(
     # Validate compressed KV projection shapes
     c_kv_prefill = mla_bridge.kv_latent_proj(x)
     k_rope_prefill = mla_bridge.k_rope_proj(x)
-    kv_shapes_ok = (
-        tuple(c_kv_prefill.shape) == (batch_size, seq_len, latent_kv_dim)
-        and tuple(k_rope_prefill.shape) == (batch_size, seq_len, decoupled_rope_dim)
-    )
+    kv_shapes_ok = tuple(c_kv_prefill.shape) == (batch_size, seq_len, latent_kv_dim) and tuple(
+        k_rope_prefill.shape
+    ) == (batch_size, seq_len, decoupled_rope_dim)
     pass_fail(
         "Compressed KV Cache Tensor Shapes",
         kv_shapes_ok,
@@ -168,7 +170,9 @@ def run_demonstration(
     loss = prefill_out.square().mean() + step_out.square().mean()
     loss.backward()
 
-    grads_ok = any(p.grad is not None and torch.isfinite(p.grad).all().item() for p in mla_bridge.parameters() if p.requires_grad)
+    grads_ok = any(
+        p.grad is not None and torch.isfinite(p.grad).all().item() for p in mla_bridge.parameters() if p.requires_grad
+    )
     pass_fail("Trainable Parameters Gradient Check", grads_ok)
 
     # 6. Render telemetry summary table

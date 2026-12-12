@@ -104,4 +104,3 @@ def test_readme_commands_run() -> None:
     for cmd in fenced_commands:
         assert cmd in verified_map, f"Fenced command '{cmd}' from README.md not found in verified manifest"
         assert verified_map[cmd] == 0, f"Command '{cmd}' recorded non-zero exit code {verified_map[cmd]}"
-

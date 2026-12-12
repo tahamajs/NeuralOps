@@ -55,7 +55,12 @@ class ArchitectureReduceMlpOperation(Operation):
         reduced_layers = 0
         for name, mod in model.named_modules():
             # Match typical MLP patterns (fc1 -> fc2, gate_proj/up_proj -> down_proj)
-            if hasattr(mod, "fc1") and hasattr(mod, "fc2") and isinstance(mod.fc1, nn.Linear) and isinstance(mod.fc2, nn.Linear):
+            if (
+                hasattr(mod, "fc1")
+                and hasattr(mod, "fc2")
+                and isinstance(mod.fc1, nn.Linear)
+                and isinstance(mod.fc2, nn.Linear)
+            ):
                 in_dim = mod.fc1.in_features
                 current_mid = mod.fc1.out_features
                 out_dim = mod.fc2.out_features

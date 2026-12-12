@@ -156,7 +156,9 @@ def _add_run_options(run_p: argparse.ArgumentParser) -> None:
     """Populate execution flags on benchmark runner parser."""
     run_p.add_argument("--verbose", action="store_true", help="Print each operation gate and timing result")
     run_p.add_argument(
-        "--dry-run", action="store_true", help="Perform plan and validation without allocating large tensors or executing full runs"
+        "--dry-run",
+        action="store_true",
+        help="Perform plan and validation without allocating large tensors or executing full runs",
     )
     run_p.add_argument(
         "--benchmark",
@@ -503,16 +505,10 @@ def _add_matrix_options(matrix_p: argparse.ArgumentParser) -> None:
         default="attention:full_attention",
         help="Comma-separated module names (e.g. attention:cosformer,attention:gated_delta_net)",
     )
-    matrix_p.add_argument(
-        "--seq-lens", type=str, default="128,512,1024,2048", help="Comma-separated sequence lengths"
-    )
+    matrix_p.add_argument("--seq-lens", type=str, default="128,512,1024,2048", help="Comma-separated sequence lengths")
     matrix_p.add_argument("--batch-sizes", type=str, default="1,2,4,8", help="Comma-separated batch sizes")
-    matrix_p.add_argument(
-        "--hidden-dims", type=str, default="64,128,256,512", help="Comma-separated hidden dimensions"
-    )
-    matrix_p.add_argument(
-        "--dtypes", type=str, default="float32", help="Comma-separated dtypes (fp32, fp16, bf16)"
-    )
+    matrix_p.add_argument("--hidden-dims", type=str, default="64,128,256,512", help="Comma-separated hidden dimensions")
+    matrix_p.add_argument("--dtypes", type=str, default="float32", help="Comma-separated dtypes (fp32, fp16, bf16)")
     matrix_p.add_argument(
         "--causal", action="store_true", default=None, help="Force causal masking for all grid points"
     )
@@ -528,12 +524,8 @@ def _add_matrix_options(matrix_p: argparse.ArgumentParser) -> None:
     matrix_p.add_argument(
         "--flush-l2", action="store_true", default=True, help="Evict L2 cache before each timing cycle"
     )
-    matrix_p.add_argument(
-        "--no-flush-l2", dest="flush_l2", action="store_false", help="Disable L2 cache eviction"
-    )
-    matrix_p.add_argument(
-        "--output-dir", type=str, default="results/matrix", help="Output directory for matrix runs"
-    )
+    matrix_p.add_argument("--no-flush-l2", dest="flush_l2", action="store_false", help="Disable L2 cache eviction")
+    matrix_p.add_argument("--output-dir", type=str, default="results/matrix", help="Output directory for matrix runs")
     matrix_p.add_argument(
         "--plan",
         "--dry-run",
@@ -581,18 +573,10 @@ def _add_multiseed_options(multiseed_p: argparse.ArgumentParser) -> None:
     multiseed_p.add_argument("--device", type=str, default="cpu", help="Device (cpu, cuda, etc.)")
     multiseed_p.add_argument("--warmup", type=int, default=5, help="Warmup iterations per seed")
     multiseed_p.add_argument("--iters", type=int, default=20, help="Measured iterations per seed")
-    multiseed_p.add_argument(
-        "--flush-l2", action="store_true", default=False, help="Flush GPU L2 cache between runs"
-    )
-    multiseed_p.add_argument(
-        "--l2-size-mb", type=int, default=256, help="L2 eviction buffer size in MB"
-    )
-    multiseed_p.add_argument(
-        "--alpha", type=float, default=0.05, help="Significance level alpha (default: 0.05)"
-    )
-    multiseed_p.add_argument(
-        "--output-dir", type=str, default="results/multiseed", help="Output directory for reports"
-    )
+    multiseed_p.add_argument("--flush-l2", action="store_true", default=False, help="Flush GPU L2 cache between runs")
+    multiseed_p.add_argument("--l2-size-mb", type=int, default=256, help="L2 eviction buffer size in MB")
+    multiseed_p.add_argument("--alpha", type=float, default=0.05, help="Significance level alpha (default: 0.05)")
+    multiseed_p.add_argument("--output-dir", type=str, default="results/multiseed", help="Output directory for reports")
     multiseed_p.add_argument(
         "--plan",
         "--dry-run",
@@ -1554,9 +1538,13 @@ def handle_multiseed(args: argparse.Namespace) -> int:
         logger.info(result.to_latex_table())
     else:
         if args.dry_run:
-            logger.info(f"[✓] Multi-Seed Benchmark Plan: {len(modules)} module(s) across {len(result.config.seeds)} seed(s).")
+            logger.info(
+                f"[✓] Multi-Seed Benchmark Plan: {len(modules)} module(s) across {len(result.config.seeds)} seed(s)."
+            )
         else:
-            logger.info(f"[✓] Multi-Seed Benchmark Completed: {len(result.module_results)} module(s) evaluated across {len(result.config.seeds)} seed(s).")
+            logger.info(
+                f"[✓] Multi-Seed Benchmark Completed: {len(result.module_results)} module(s) evaluated across {len(result.config.seeds)} seed(s)."
+            )
             for mod, res in result.module_results.items():
                 lat = res.metrics.get("latency_ms")
                 lat_str = lat.latex_formatted if lat else "N/A"
@@ -1970,7 +1958,9 @@ def handle_generate(args: argparse.Namespace) -> int:
 
     input_ids = tokenizer.encode(args.prompt, return_tensors="pt").to(device)
     logger.info(f'Prompt: "{args.prompt}"')
-    logger.info(f"Generating {args.max_new_tokens} tokens (speculative={args.speculative}, draft_k={args.draft_k})...\n")
+    logger.info(
+        f"Generating {args.max_new_tokens} tokens (speculative={args.speculative}, draft_k={args.draft_k})...\n"
+    )
 
     decoder = SelfSpeculativeDecoder(
         target_model=model,
@@ -2470,7 +2460,11 @@ def _dispatch(args: argparse.Namespace) -> int:
         elif action == "multiseed":
             return handle_multiseed(args)
         elif action in ("run", None):
-            if action is None and getattr(args, "benchmark_subcommand", None) is None and getattr(args, "action", None) is None:
+            if (
+                action is None
+                and getattr(args, "benchmark_subcommand", None) is None
+                and getattr(args, "action", None) is None
+            ):
                 logger.info("Usage: neuralops benchmark {run,plan,list,info,compare,resume,matrix,multiseed} [options]")
                 return 0
             handle_run(args)
@@ -2602,7 +2596,9 @@ def _dispatch(args: argparse.Namespace) -> int:
 
         from neuralops.core.roofline import profile_roofline, render_roofline_terminal
 
-        logger.info(f"[+] Profiling Hardware Roofline for '{args.module}' (seq_len={args.seq_len}, dtype={args.dtype})...")
+        logger.info(
+            f"[+] Profiling Hardware Roofline for '{args.module}' (seq_len={args.seq_len}, dtype={args.dtype})..."
+        )
         report = profile_roofline(
             module_or_name=args.module,
             batch_size=args.batch_size,
@@ -2852,4 +2848,3 @@ def _legacy_main(argv: list[str] | None = None) -> int:
     from neuralops.benchmarks.cli_v2.main import main as v2_main
 
     return v2_main(argv)
-

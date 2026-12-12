@@ -20,6 +20,7 @@ fail-closed and zero-fake-artifact contracts (AGENTS.md Section 0.2 & 0.3):
        - failed_keys.json     : Engines with exceptions/unmet dependencies
        - audit_report.json    : Full forensic ledger with exact measurements
 """
+
 from __future__ import annotations
 
 import argparse
@@ -199,7 +200,11 @@ def main() -> None:
         st = res.get("status")
         if st == "PASSED_FUNCTIONAL":
             functional_keys.append(key)
-            logger.info("  -> PASSED: Param Reduction=%.2fx | Rel Err=%.4f", res.get("param_reduction", 1.0), res.get("rel_error", 0.0))
+            logger.info(
+                "  -> PASSED: Param Reduction=%.2fx | Rel Err=%.4f",
+                res.get("param_reduction", 1.0),
+                res.get("rel_error", 0.0),
+            )
         elif st == "IDENTITY_PASS_THROUGH":
             identity_keys.append(res)
             logger.warning("  -> REJECTED (Zero-Fake Contract): Identity Pass-Through (1.00x reduction, 0.0000 error)")

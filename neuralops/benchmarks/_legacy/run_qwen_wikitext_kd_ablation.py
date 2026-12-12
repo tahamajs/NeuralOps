@@ -341,7 +341,7 @@ def run_qwen_surgery_pipeline(
 ) -> dict[str, Any]:
     from neuralops.core.registry import create_attention
 
-    logger.info(f"\n{'='*80}\n[QWEN SURGERY] Testing Attention Module: {module_name}\n{'='*80}")
+    logger.info(f"\n{'=' * 80}\n[QWEN SURGERY] Testing Attention Module: {module_name}\n{'=' * 80}")
     t0 = time.time()
 
     student_model = copy.deepcopy(teacher_model)

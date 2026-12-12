@@ -25,14 +25,16 @@ def test_api_distill_uses_trainer_distillation(monkeypatch):
     calls = []
 
     def mock_distill(student, teacher, train_loader, epochs=3, lr=2e-5, **kwargs):
-        calls.append({
-            "student": student,
-            "teacher": teacher,
-            "train_loader": train_loader,
-            "epochs": epochs,
-            "lr": lr,
-            "kwargs": kwargs,
-        })
+        calls.append(
+            {
+                "student": student,
+                "teacher": teacher,
+                "train_loader": train_loader,
+                "epochs": epochs,
+                "lr": lr,
+                "kwargs": kwargs,
+            }
+        )
         return {"status": "mocked", "loss": 0.123}
 
     monkeypatch.setattr(ml_kd, "distill", mock_distill)

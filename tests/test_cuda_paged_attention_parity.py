@@ -39,7 +39,9 @@ def _setup_paged_inputs(
 
     for i in range(num_seqs):
         n_blocks = (int(context_lens[i].item()) + block_size - 1) // block_size
-        block_tables[i, :n_blocks] = torch.arange(i * max_blocks_per_seq, i * max_blocks_per_seq + n_blocks, device=device)
+        block_tables[i, :n_blocks] = torch.arange(
+            i * max_blocks_per_seq, i * max_blocks_per_seq + n_blocks, device=device
+        )
 
     return q, k_cache, v_cache, block_tables, context_lens, block_size
 

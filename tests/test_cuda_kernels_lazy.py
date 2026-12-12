@@ -24,9 +24,7 @@ def test_no_eager_imports():
     import neuralops.core.cuda_kernels as nck  # noqa: F401
 
     eager_submodules = [
-        m for m in sys.modules
-        if m.startswith("neuralops.core.cuda_kernels.")
-        and not m.endswith("._map")
+        m for m in sys.modules if m.startswith("neuralops.core.cuda_kernels.") and not m.endswith("._map")
     ]
     assert len(eager_submodules) == 0, f"Found eager submodules loaded: {eager_submodules}"
 

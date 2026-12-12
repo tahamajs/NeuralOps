@@ -54,9 +54,7 @@ def test_self_speculative_greedy_exact_distribution_parity():
     decoder = SelfSpeculativeDecoder(target_model=model, draft_model=draft_model, max_draft_k=3)
     spec_tokens, stats = decoder.generate(prompt, max_new_tokens=max_new, temperature=0.0)
 
-    assert torch.equal(spec_tokens, standard_tokens), (
-        f"Speculative mismatch: {spec_tokens} vs {standard_tokens}"
-    )
+    assert torch.equal(spec_tokens, standard_tokens), f"Speculative mismatch: {spec_tokens} vs {standard_tokens}"
     assert stats.total_tokens_generated == max_new
     assert stats.total_target_forward_passes > 0
     assert stats.speedup_over_standard >= 1.0

@@ -53,13 +53,19 @@ def test_matrix_dimension_planning():
     assert len(points) == expected_len
 
     # Verify regime categorization
-    pt_prefill = MatrixPoint("attention:full_attention", seq_len=1024, batch_size=4, hidden_dim=64, dtype="float32", causal=True)
+    pt_prefill = MatrixPoint(
+        "attention:full_attention", seq_len=1024, batch_size=4, hidden_dim=64, dtype="float32", causal=True
+    )
     assert pt_prefill.regime == "prefill"
 
-    pt_decode = MatrixPoint("attention:full_attention", seq_len=1024, batch_size=1, hidden_dim=64, dtype="float32", causal=True)
+    pt_decode = MatrixPoint(
+        "attention:full_attention", seq_len=1024, batch_size=1, hidden_dim=64, dtype="float32", causal=True
+    )
     assert pt_decode.regime == "prefill"  # seq_len >= 512 is prefill
 
-    pt_micro = MatrixPoint("attention:full_attention", seq_len=128, batch_size=2, hidden_dim=64, dtype="float32", causal=True)
+    pt_micro = MatrixPoint(
+        "attention:full_attention", seq_len=128, batch_size=2, hidden_dim=64, dtype="float32", causal=True
+    )
     assert pt_micro.regime == "micro"
 
 
@@ -136,17 +142,24 @@ def test_matrix_cli_plan():
     """Verify matrix CLI dry-run / plan outputs valid JSON with scheduled points."""
     stdout_buf = io.StringIO()
     with patch("sys.stdout", stdout_buf):
-        exit_code = main([
-            "matrix",
-            "--modules", "attention:full_attention",
-            "--seq-lens", "128,512",
-            "--batch-sizes", "1,2",
-            "--hidden-dims", "64",
-            "--dtypes", "float32",
-            "--causal",
-            "--plan",
-            "--json",
-        ])
+        exit_code = main(
+            [
+                "matrix",
+                "--modules",
+                "attention:full_attention",
+                "--seq-lens",
+                "128,512",
+                "--batch-sizes",
+                "1,2",
+                "--hidden-dims",
+                "64",
+                "--dtypes",
+                "float32",
+                "--causal",
+                "--plan",
+                "--json",
+            ]
+        )
     assert exit_code == 0
     out = json.loads(stdout_buf.getvalue())
     assert out["dry_run"] is True

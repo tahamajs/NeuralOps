@@ -25,6 +25,7 @@ Features:
   - Resume-skip logic with upload_success.json verification
   - Asynchronous background Hugging Face Hub upload with automated disk cleanup
 """
+
 from __future__ import annotations
 
 import argparse
@@ -50,8 +51,10 @@ import torch.nn.functional as F
 # PyTorch 1.12 compatibility with modern HuggingFace Accelerate
 try:
     _orig_named_parameters = nn.Module.named_parameters
+
     def _compat_named_parameters(self, prefix="", recurse=True, remove_duplicate=True):
         return _orig_named_parameters(self, prefix=prefix, recurse=recurse)
+
     nn.Module.named_parameters = _compat_named_parameters
 except Exception:
     pass
@@ -105,6 +108,7 @@ def _atomic_write_text(dest_path: Path, content: str) -> None:
     tmp_path = dest_path.with_suffix(f".tmp.{os.getpid()}_{uuid.uuid4().hex[:6]}")
     tmp_path.write_text(content, encoding="utf-8")
     tmp_path.replace(dest_path)
+
 
 from neuralops.benchmarks.kd import (
     CausalTextDataset,
@@ -217,7 +221,9 @@ def train_single_qwen_attention(
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
 
-            with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16 if device.type == "cuda" else torch.bfloat16):
+            with torch.cuda.amp.autocast(
+                enabled=(device.type == "cuda"), dtype=torch.float16 if device.type == "cuda" else torch.bfloat16
+            ):
                 # Bypass lm_head during Stage 1 by calling student.model directly
                 s_out = student.model(input_ids=in_ids, attention_mask=att_m, output_hidden_states=True)
                 if "teacher_hidden_states" in batch and layer_indices is not None:
@@ -282,7 +288,9 @@ def train_single_qwen_attention(
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
 
-            with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16 if device.type == "cuda" else torch.bfloat16):
+            with torch.cuda.amp.autocast(
+                enabled=(device.type == "cuda"), dtype=torch.float16 if device.type == "cuda" else torch.bfloat16
+            ):
                 s_out = student.model(input_ids=in_ids, attention_mask=att_m, output_hidden_states=True)
                 if "teacher_hidden_states" in batch and layer_indices is not None:
                     t_h_b = batch["teacher_hidden_states"].to(device, non_blocking=True)
@@ -366,7 +374,14 @@ def train_single_qwen_attention(
         surgeried_prefixes=surgeried_attn_prefixes,
         trained_param_names=sorted(trained_param_names),
         anchor_prefixes=anchor_attn_prefixes,
-        operations=[{"component_type": "attention", "operator_key": attn_key, "pattern": pattern, "target_modules": surgeried_attn_prefixes}],
+        operations=[
+            {
+                "component_type": "attention",
+                "operator_key": attn_key,
+                "pattern": pattern,
+                "target_modules": surgeried_attn_prefixes,
+            }
+        ],
         metadata={
             "zoo_type": "qwen_attention",
             "attention_type": attn_key,
@@ -483,7 +498,9 @@ def main() -> None:
         max_cache_samples=args.max_cache_samples,
         topk=args.topk,
     )
-    n_cache_samples = min(int(train_tokens.size(0)), max(1, int(args.max_cache_samples))) if train_tokens.dim() == 2 else 0
+    n_cache_samples = (
+        min(int(train_tokens.size(0)), max(1, int(args.max_cache_samples))) if train_tokens.dim() == 2 else 0
+    )
     teacher: Optional[nn.Module] = None
     teacher_cache: Optional[dict[str, Any]] = None
 
@@ -575,7 +592,12 @@ def main() -> None:
             if args.hf_upload and uploader is not None:
                 upload_marker = ckpt_dir / "upload_success.json"
                 if not upload_marker.exists():
-                    logger.info("[%d/%d] [RESUME-UPLOAD] %s trained but upload incomplete. Re-submitting.", i + 1, len(keys), key)
+                    logger.info(
+                        "[%d/%d] [RESUME-UPLOAD] %s trained but upload incomplete. Re-submitting.",
+                        i + 1,
+                        len(keys),
+                        key,
+                    )
                     try:
                         with open(metrics_file, "r") as f:
                             saved_metrics = json.load(f)

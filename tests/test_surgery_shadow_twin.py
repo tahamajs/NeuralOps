@@ -107,6 +107,7 @@ def test_check_surgery_divergence():
     bridge(x)
 
     from neuralops.surgery.shadow_twin import check_surgery_divergence
+
     diag = check_surgery_divergence(bridge, max_divergence_loss=100.0)
     assert diag["num_bridges"] == 1
     assert diag["has_nan"] is False

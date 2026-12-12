@@ -29,7 +29,11 @@ from neuralops.ops.triton._types import (
     tl,
     triton,
 )
-from neuralops.ops.triton._low_rank.structured import _fused_hnc_nullspace_spectral_step_fwd_kernel, fused_svd_gemm_triton
+from neuralops.ops.triton._low_rank.structured import (
+    _fused_hnc_nullspace_spectral_step_fwd_kernel,
+    fused_svd_gemm_triton,
+)
+
 
 def fused_hnc_nullspace_step_pytorch(
     w: torch.Tensor,
@@ -185,5 +189,3 @@ def rotational_svd_triton(
     if bias is not None:
         out_2d = out_2d + bias
     return out_2d.reshape(*orig_shape[:-1], N)
-
-

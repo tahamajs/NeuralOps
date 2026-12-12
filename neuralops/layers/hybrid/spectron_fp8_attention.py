@@ -41,6 +41,7 @@ from neuralops.layers.hybrid._spectron_fp8.kernels import (
 from neuralops.layers.hybrid._spectron_fp8.weight_transfer import SpectronWeightTransferMixin
 from neuralops.layers.hybrid._spectron_fp8.injection import inject_aegis_spectron_fp8
 
+
 @ATTENTION_REGISTRY.register("spectron_fp8", supports_causal=True, supports_gqa=True)
 @ATTENTION_REGISTRY.register("aegis_spectron_fp8", is_alias=True, supports_causal=True, supports_gqa=True)
 class SpectronFP8Attention(SpectronWeightTransferMixin, BaseAttention):
@@ -114,9 +115,7 @@ class SpectronFP8Attention(SpectronWeightTransferMixin, BaseAttention):
         self.head_dim = config.head_dim
         self.num_kv_heads = config.num_key_value_heads
         if self.num_heads % max(1, self.num_kv_heads) != 0:
-            raise ValueError(
-                f"num_heads ({self.num_heads}) must be divisible by " f"num_kv_heads ({self.num_kv_heads})."
-            )
+            raise ValueError(f"num_heads ({self.num_heads}) must be divisible by num_kv_heads ({self.num_kv_heads}).")
         self.kv_repeat = self.num_heads // max(1, self.num_kv_heads)
         self.all_head_size = self.num_heads * self.head_dim
         self.all_kv_head_size = self.num_kv_heads * self.head_dim

@@ -42,6 +42,7 @@ from neuralops.layers.hybrid._gated_hybrid.injection import inject_gated_hybrid_
 
 logger = logging.getLogger(__name__)
 
+
 @ATTENTION_REGISTRY.register("gated_hybrid_kernel_attention", supports_causal=True, supports_gqa=True)
 @ATTENTION_REGISTRY.register("aegis_v6", is_alias=True, supports_causal=True, supports_gqa=True)
 class GatedHybridKernelAttention(GatedHybridWeightTransferMixin, BaseAttention):

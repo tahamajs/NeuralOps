@@ -29,9 +29,7 @@ def test_cors_not_wildcard():
     assert "*" not in allow_origins, "CORS allow_origins must not contain wildcard '*'"
     assert len(allow_origins) > 0, "CORS allow_origins must be defined"
     for origin in allow_origins:
-        assert "127.0.0.1" in origin or "localhost" in origin, (
-            f"Origin '{origin}' is not a localhost origin"
-        )
+        assert "127.0.0.1" in origin or "localhost" in origin, f"Origin '{origin}' is not a localhost origin"
 
 
 def test_share_requires_auth():

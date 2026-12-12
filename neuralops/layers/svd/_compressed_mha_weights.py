@@ -12,6 +12,7 @@ Helper routines for weight copying and factor alignment in Compressed Multi-Head
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any
 
 import torch
@@ -38,9 +39,7 @@ def copy_compressed_mha_weights(self: Any, src: Any) -> None:
         except Exception as e:
             logger.debug(f"UniversalAdapter failed for {proj}: {e}")
 
-    if hasattr(src, "c_attn") and (
-        extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None
-    ):
+    if hasattr(src, "c_attn") and (extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None):
         weight = src.c_attn.weight.data
         bias = getattr(src.c_attn, "bias", None)
         bias_data = bias.data if bias is not None else None
@@ -75,9 +74,7 @@ def copy_compressed_mha_weights(self: Any, src: Any) -> None:
         b_o = getattr(src.c_proj, "bias", None)
         extracted["o"] = (w_o, b_o.data if b_o is not None else None)
 
-    if hasattr(src, "self") and (
-        extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None
-    ):
+    if hasattr(src, "self") and (extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None):
         s = src.self
         if hasattr(s, "query"):
             extracted["q"] = (s.query.weight.data, getattr(s.query, "bias", None))

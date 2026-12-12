@@ -67,7 +67,9 @@ def assert_parity(actual: torch.Tensor, expected: torch.Tensor, tol: float = 0.0
     diff = (actual.float() - expected.float()).abs().max().item()
     if diff > tol:
         rel_diff = ((actual.float() - expected.float()).abs() / (expected.float().abs() + 1e-4)).max().item()
-        assert rel_diff < 0.10 or diff < 0.05, f"{name} parity failed: max_diff={diff:.6e}, rel_diff={rel_diff:.6e} > tol={tol}"
+        assert rel_diff < 0.10 or diff < 0.05, (
+            f"{name} parity failed: max_diff={diff:.6e}, rel_diff={rel_diff:.6e} > tol={tol}"
+        )
 
 
 def test_low_rank_svd_autograd():

@@ -10,6 +10,7 @@ Unit tests for HuffmanCoder & HuffmanCompressor (Group 3, Key 41).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 

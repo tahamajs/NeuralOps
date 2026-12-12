@@ -16,6 +16,7 @@ class DummyModel(nn.Module):
             def __init__(self, logits, hidden_states):
                 self.logits = logits
                 self.hidden_states = hidden_states
+
         h = self.linear(input_ids.float().unsqueeze(-1).expand(-1, -1, 8))
         logits = self.lm_head(h)
         return Output(logits, [h, h])
@@ -32,6 +33,7 @@ def test_distill_engine_budget_guard():
         torch.zeros((4, 8), dtype=torch.long),
         torch.ones((4, 8), dtype=torch.long),
     )
+
     def collate_fn(batch):
         return {
             "input_ids": torch.stack([b[0] for b in batch]),

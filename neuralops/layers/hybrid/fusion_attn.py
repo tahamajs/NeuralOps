@@ -586,7 +586,9 @@ class FUSIONATTN(BaseAttention):
     ) -> torch.Tensor:
         """Compute differentiable content-aware + learned block gate logits [B, H, n_q, n_k]."""
         B, H, _, D = q_cent.shape
-        raw_affinity = torch.matmul(q_cent.float(), k_cent.float().transpose(-2, -1)) * (1.0 / math.sqrt(max(int(D), 1)))
+        raw_affinity = torch.matmul(q_cent.float(), k_cent.float().transpose(-2, -1)) * (
+            1.0 / math.sqrt(max(int(D), 1))
+        )
         gate_dtype = self.lora_attn_gate[0].weight.dtype
         q_f = q_cent.to(gate_dtype)
         k_f = k_cent.to(gate_dtype)
@@ -616,8 +618,12 @@ class FUSIONATTN(BaseAttention):
         scores = torch.matmul(q.float(), k.float().transpose(-2, -1).contiguous()) * scale
 
         gate_dt = self.lora_attn_gate[0].weight.dtype
-        q_g = self.lora_attn_gate(torch.cat([q.to(gate_dt), torch.zeros_like(q.to(gate_dt))], dim=-1)).squeeze(-1).float()
-        k_g = self.lora_attn_gate(torch.cat([torch.zeros_like(k.to(gate_dt)), k.to(gate_dt)], dim=-1)).squeeze(-1).float()
+        q_g = (
+            self.lora_attn_gate(torch.cat([q.to(gate_dt), torch.zeros_like(q.to(gate_dt))], dim=-1)).squeeze(-1).float()
+        )
+        k_g = (
+            self.lora_attn_gate(torch.cat([torch.zeros_like(k.to(gate_dt)), k.to(gate_dt)], dim=-1)).squeeze(-1).float()
+        )
         temp = self.lora_gate_temp.abs().clamp(min=0.1, max=10.0).float()
         head_bias = self.lora_gate_head_bias.float().view(1, H, 1, 1)
         gate_bias = 0.05 * torch.tanh((q_g.unsqueeze(-1) * k_g.unsqueeze(-2) + head_bias) / temp)
@@ -640,7 +646,11 @@ class FUSIONATTN(BaseAttention):
             safe_invalid[..., :1] = safe_invalid[..., :1] & (~all_masked)
 
         neg_inf = -65500.0 if scores.dtype == torch.float16 else -1e4
-        scores = torch.nan_to_num(scores, nan=0.0, posinf=1e4, neginf=-1e4).masked_fill(safe_invalid, neg_inf).clamp(min=-65500.0, max=65500.0)
+        scores = (
+            torch.nan_to_num(scores, nan=0.0, posinf=1e4, neginf=-1e4)
+            .masked_fill(safe_invalid, neg_inf)
+            .clamp(min=-65500.0, max=65500.0)
+        )
         probs = F.softmax(scores, dim=-1).masked_fill(all_masked, 0.0)
         probs = self.dropout(probs)
 
@@ -737,7 +747,9 @@ class FUSIONATTN(BaseAttention):
         sel_mask.scatter_(-1, top_idx, True)
         sel_mask[:, :, :, 0] = True
         q_start_kblk = torch.clamp((q_blk.squeeze(1) * bs + past_len) // bs, max=num_k_blocks - 1)
-        q_end_kblk = torch.clamp((torch.clamp((q_blk.squeeze(1) + 1) * bs - 1, max=N - 1) + past_len) // bs, max=num_k_blocks - 1)
+        q_end_kblk = torch.clamp(
+            (torch.clamp((q_blk.squeeze(1) + 1) * bs - 1, max=N - 1) + past_len) // bs, max=num_k_blocks - 1
+        )
         q_idx_1d = torch.arange(num_q_blocks, device=device)
         sel_mask[:, :, q_idx_1d, q_start_kblk] = True
         sel_mask[:, :, q_idx_1d, q_end_kblk] = True
@@ -749,11 +761,15 @@ class FUSIONATTN(BaseAttention):
         sel_mask = sel_mask & allowed_blocks
 
         max_sel = max(1, min(num_k_blocks, int(sel_mask.sum(dim=-1).max().item())))
-        sel_priority = torch.where(
-            sel_mask,
-            100.0 + gate_scores.clamp(-50.0, 50.0),
-            gate_scores.clamp(-50.0, 50.0) - 100.0,
-        ).masked_fill(~allowed_blocks, neg_inf_gate).clamp(min=-65500.0, max=65500.0)
+        sel_priority = (
+            torch.where(
+                sel_mask,
+                100.0 + gate_scores.clamp(-50.0, 50.0),
+                gate_scores.clamp(-50.0, 50.0) - 100.0,
+            )
+            .masked_fill(~allowed_blocks, neg_inf_gate)
+            .clamp(min=-65500.0, max=65500.0)
+        )
         _, sel_idx = torch.topk(sel_priority, k=max_sel, dim=-1)
         sel_blk_valid = torch.gather(allowed_blocks.expand(B, H, num_q_blocks, num_k_blocks), -1, sel_idx)
         sel_gate_vals = torch.gather(gate_scores, -1, sel_idx)
@@ -778,8 +794,8 @@ class FUSIONATTN(BaseAttention):
         gate_bias_tok = (0.05 * torch.tanh(sel_gate_vals)).unsqueeze(-1).expand(-1, -1, -1, -1, bs)
         scores_tok = scores_tok + gate_bias_tok.reshape(B, H, num_q_blocks, 1, max_sel * bs)
 
-        invalid_tok = (~sel_blk_valid).unsqueeze(-1).expand(-1, -1, -1, -1, bs).reshape(
-            B, H, num_q_blocks, 1, max_sel * bs
+        invalid_tok = (
+            (~sel_blk_valid).unsqueeze(-1).expand(-1, -1, -1, -1, bs).reshape(B, H, num_q_blocks, 1, max_sel * bs)
         )
         if is_causal:
             q_pos = (
@@ -814,7 +830,11 @@ class FUSIONATTN(BaseAttention):
             safe_invalid[..., :1] = safe_invalid[..., :1] & (~all_masked)
 
         neg_inf_all = -65500.0 if scores_all.dtype == torch.float16 else -1e4
-        scores_all = torch.nan_to_num(scores_all, nan=0.0, posinf=1e4, neginf=-1e4).masked_fill(safe_invalid, neg_inf_all).clamp(min=-65500.0, max=65500.0)
+        scores_all = (
+            torch.nan_to_num(scores_all, nan=0.0, posinf=1e4, neginf=-1e4)
+            .masked_fill(safe_invalid, neg_inf_all)
+            .clamp(min=-65500.0, max=65500.0)
+        )
         probs = F.softmax(scores_all, dim=-1).masked_fill(all_masked, 0.0)
         probs = self.dropout(probs)
 

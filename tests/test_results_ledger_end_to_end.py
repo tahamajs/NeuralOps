@@ -204,21 +204,36 @@ class TestResultsLedgerCRUD:
 
 class TestResultsLedgerQueryAndDiff:
     def test_multi_criteria_filtering(self, ledger):
-        ledger.add_or_replace(ResultRecord(
-            record_id="",
-            module_name="gated_deltanet", category="attention", family="recurrent",
-            experimental_setup={"dataset": "sst2"}, metrics={"accuracy": 94.2}
-        ))
-        ledger.add_or_replace(ResultRecord(
-            record_id="",
-            module_name="retention", category="attention", family="recurrent",
-            experimental_setup={"dataset": "sst2"}, metrics={"accuracy": 91.8}
-        ))
-        ledger.add_or_replace(ResultRecord(
-            record_id="",
-            module_name="hnc_svd", category="compressor", family="hnc-svd",
-            experimental_setup={"dataset": "sst2"}, metrics={"accuracy": 92.5}
-        ))
+        ledger.add_or_replace(
+            ResultRecord(
+                record_id="",
+                module_name="gated_deltanet",
+                category="attention",
+                family="recurrent",
+                experimental_setup={"dataset": "sst2"},
+                metrics={"accuracy": 94.2},
+            )
+        )
+        ledger.add_or_replace(
+            ResultRecord(
+                record_id="",
+                module_name="retention",
+                category="attention",
+                family="recurrent",
+                experimental_setup={"dataset": "sst2"},
+                metrics={"accuracy": 91.8},
+            )
+        )
+        ledger.add_or_replace(
+            ResultRecord(
+                record_id="",
+                module_name="hnc_svd",
+                category="compressor",
+                family="hnc-svd",
+                experimental_setup={"dataset": "sst2"},
+                metrics={"accuracy": 92.5},
+            )
+        )
 
         attns = ledger.query(category="attention")
         assert len(attns) == 2
@@ -259,14 +274,16 @@ class TestVisualizationAndExport:
     def test_ascii_and_svg_plotting(self, ledger, temp_ledger_dir):
         records = []
         for acc, rank in [(88.1, 16), (90.4, 32), (92.3, 64), (93.1, 128)]:
-            r = ledger.add_or_replace(ResultRecord(
-                record_id="",
-                module_name=f"svd_rank_{rank}",
-                category="compressor",
-                family="svd",
-                experimental_setup={"rank": rank},
-                metrics={"accuracy": acc, "peak_vram_mb": float(rank * 2)},
-            ))
+            r = ledger.add_or_replace(
+                ResultRecord(
+                    record_id="",
+                    module_name=f"svd_rank_{rank}",
+                    category="compressor",
+                    family="svd",
+                    experimental_setup={"rank": rank},
+                    metrics={"accuracy": acc, "peak_vram_mb": float(rank * 2)},
+                )
+            )
             records.append(r)
 
         plot_res = ledger.plot_results(
@@ -294,12 +311,20 @@ class TestVisualizationAndExport:
 
     def test_table_exports(self, ledger):
         recs = [
-            ledger.add_or_replace(ResultRecord(
-                record_id="", module_name="mod_a", category="attention", family="linear", metrics={"accuracy": 91.0}
-            )),
-            ledger.add_or_replace(ResultRecord(
-                record_id="", module_name="mod_b", category="attention", family="recurrent", metrics={"accuracy": 92.5}
-            ))
+            ledger.add_or_replace(
+                ResultRecord(
+                    record_id="", module_name="mod_a", category="attention", family="linear", metrics={"accuracy": 91.0}
+                )
+            ),
+            ledger.add_or_replace(
+                ResultRecord(
+                    record_id="",
+                    module_name="mod_b",
+                    category="attention",
+                    family="recurrent",
+                    metrics={"accuracy": 92.5},
+                )
+            ),
         ]
 
         md_table = ledger.export_table(recs, format="markdown")
@@ -330,22 +355,26 @@ class TestSubsystemTelemetryHooks:
 
 class TestLedgerAdminAndSync:
     def test_rebuild_sqlite_index_and_stats(self, ledger):
-        ledger.add_or_replace(ResultRecord(
-            record_id="rec_1",
-            module_name="mod_sync_1",
-            category="attention",
-            family="recurrent",
-            version_tag="v1.3.7",
-            metrics={"accuracy": 92.5},
-        ))
-        ledger.add_or_replace(ResultRecord(
-            record_id="rec_2",
-            module_name="mod_sync_2",
-            category="compressor",
-            family="svd",
-            version_tag="v1.3.7",
-            metrics={"relative_error": 0.05},
-        ))
+        ledger.add_or_replace(
+            ResultRecord(
+                record_id="rec_1",
+                module_name="mod_sync_1",
+                category="attention",
+                family="recurrent",
+                version_tag="v1.3.7",
+                metrics={"accuracy": 92.5},
+            )
+        )
+        ledger.add_or_replace(
+            ResultRecord(
+                record_id="rec_2",
+                module_name="mod_sync_2",
+                category="compressor",
+                family="svd",
+                version_tag="v1.3.7",
+                metrics={"relative_error": 0.05},
+            )
+        )
 
         stats = ledger.get_summary_stats()
         assert stats["total_records"] >= 2

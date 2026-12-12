@@ -11,10 +11,13 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.zeros_attention import (LoRALinear, ZeroSAttention,
-                                                  _rotate_half,
-                                                  apply_rotary_pos_emb,
-                                                  inject_zeros_attention)
+from neuralops.attentions.zeros_attention import (
+    LoRALinear,
+    ZeroSAttention,
+    _rotate_half,
+    apply_rotary_pos_emb,
+    inject_zeros_attention,
+)
 
 
 def make_config(hidden_size=64, num_heads=4, is_decoder=False, model_type="bert"):
@@ -149,6 +152,7 @@ def test_head_mask_broadcasting():
 def test_four_architectures_forward():
     try:
         from test_four_architectures import get_all_four_models
+
         models = get_all_four_models(d=64, h=4)
     except ImportError:
         pytest.skip("test_four_architectures fixture not available in environment")
@@ -157,9 +161,7 @@ def test_four_architectures_forward():
 
     for arch_name, model in models.items():
         old_attn = (
-            getattr(model, "attention", None)
-            or getattr(model, "attn", None)
-            or getattr(model, "self_attn", None)
+            getattr(model, "attention", None) or getattr(model, "attn", None) or getattr(model, "self_attn", None)
         )
         assert old_attn is not None, f"Could not find attention module in {arch_name}"
 

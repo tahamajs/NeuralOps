@@ -17,6 +17,7 @@ Verifies all 8 core properties:
 7. Registry registration: 'adaptive_span' and 'adaptive_span_attention' are registered.
 8. Supports causal, bidirectional, and GQA flags appropriately.
 """
+
 import os
 import sys
 
@@ -25,7 +26,10 @@ import torch.nn as nn
 
 
 from neuralops.attentions.adaptive_span_attention import (
-    AdaptiveSpanAttention, get_total_span_loss, inject_adaptive_span)
+    AdaptiveSpanAttention,
+    get_total_span_loss,
+    inject_adaptive_span,
+)
 from neuralops.core.registry import ATTENTION_REGISTRY
 
 
@@ -37,6 +41,7 @@ def test_1_instantiation_and_span_init():
     assert attn.current_span.shape == (4,), f"Expected span shape (4,), got {attn.current_span.shape}"
     assert (attn.current_span >= attn.min_span).all(), "Current span should be >= min_span"
     print("[PASS] Test 1: Instantiation and span initialization verified")
+
 
 def test_2_span_regularization_loss_positive():
     """Verify get_span_regularization_loss returns a positive scalar loss."""
@@ -52,6 +57,7 @@ def test_2_span_regularization_loss_positive():
 
 def test_3_multi_module_span_loss_aggregation():
     """Verify get_total_span_loss aggregates across multiple layers in a model."""
+
     class ToyModel(nn.Module):
         def __init__(self):
             super().__init__()

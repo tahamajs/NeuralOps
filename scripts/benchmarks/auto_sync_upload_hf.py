@@ -12,6 +12,7 @@ Continuously monitors trained models on the Sharif HPC cluster (results/bert_att
 transfers them via high-speed rsync, uploads them directly to Hugging Face Hub (Hooshaai/bert-<slug>-sst2),
 and cleans up heavy weights to preserve cluster disk quotas.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -67,7 +68,13 @@ def sync_and_upload_loop(
 
             for r_dir in lines:
                 name = Path(r_dir).name
-                if name.startswith((".", "upload_")) or name in ("baseline_ppl.json", "metrics.jsonl", "registry_keys.json", "skipped_keys.json", "teacher_sst2_metrics.json"):
+                if name.startswith((".", "upload_")) or name in (
+                    "baseline_ppl.json",
+                    "metrics.jsonl",
+                    "registry_keys.json",
+                    "skipped_keys.json",
+                    "teacher_sst2_metrics.json",
+                ):
                     continue
 
                 # Check if trained and if not already uploaded
@@ -109,7 +116,9 @@ def sync_and_upload_loop(
                         "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
                     }
                     record_json = json.dumps(success_record)
-                    run_ssh(f"echo '{record_json}' > {r_dir}/upload_success.json.tmp && mv {r_dir}/upload_success.json.tmp {r_dir}/upload_success.json")
+                    run_ssh(
+                        f"echo '{record_json}' > {r_dir}/upload_success.json.tmp && mv {r_dir}/upload_success.json.tmp {r_dir}/upload_success.json"
+                    )
 
                     # Purge remote heavy weights
                     run_ssh(f"rm -f {r_dir}/pytorch_model.bin {r_dir}/model.safetensors {r_dir}/optimizer.pt")

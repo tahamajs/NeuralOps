@@ -11,8 +11,7 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.upi_stuffed_mamba import (LoRALinear, UPIMambaBlock,
-                                                    inject_upi_mamba)
+from neuralops.attentions.upi_stuffed_mamba import LoRALinear, UPIMambaBlock, inject_upi_mamba
 
 
 def make_config(hidden_size=64, is_decoder=False, model_type="bert"):

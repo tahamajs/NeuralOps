@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for CUDAGraphRunner."""
+
 import torch
 from neuralops.core.cuda_graph import CUDAGraphRunner
 

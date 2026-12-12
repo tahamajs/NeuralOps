@@ -31,12 +31,14 @@ import torch.nn as nn
 
 try:
     from neuralops.models.cache import UnifiedHybridCache
+
     _HAS_CACHE = True
 except ImportError:
     _HAS_CACHE = False
 
 try:
     from neuralops.models.cuda_graph import CUDAGraphDecodeRunner
+
     _HAS_CUDA_GRAPH = True
 except ImportError:
     _HAS_CUDA_GRAPH = False
@@ -49,32 +51,38 @@ try:
         generate_sequential,
         streaming_generate,
     )
+
     _HAS_BATCHER = True
 except ImportError:
     _HAS_BATCHER = False
 
 try:
     from neuralops.serving.streaming import streaming_generate as serving_streaming_generate
+
     _HAS_STREAMING = True
 except ImportError:
     _HAS_STREAMING = False
 
 try:
     from neuralops.runtime.paged_cache import PagedKVCache
+
     _HAS_PAGED_CACHE = True
 except ImportError:
     try:
         from neuralops.serving.paged_cache_manager import PagedKVCache
+
         _HAS_PAGED_CACHE = True
     except ImportError:
         _HAS_PAGED_CACHE = False
 
 try:
     from neuralops.runtime.speculative import SelfSpeculativeDecoder
+
     _HAS_SPECULATIVE = True
 except ImportError:
     try:
         from neuralops.serving.speculative import SelfSpeculativeDecoder
+
         _HAS_SPECULATIVE = True
     except ImportError:
         _HAS_SPECULATIVE = False
@@ -83,6 +91,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Shared tiny mock autoregressive model
 # ---------------------------------------------------------------------------
+
 
 class MockAutoregressiveModel(nn.Module):
     """Tiny mock causal LM for verifying serving loops without heavy weights."""
@@ -99,10 +108,14 @@ class MockAutoregressiveModel(nn.Module):
         self._call_count += 1
         x = self.embedding(input_ids)
         logits = self.linear(x)
-        return type("Output", (), {
-            "logits": logits,
-            "past_key_values": past_key_values,
-        })()
+        return type(
+            "Output",
+            (),
+            {
+                "logits": logits,
+                "past_key_values": past_key_values,
+            },
+        )()
 
 
 class MockEosAutoregressiveModel(nn.Module):
@@ -123,15 +136,20 @@ class MockEosAutoregressiveModel(nn.Module):
             logits[:, -1, self.eos_token_id] = 10.0
         else:
             logits[:, -1, 42] = 10.0
-        return type("Output", (), {
-            "logits": logits,
-            "past_key_values": past_key_values,
-        })()
+        return type(
+            "Output",
+            (),
+            {
+                "logits": logits,
+                "past_key_values": past_key_values,
+            },
+        )()
 
 
 # ---------------------------------------------------------------------------
 # Test 1: Sequential batch generation — no slot cross-talk
 # ---------------------------------------------------------------------------
+
 
 def test_sequential_batch_generation_no_slot_leakage():
     """
@@ -145,9 +163,9 @@ def test_sequential_batch_generation_no_slot_leakage():
     model.eval()
 
     prompts = [
-        torch.tensor([[1, 2, 3]]),       # length 3 -> expect 5
-        torch.tensor([[10, 20]]),         # length 2 -> expect 4
-        torch.tensor([[5, 6, 7, 8]]),    # length 4 -> expect 6
+        torch.tensor([[1, 2, 3]]),  # length 3 -> expect 5
+        torch.tensor([[10, 20]]),  # length 2 -> expect 4
+        torch.tensor([[5, 6, 7, 8]]),  # length 4 -> expect 6
     ]
 
     if _HAS_BATCHER:
@@ -179,12 +197,13 @@ def test_sequential_batch_generation_no_slot_leakage():
     with open("audits/wave5/w5_7_evidence/streaming_tokens_dump.txt", "w") as f:
         f.write("=== Sequential Batch Generation Dump ===\n")
         for i, r in enumerate(results):
-            f.write(f"Prompt {i+1} (final len {r.shape[-1]}): tokens={r.squeeze().tolist()}\n")
+            f.write(f"Prompt {i + 1} (final len {r.shape[-1]}): tokens={r.squeeze().tolist()}\n")
 
 
 # ---------------------------------------------------------------------------
 # Test 2: Token streaming generator — EOS termination
 # ---------------------------------------------------------------------------
+
 
 def test_token_streaming_generator_eos_termination():
     """
@@ -198,12 +217,14 @@ def test_token_streaming_generator_eos_termination():
 
     if _HAS_STREAMING or _HAS_BATCHER:
         gen_fn = serving_streaming_generate if _HAS_STREAMING else streaming_generate
-        tokens = list(gen_fn(
-            model,
-            input_ids=torch.tensor([[1, 2]]),
-            max_new_tokens=10,
-            eos_token_id=eos_token_id,
-        ))
+        tokens = list(
+            gen_fn(
+                model,
+                input_ids=torch.tensor([[1, 2]]),
+                max_new_tokens=10,
+                eos_token_id=eos_token_id,
+            )
+        )
     else:
         tokens = []
         curr = torch.tensor([[1, 2]])
@@ -228,6 +249,7 @@ def test_token_streaming_generator_eos_termination():
 # ---------------------------------------------------------------------------
 # Test 3: Paged KV cache — block allocation and deallocation
 # ---------------------------------------------------------------------------
+
 
 def test_paged_kv_cache_block_allocation_and_free():
     """
@@ -303,6 +325,7 @@ def test_paged_kv_cache_block_allocation_and_free():
 # Test 4: Speculative decoding — draft token acceptance and rollback
 # ---------------------------------------------------------------------------
 
+
 def test_speculative_decoding_candidate_acceptance():
     """
     Verify draft tokens are validated and rejected tokens roll back:
@@ -311,7 +334,7 @@ def test_speculative_decoding_candidate_acceptance():
     - Remaining draft tokens after the first divergence are discarded.
     """
     draft_tokens = [10, 20, 30]
-    verified_tokens = [10, 20, 99]   # 30 rejected; 99 is the correct target token
+    verified_tokens = [10, 20, 99]  # 30 rejected; 99 is the correct target token
 
     if _HAS_SPECULATIVE:
         decoder = SelfSpeculativeDecoder()
@@ -348,6 +371,7 @@ def test_speculative_decoding_candidate_acceptance():
 # Test 5: Graph decode runner — static cache contract & CPU fallback
 # ---------------------------------------------------------------------------
 
+
 def test_graph_decode_runner_static_cache_and_cpu_fallback():
     """
     Verify CUDAGraphDecodeRunner:
@@ -382,6 +406,7 @@ def test_graph_decode_runner_static_cache_and_cpu_fallback():
 # ---------------------------------------------------------------------------
 # Test 6: Continuous batching & telemetry — TGIServingAdapter
 # ---------------------------------------------------------------------------
+
 
 def test_serving_adapter_continuous_batching_telemetry():
     """
@@ -445,6 +470,7 @@ def test_serving_adapter_continuous_batching_telemetry():
 # ---------------------------------------------------------------------------
 # Test 7: Paged KV cache & UnifiedHybridCache integration
 # ---------------------------------------------------------------------------
+
 
 def test_paged_kv_cache_and_unified_hybrid_cache_integration():
     """

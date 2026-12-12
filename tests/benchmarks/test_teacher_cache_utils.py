@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for offline causal LM and VLM teacher representation caching utilities."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -79,7 +80,9 @@ class _DummyVLMTeacher(nn.Module):
     ) -> SimpleNamespace:
         if self.oom_above_bs is not None and input_ids.size(0) > self.oom_above_bs:
             raise RuntimeError("CUDA out of memory.")
-        h0 = self.emb(input_ids) + (pixel_values.mean(dim=(1, 2, 3), keepdim=False).view(-1, 1, 1) if pixel_values is not None else 0.0)
+        h0 = self.emb(input_ids) + (
+            pixel_values.mean(dim=(1, 2, 3), keepdim=False).view(-1, 1, 1) if pixel_values is not None else 0.0
+        )
         hidden_states = tuple(h0 + (0.05 * i) for i in range(self.num_layers + 1))
         logits = self.proj(hidden_states[-1])
         return SimpleNamespace(hidden_states=hidden_states, logits=logits)
@@ -113,7 +116,9 @@ def test_strided_and_vlm_layer_selection() -> None:
 
     # Force VLM byte budget to cap to <= 2 layers
     bytes_per_layer = 100 * 1000 * 1024 * 2
-    vlm_idx = select_vlm_layer_indices(24, num_samples=100, avg_seq_len=1000, hidden_size=1024, max_bytes=bytes_per_layer * 2)
+    vlm_idx = select_vlm_layer_indices(
+        24, num_samples=100, avg_seq_len=1000, hidden_size=1024, max_bytes=bytes_per_layer * 2
+    )
     assert len(vlm_idx) <= 2 and vlm_idx[-1] == 23
 
 
@@ -194,7 +199,10 @@ def test_causal_teacher_cache_build_hit_rebuild_and_oom_backoff(tmp_path: Path) 
 
     # Corrupt file triggers rebuild
     cache_path.write_bytes(b"corrupted-not-torch")
-    assert try_load_causal_teacher_cache(cache_path, model_id="Qwen/Qwen2.5-0.5B", seq_len=12, num_samples=6, topk=8) is None
+    assert (
+        try_load_causal_teacher_cache(cache_path, model_id="Qwen/Qwen2.5-0.5B", seq_len=12, num_samples=6, topk=8)
+        is None
+    )
     rebuilt = build_or_load_causal_teacher_cache(
         cache_path,
         model_id="Qwen/Qwen2.5-0.5B",

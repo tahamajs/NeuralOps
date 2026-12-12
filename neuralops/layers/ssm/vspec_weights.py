@@ -14,7 +14,10 @@ from typing import Any
 import torch
 import torch.nn as nn
 
+from neuralops.core.adapters import UniversalAdapter
+
 logger = logging.getLogger(__name__)
+
 
 def copy_weights(self, src: Any) -> None:
     extracted: dict[str, tuple[torch.Tensor | None, torch.Tensor | None]] = {
@@ -33,9 +36,7 @@ def copy_weights(self, src: Any) -> None:
             # allowed-swallow: best-effort-telemetry
             pass
 
-    if hasattr(src, "c_attn") and (
-        extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None
-    ):
+    if hasattr(src, "c_attn") and (extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None):
         c_mod = src.c_attn
         base_c = getattr(c_mod, "base_layer", c_mod)
         weight = getattr(base_c, "weight", getattr(c_mod, "weight", None))
@@ -81,9 +82,7 @@ def copy_weights(self, src: Any) -> None:
             b_o = getattr(base_o, "bias", getattr(p_mod, "bias", None))
             extracted["o"] = (w_o, b_o.data.clone() if b_o is not None else None)
 
-    if hasattr(src, "self") and (
-        extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None
-    ):
+    if hasattr(src, "self") and (extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None):
         s = src.self
         if hasattr(s, "query"):
             extracted["q"] = (s.query.weight.data, getattr(s.query, "bias", None))
@@ -183,4 +182,3 @@ def copy_weights(self, src: Any) -> None:
 
     if hasattr(src, "is_decoder"):
         self.is_decoder = bool(src.is_decoder)
-

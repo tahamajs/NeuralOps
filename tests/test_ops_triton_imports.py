@@ -60,6 +60,7 @@ def test_mock_triton_jit_raises_on_call() -> None:
     from neuralops.ops.triton._base import HAS_TRITON, tl, triton
 
     if not HAS_TRITON:
+
         @triton.jit
         def dummy_kernel(x_ptr, n_elements):
             pass

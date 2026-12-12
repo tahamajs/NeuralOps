@@ -10,10 +10,12 @@ Incremental & Robust Stress Test Suite for NeuralOps v1.4 (Agent Gamma)
 """
 
 import sys
+
 print("Starting python test script...", flush=True)
 
 import torch
 import torch.nn as nn
+
 print(f"PyTorch version: {torch.__version__}", flush=True)
 
 from neuralops.inference.paged_cache import PagedKVCache
@@ -21,6 +23,7 @@ from neuralops.inference.speculative_decoding import SelfSpeculativeDecoder
 from neuralops.models.paged_state import PagedStateTable, RadixPrefixStateCache
 
 print("Successfully imported NeuralOps modules.", flush=True)
+
 
 def test_1_paged_kv_cache():
     print("[Test 1] PagedKVCache continuous batching (32+ sequences)...", flush=True)
@@ -34,6 +37,7 @@ def test_1_paged_kv_cache():
     for seq_id in range(35):
         cache.free_sequence(seq_id)
     print("[Test 1] PASSED", flush=True)
+
 
 def test_2_paged_state_and_cow():
     print("[Test 2] PagedStateTable & Copy-on-Write...", flush=True)
@@ -54,6 +58,7 @@ def test_2_paged_state_and_cow():
     state_table.free_sequence(child)
     print("[Test 2] PASSED", flush=True)
 
+
 def test_3_radix_cache():
     print("[Test 3] RadixPrefixStateCache...", flush=True)
     state_table = PagedStateTable(num_pages=16, num_heads=2, head_dim=16, state_dim=16, device="cpu")
@@ -65,25 +70,32 @@ def test_3_radix_cache():
     assert matched_len == 3
     print("[Test 3] PASSED", flush=True)
 
+
 class ToyModel(nn.Module):
     def __init__(self):
         super().__init__()
         self.lin = nn.Linear(16, 32)
+
     def forward(self, x):
         return torch.zeros((x.shape[0], x.shape[1], 32))
+
 
 class ToyEmbeddingModel(nn.Module):
     def __init__(self):
         super().__init__()
         self.emb = nn.Embedding(100, 16)
         self.head = nn.Linear(16, 100)
+
     def forward(self, input_ids):
         x = self.emb(input_ids)
         logits = self.head(x)
+
         class Out:
             def __init__(self, l):
                 self.logits = l
+
         return Out(logits)
+
 
 def test_4_speculative_decoding():
     print("[Test 4] SelfSpeculativeDecoder gamma sweep & divergence...", flush=True)
@@ -99,6 +111,7 @@ def test_4_speculative_decoding():
         assert ids.shape[-1] == 4 + 8
         print(f"   Gamma {gamma} passed. Tokens/sec: {stats.tokens_per_sec}")
     print("[Test 4] PASSED", flush=True)
+
 
 if __name__ == "__main__":
     test_1_paged_kv_cache()

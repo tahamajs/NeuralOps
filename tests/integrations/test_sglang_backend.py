@@ -71,6 +71,7 @@ def test_sglang_registration():
     # If sglang is installed, registration must succeed with uses_mamba_radix_cache=True
     try:
         from sglang.srt.configs.linear_attn_model_registry import _LINEAR_ATTN_MODEL_REGISTRY
+
         assert res is True
         spec = _LINEAR_ATTN_MODEL_REGISTRY[-1]
         assert spec.uses_mamba_radix_cache is True

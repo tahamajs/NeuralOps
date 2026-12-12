@@ -29,6 +29,7 @@ def test_alibi_attention_silent_truncation():
         alibi_attention,
         alibi_attention_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, L = 2, 4, 32
     slopes = torch.randn(H, device="cuda", dtype=torch.float32)
@@ -60,6 +61,7 @@ def test_cluster_attention_silent_truncation():
         cluster_attention,
         cluster_attention_ref,
     )
+
     mod = _get_module()
     B, H, N, K_clust = 2, 4, 32, 16
 
@@ -91,6 +93,7 @@ def test_cross_attention_silent_truncation():
         cross_attention,
         cross_attention_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, L_q, L_kv = 2, 4, 32, 48
 
@@ -121,6 +124,7 @@ def test_differential_attention_silent_truncation():
         differential_attention,
         differential_attention_ref,
     )
+
     mod = _get_module()
     B, H, N = 2, 4, 32
 
@@ -155,6 +159,7 @@ def test_dynamic_conv1d_silent_truncation():
         dynamic_conv1d,
         dynamic_conv1d_ref,
     )
+
     mod = _get_module()
 
     B, D, L = 2, 32, 64
@@ -194,6 +199,7 @@ def test_entropy_gate_silent_truncation():
         spectral_entropy_svd_gate,
         spectral_entropy_svd_gate_pytorch_ref,
     )
+
     mod = _get_module()
     B, M, K_dim, N_dim, R = 2, 32, 64, 64, 160
     x = torch.randn(B, M, K_dim, device="cuda", dtype=torch.float16) * 0.1
@@ -220,6 +226,7 @@ def test_flash_decoding_silent_truncation():
         flash_decoding_attention,
         flash_decoding_attention_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, N_q, N_kv = 2, 4, 1, 64
 
@@ -250,6 +257,7 @@ def test_fms_scan_silent_truncation():
         fms_scan,
         fms_scan_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, L = 2, 4, 32
     decay = torch.full((H,), 0.95, device="cuda", dtype=torch.float32)
@@ -281,6 +289,7 @@ def test_gla_scan_silent_truncation():
         gla_scan,
         gla_scan_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, L = 2, 4, 32
 
@@ -311,6 +320,7 @@ def test_latent_kv_attn_silent_truncation():
         latent_kv_cache_attention,
         latent_kv_cache_attention_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, L_Q, L_KV, D_K, D_V = 2, 4, 32, 48, 64, 64
 
@@ -329,7 +339,7 @@ def test_latent_kv_attn_silent_truncation():
     u_v_over = torch.randn(R_over, D_V, device="cuda", dtype=torch.float16) * 0.1
 
     with pytest.raises(RuntimeError, match="> 128 not supported"):
-        mod.latent_kv_cache_attention_fwd(q, c_kv_over, u_k_over, u_v_over, 1.0 / (R_over ** 0.5))
+        mod.latent_kv_cache_attention_fwd(q, c_kv_over, u_k_over, u_v_over, 1.0 / (R_over**0.5))
 
     out_fallback = latent_kv_cache_attention(q, c_kv_over, u_k_over, u_v_over)
     ref_fallback = latent_kv_cache_attention_pytorch_ref(q, c_kv_over, u_k_over, u_v_over)
@@ -342,6 +352,7 @@ def test_linformer_attention_silent_truncation():
         linformer_attention,
         linformer_attention_ref,
     )
+
     mod = _get_module()
     B, H, N, D = 2, 4, 32, 64
 
@@ -371,6 +382,7 @@ def test_local_attention_silent_truncation():
         local_attention,
         local_attention_ref,
     )
+
     mod = _get_module()
     B, H, N = 2, 4, 32
 

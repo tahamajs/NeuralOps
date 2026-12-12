@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for benchmark runner suite."""
+
 import os
 import torch
 from neuralops.benchmarks.suite_runner import (

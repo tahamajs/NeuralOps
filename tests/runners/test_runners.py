@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for neuralops.runners module."""
+
 from __future__ import annotations
 
 import pytest
@@ -17,6 +18,7 @@ def test_monitor_stats_collection():
         telemetry,
         stats,
     )
+
     assert telemetry is not None
     assert stats is not None
 
@@ -24,20 +26,24 @@ def test_monitor_stats_collection():
 def test_unified_orchestrator_imports():
     """Verify unified orchestrator can be imported cleanly."""
     import neuralops.runners.unified_orchestrator as orchestrator
+
     assert orchestrator is not None
 
 
 def test_main_entrypoints():
     """Verify runners package exposes its expected runner scripts."""
     import neuralops.runners as runners
+
     assert hasattr(runners, "UnifiedOrchestrator")
 
 
 def test_run_monitor_server_cross_platform_paths(monkeypatch: pytest.MonkeyPatch):
     """Verify monitor server configuration is OS-agnostic and responds to env vars."""
     import importlib
+
     monkeypatch.setenv("IS_LOCAL_GPU", "true")
     import neuralops.runners.run_monitor_server as srv
+
     importlib.reload(srv)
     assert isinstance(srv.IS_LOCAL_GPU, bool)
     assert srv.IS_LOCAL_GPU is True
@@ -85,6 +91,7 @@ def test_unified_orchestrator_exit_code_validation(monkeypatch: pytest.MonkeyPat
     summary_csv = tmp_path / "results" / "01_unified_runs" / "unified_dummy_module" / "4models_summary.csv"
     assert summary_csv.exists()
     import csv
+
     with summary_csv.open() as f:
         rows = list(csv.DictReader(f))
         assert len(rows) == 1

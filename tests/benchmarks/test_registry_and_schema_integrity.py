@@ -100,17 +100,23 @@ def test_base_adapter_imports_and_fail_closed_on_cuda():
 
     # On a CPU-only host, requesting CUDA must raise immediately at __init__.
     if not torch.cuda.is_available():
+
         class _StubAdapter(BaseBenchmarkAdapter):
             def capability_check(self):
                 return {"available": True, "backend": "pytorch", "reason": ""}
+
             def build_inputs(self):
                 return BenchmarkInputs()
+
             def run_reference(self, inputs):
                 return torch.zeros(1)
+
             def run_candidate(self, inputs):
                 return torch.zeros(1), "pytorch"
+
             def validate_numerics(self, ref, cand):
                 return self._default_validate_numerics(ref, cand)
+
             def measure_performance(self, inputs):
                 return {"latency_ms_mean": 0.0}
 
@@ -130,14 +136,19 @@ def test_base_adapter_execute_lifecycle_cpu():
     class _PassAdapter(BaseBenchmarkAdapter):
         def capability_check(self):
             return {"available": True, "backend": "pytorch", "reason": ""}
+
         def build_inputs(self):
             return BenchmarkInputs(tensors={"x": torch.ones(4, 4)})
+
         def run_reference(self, inputs):
             return inputs.tensors["x"].clone()
+
         def run_candidate(self, inputs):
             return inputs.tensors["x"].clone(), "pytorch"
+
         def validate_numerics(self, ref, cand):
             return self._default_validate_numerics(ref, cand)
+
         def measure_performance(self, inputs):
             return {"latency_ms_mean": 1.0, "latency_ms_std": 0.1}
 
@@ -160,16 +171,21 @@ def test_base_adapter_execute_fails_on_nan():
     class _NaNAdapter(BaseBenchmarkAdapter):
         def capability_check(self):
             return {"available": True, "backend": "pytorch", "reason": ""}
+
         def build_inputs(self):
             return BenchmarkInputs(tensors={"x": torch.ones(4, 4)})
+
         def run_reference(self, inputs):
             return inputs.tensors["x"].clone()
+
         def run_candidate(self, inputs):
             bad = inputs.tensors["x"].clone()
             bad[0, 0] = float("nan")
             return bad, "pytorch"
+
         def validate_numerics(self, ref, cand):
             return self._default_validate_numerics(ref, cand)
+
         def measure_performance(self, inputs):
             # Should NOT be called — numerics gate failed
             raise AssertionError("measure_performance must not be called after FAIL_NUMERICS")

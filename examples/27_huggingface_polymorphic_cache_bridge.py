@@ -130,8 +130,16 @@ def run_demonstration(
     final_len_0 = cache.get_seq_length(layer_idx=0)
     final_len_1 = cache.get_seq_length(layer_idx=1)
 
-    pass_fail("Decode Final Length Parity Layer 0", final_len_0 == expected_total_len, f"{final_len_0} == {expected_total_len}")
-    pass_fail("Decode Final Length Parity Layer 1", final_len_1 == expected_total_len, f"{final_len_1} == {expected_total_len}")
+    pass_fail(
+        "Decode Final Length Parity Layer 0",
+        final_len_0 == expected_total_len,
+        f"{final_len_0} == {expected_total_len}",
+    )
+    pass_fail(
+        "Decode Final Length Parity Layer 1",
+        final_len_1 == expected_total_len,
+        f"{final_len_1} == {expected_total_len}",
+    )
 
     # 4. Memory Footprint Invariant Verification
     # Layer 0 KV cache grew proportionally to total sequence length
@@ -141,7 +149,12 @@ def run_demonstration(
 
     # Layer 1 recurrent state stayed constant at [B, H, head_dim, head_dim]
     layer1_state = cache.get_recurrent_state(1)
-    layer1_shape_ok = isinstance(layer1_state, torch.Tensor) and tuple(layer1_state.shape) == (batch_size, num_heads, head_dim, head_dim)
+    layer1_shape_ok = isinstance(layer1_state, torch.Tensor) and tuple(layer1_state.shape) == (
+        batch_size,
+        num_heads,
+        head_dim,
+        head_dim,
+    )
     pass_fail("Recurrent State Bounded Memory Invariant", layer1_shape_ok, f"Shape: {tuple(layer1_state.shape)}")
 
     # 5. Render summary comparison table
@@ -169,7 +182,9 @@ def run_demonstration(
     print()
     table(rows, headers=headers)
 
-    return bool(final_len_0 == expected_total_len and final_len_1 == expected_total_len and layer0_shape_ok and layer1_shape_ok)
+    return bool(
+        final_len_0 == expected_total_len and final_len_1 == expected_total_len and layer0_shape_ok and layer1_shape_ok
+    )
 
 
 def main() -> int:

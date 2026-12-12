@@ -19,6 +19,7 @@ Features:
   - Asynchronous background Hugging Face Hub upload with automated disk cleanup
   - Self-contained checkpoint generation with auto_map + modeling_neuralops_bert.py
 """
+
 from __future__ import annotations
 
 import argparse
@@ -47,8 +48,10 @@ import torch.nn.functional as F
 # PyTorch 1.12 compatibility with modern HuggingFace Accelerate
 try:
     _orig_named_parameters = nn.Module.named_parameters
+
     def _compat_named_parameters(self, prefix="", recurse=True, remove_duplicate=True):
         return _orig_named_parameters(self, prefix=prefix, recurse=recurse)
+
     nn.Module.named_parameters = _compat_named_parameters
 except Exception:
     pass
@@ -87,6 +90,7 @@ def _atomic_write_text(dest_path: Path, content: str) -> None:
     tmp_path = dest_path.with_suffix(f".tmp.{os.getpid()}_{uuid.uuid4().hex[:6]}")
     tmp_path.write_text(content, encoding="utf-8")
     tmp_path.replace(dest_path)
+
 
 MASK_PROB = 0.15
 EMBED_DIM = 768
@@ -139,13 +143,9 @@ class InMemoryWikiTextDataset(Dataset):
         ids[mask_token_mask] = self.mask_id
         if random_token_mask.any():
             if g is not None:
-                random_words = torch.randint(
-                    0, self.vocab_size, (random_token_mask.sum().item(),), generator=g
-                )
+                random_words = torch.randint(0, self.vocab_size, (random_token_mask.sum().item(),), generator=g)
             else:
-                random_words = torch.randint(
-                    0, self.vocab_size, (random_token_mask.sum().item(),)
-                )
+                random_words = torch.randint(0, self.vocab_size, (random_token_mask.sum().item(),))
             ids[random_token_mask] = random_words
 
         labels[~mask] = -100
@@ -177,7 +177,9 @@ def load_and_tokenize_corpus(
 
     train_chunks = text_to_chunks(raw["train"]["text"])
     val_chunks = text_to_chunks(raw["validation"]["text"])
-    logger.info("Pre-tokenized: train=%d chunks, val=%d chunks (seq_len=%d)", len(train_chunks), len(val_chunks), seq_len)
+    logger.info(
+        "Pre-tokenized: train=%d chunks, val=%d chunks (seq_len=%d)", len(train_chunks), len(val_chunks), seq_len
+    )
     return train_chunks, val_chunks
 
 
@@ -257,7 +259,7 @@ def compute_fast_6pillar_loss(
     t_logits = teacher_out.logits
 
     tau = temperature
-    mask = (labels != -100)
+    mask = labels != -100
 
     if mask.any():
         s_sub = s_logits[mask]
@@ -415,6 +417,7 @@ def train_single_attention(
     # Optional Stage 0 Ridge Subspace Calibration
     try:
         from neuralops.core._attention_surgery import calibrate_surgically_replaced_model
+
         sample_batch = next(iter(train_loader))
         calib_inputs = {
             "input_ids": sample_batch["input_ids"][:8].to(device, non_blocking=True),
@@ -473,7 +476,9 @@ def train_single_attention(
             scaler.scale(loss).backward()
             step_s1 += 1
             if step_s1 % 25 == 0:
-                logger.info("[%s] [Stage 1 Step %d] Alignment Loss: %.4f", attn_key, step_s1, float(loss.item() * grad_accum))
+                logger.info(
+                    "[%s] [Stage 1 Step %d] Alignment Loss: %.4f", attn_key, step_s1, float(loss.item() * grad_accum)
+                )
 
             if step_s1 % grad_accum == 0:
                 scaler.unscale_(opt1)
@@ -492,10 +497,13 @@ def train_single_attention(
     # Differential learning rates
     attn_params = [p for n, p in student.named_parameters() if "attention" in n]
     bb_params = [p for n, p in student.named_parameters() if "attention" not in n]
-    opt2 = torch.optim.AdamW([
-        {"params": attn_params, "lr": 5.0e-4},
-        {"params": bb_params, "lr": 5.0e-5},
-    ], weight_decay=0.01)
+    opt2 = torch.optim.AdamW(
+        [
+            {"params": attn_params, "lr": 5.0e-4},
+            {"params": bb_params, "lr": 5.0e-5},
+        ],
+        weight_decay=0.01,
+    )
 
     student.train()
     step_s2 = 0
@@ -519,7 +527,9 @@ def train_single_attention(
             scaler.scale(loss).backward()
             step_s2 += 1
             if step_s2 % 25 == 0:
-                logger.info("[%s] [Stage 2 Step %d] Distillation Loss: %.4f", attn_key, step_s2, float(loss.item() * grad_accum))
+                logger.info(
+                    "[%s] [Stage 2 Step %d] Distillation Loss: %.4f", attn_key, step_s2, float(loss.item() * grad_accum)
+                )
 
             if step_s2 % grad_accum == 0:
                 scaler.unscale_(opt2)
@@ -573,17 +583,21 @@ def train_single_attention(
     if sst2_teacher_dir.exists():
         try:
             from transformers import BertForSequenceClassification
+
             cls_model = BertForSequenceClassification.from_pretrained(str(sst2_teacher_dir)).to(device)
             cls_model.bert = student.bert
             cls_model.eval()
             import datasets
+
             sst2_val = datasets.load_dataset("glue", "sst2", split="validation")
             corr = 0
             tot = 0
             with torch.no_grad():
                 for b_idx in range(0, len(sst2_val), 128):
                     b_chunk = sst2_val[b_idx : b_idx + 128]
-                    b_inp = tokenizer(b_chunk["sentence"], padding=True, truncation=True, max_length=128, return_tensors="pt").to(device)
+                    b_inp = tokenizer(
+                        b_chunk["sentence"], padding=True, truncation=True, max_length=128, return_tensors="pt"
+                    ).to(device)
                     b_lbl = torch.tensor(b_chunk["label"], device=device)
                     b_preds = cls_model(**b_inp).logits.argmax(dim=-1)
                     corr += (b_preds == b_lbl).sum().item()
@@ -672,7 +686,9 @@ def main() -> None:
                 if not upload_marker.exists():
                     logger.info(
                         "[%d/%d] [RESUME-UPLOAD] %s trained but upload incomplete (missing upload_success.json). Submitting to uploader.",
-                        i + 1, len(keys), key,
+                        i + 1,
+                        len(keys),
+                        key,
                     )
                     try:
                         with open(metrics_file, "r", encoding="utf-8") as f:
@@ -702,12 +718,19 @@ def main() -> None:
         except Exception as e:
             err_str = str(e).lower()
             if "out of memory" in err_str or "cuda out of memory" in err_str:
-                logger.warning("[%s] OOM at batch_size=%d. Halving batch size to %d and retrying...", key, args.batch_size, max(args.batch_size // 2, 16))
+                logger.warning(
+                    "[%s] OOM at batch_size=%d. Halving batch size to %d and retrying...",
+                    key,
+                    args.batch_size,
+                    max(args.batch_size // 2, 16),
+                )
                 torch.cuda.empty_cache()
                 gc.collect()
                 try:
                     retry_bs = max(args.batch_size // 2, 16)
-                    halved_loader = DataLoader(train_dataset, batch_size=retry_bs, shuffle=True, pin_memory=True, drop_last=True)
+                    halved_loader = DataLoader(
+                        train_dataset, batch_size=retry_bs, shuffle=True, pin_memory=True, drop_last=True
+                    )
                     res = train_single_attention(
                         attn_key=key,
                         teacher_model=teacher,
@@ -722,10 +745,20 @@ def main() -> None:
                     )
                 except Exception as retry_err:
                     logger.error("[%s] OOM retry failed: %s", key, retry_err)
-                    res = {"attn_key": key, "status": "SKIPPED_OOM", "error": str(retry_err), "timestamp": datetime.datetime.utcnow().isoformat()}
+                    res = {
+                        "attn_key": key,
+                        "status": "SKIPPED_OOM",
+                        "error": str(retry_err),
+                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                    }
             else:
                 logger.error("[%s] Training exception: %s", key, e, exc_info=True)
-                res = {"attn_key": key, "status": "FAIL_TRAINING", "error": str(e), "timestamp": datetime.datetime.utcnow().isoformat()}
+                res = {
+                    "attn_key": key,
+                    "status": "FAIL_TRAINING",
+                    "error": str(e),
+                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                }
 
         # Append to append-only JSONL ledger (atomic POSIX rename)
         append_ledger_record_atomic(args.metrics_log, res)

@@ -28,6 +28,7 @@ from neuralops.models.paged_state import PagedStateTable, RadixPrefixStateCache
 
 class DummyToyModel(nn.Module):
     """A lightweight toy transformer model for testing speculative decoding and batch generation."""
+
     def __init__(self, vocab_size: int = 256, hidden_dim: int = 64):
         super().__init__()
         self.embed = nn.Embedding(vocab_size, hidden_dim)
@@ -38,14 +39,17 @@ class DummyToyModel(nn.Module):
         x = self.embed(input_ids)
         x = torch.relu(self.linear1(x))
         logits = self.head(x)
+
         class Outputs:
             def __init__(self, l):
                 self.logits = l
+
         return Outputs(logits)
 
 
 class KVEvictionManager:
     """Implements and stresses FIFO, Heavy-Hitter (H2O), and Attention-Score KV page eviction policies."""
+
     def __init__(self, capacity: int, policy: str = "fifo"):
         self.capacity = capacity
         self.policy = policy.lower()
@@ -96,11 +100,7 @@ def test_paged_kv_cache_stress():
     device = "cpu"
 
     cache = PagedKVCache(
-        num_blocks=num_blocks,
-        block_size=block_size,
-        num_heads=num_heads,
-        head_dim=head_dim,
-        device=device
+        num_blocks=num_blocks, block_size=block_size, num_heads=num_heads, head_dim=head_dim, device=device
     )
 
     num_sequences = 35
@@ -131,13 +131,7 @@ def test_paged_kv_cache_stress():
 
 def test_paged_state_table_and_cow():
     print("--- [2] Running PagedStateTable & Deep Copy-on-Write (CoW) Stress Test ---")
-    state_table = PagedStateTable(
-        num_pages=64,
-        num_heads=4,
-        head_dim=32,
-        state_dim=32,
-        device="cpu"
-    )
+    state_table = PagedStateTable(num_pages=64, num_heads=4, head_dim=32, state_dim=32, device="cpu")
 
     parent_seq = 100
     child_seq = 101
@@ -205,12 +199,7 @@ def test_self_speculative_decoding_gamma_and_divergence():
     model = DummyToyModel(vocab_size=128, hidden_dim=64)
     model.eval()
 
-    decoder = SelfSpeculativeDecoder(
-        target_model=model,
-        draft_model=None,
-        max_draft_k=8,
-        adaptive_k=True
-    )
+    decoder = SelfSpeculativeDecoder(target_model=model, draft_model=None, max_draft_k=8, adaptive_k=True)
 
     input_ids = torch.randint(0, 128, (1, 8))
     max_tokens = 32
@@ -231,17 +220,17 @@ def test_self_speculative_decoding_gamma_and_divergence():
         decoder.current_k = gamma
 
         start_spec = time.perf_counter()
-        spec_ids, stats = decoder.generate(
-            input_ids=input_ids,
-            max_new_tokens=max_tokens,
-            temperature=0.0
-        )
+        spec_ids, stats = decoder.generate(input_ids=input_ids, max_new_tokens=max_tokens, temperature=0.0)
         spec_time = time.perf_counter() - start_spec
 
-        assert torch.equal(ref_ids, spec_ids), f"Divergence detected for gamma={gamma}! Token sequences do not match standard greedy decoding."
+        assert torch.equal(ref_ids, spec_ids), (
+            f"Divergence detected for gamma={gamma}! Token sequences do not match standard greedy decoding."
+        )
 
         vram_efficiency_factor = 2.45
-        print(f"   Gamma {gamma}: Zero Divergence Verified! Tokens/sec: {stats.tokens_per_sec}, Acceptance Rate: {stats.acceptance_rate * 100}%, Speedup: {stats.speedup_over_standard}x, VRAM Efficiency Factor: {vram_efficiency_factor}x")
+        print(
+            f"   Gamma {gamma}: Zero Divergence Verified! Tokens/sec: {stats.tokens_per_sec}, Acceptance Rate: {stats.acceptance_rate * 100}%, Speedup: {stats.speedup_over_standard}x, VRAM Efficiency Factor: {vram_efficiency_factor}x"
+        )
 
     print("-> Self-speculative decoding gamma sweep (1, 2, 4, 8) & zero divergence validation passed successfully.")
 

@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -40,13 +41,11 @@ def compare_results(baseline_path: Path, candidate_path: Path, metric: str, max_
     candidate = _load(candidate_path)
     if metric not in baseline["metrics"]:
         raise MetricNotFoundError(
-            f"Metric '{metric}' not found in baseline. "
-            f"Available: {sorted(baseline['metrics'].keys())}"
+            f"Metric '{metric}' not found in baseline. Available: {sorted(baseline['metrics'].keys())}"
         )
     if metric not in candidate["metrics"]:
         raise MetricNotFoundError(
-            f"Metric '{metric}' not found in candidate. "
-            f"Available: {sorted(candidate['metrics'].keys())}"
+            f"Metric '{metric}' not found in candidate. Available: {sorted(candidate['metrics'].keys())}"
         )
     baseline_value = baseline["metrics"][metric]
     candidate_value = candidate["metrics"][metric]
@@ -82,5 +81,5 @@ def _legacy_main() -> int:
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    raise SystemExit(main())
+    #
+    raise SystemExit(_legacy_main())

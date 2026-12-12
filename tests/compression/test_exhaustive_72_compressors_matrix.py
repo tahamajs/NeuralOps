@@ -46,7 +46,7 @@ class TinyTransformer(nn.Module):
         q = self.q_proj(h)
         k = self.k_proj(h)
         v = self.v_proj(h)
-        scale = 1.0 / (self.hidden_dim ** 0.5)
+        scale = 1.0 / (self.hidden_dim**0.5)
         attn = torch.matmul(q, k.transpose(-1, -2)) * scale
         attn = torch.softmax(attn, dim=-1)
         out = self.out_proj(torch.matmul(attn, v)) + x
@@ -137,10 +137,7 @@ def test_2_4_calibration_data_sensitivity(compressor_name: str):
     """Test 2.4: Calibration data sensitivity profiler and singular value truncation check."""
     model = TinyTransformer(64)
     comp_model, _ = _build_compressed_model(
-        compressor_name,
-        model,
-        calibration_texts=["Synthetic calibration prompt for matrix test"] * 2,
-        n_calib=2
+        compressor_name, model, calibration_texts=["Synthetic calibration prompt for matrix test"] * 2, n_calib=2
     )
     assert isinstance(comp_model, nn.Module)
     x = torch.randn(2, 4, 64)

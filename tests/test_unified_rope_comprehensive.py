@@ -11,9 +11,7 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.unified_rope import (LoRALinear, UnifiedRoPE,
-                                               apply_rotary_pos_emb,
-                                               inject_unified_rope)
+from neuralops.attentions.unified_rope import LoRALinear, UnifiedRoPE, apply_rotary_pos_emb, inject_unified_rope
 from neuralops.core.utils.rope import _rotate_half
 
 

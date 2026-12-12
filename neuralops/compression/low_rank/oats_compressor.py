@@ -225,7 +225,9 @@ class OATSLoRALinear(nn.Module):
                     try:
                         from neuralops.ops.cuda.fused_svd_projection import fused_svd_projection
 
-                        out = fused_svd_projection(x_flat, self.V.t().to(x.dtype), None, self.U.t().to(x.dtype), bias=self.bias)
+                        out = fused_svd_projection(
+                            x_flat, self.V.t().to(x.dtype), None, self.U.t().to(x.dtype), bias=self.bias
+                        )
                         dispatched = True
                     except Exception as exc:
                         logger.debug("OATS CUDA fused_svd_projection fallback: %s", exc)

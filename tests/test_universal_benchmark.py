@@ -83,6 +83,7 @@ def test_dataset_loader_registry() -> None:
 
 class DummyTokenizer:
     name_or_path = "dummy-tokenizer"
+
     def __call__(self, texts, texts2=None, **kwargs):
         batch_size = len(texts)
         seq_len = kwargs.get("max_length", 16)
@@ -145,11 +146,13 @@ def test_train_with_training_types() -> None:
         def __init__(self):
             super().__init__()
             self.linear = nn.Linear(16, 2)
+
         def forward(self, input_ids, attention_mask=None, labels=None):
             x = input_ids.float()
             logits = self.linear(x)
             loss = nn.functional.cross_entropy(logits, labels) if labels is not None else None
             from collections import namedtuple
+
             Output = namedtuple("Output", ["loss", "logits"])
             return Output(loss=loss, logits=logits)
 
@@ -165,8 +168,6 @@ def test_train_with_training_types() -> None:
     res_rec = train_with_training_type(student, loader, training_type="recovery", recovery_steps=2)
     assert res_rec["status"] == "success"
 
-    res_kd = train_with_training_type(
-        student, loader, training_type="kd", teacher=teacher, epochs=1, max_steps=2
-    )
+    res_kd = train_with_training_type(student, loader, training_type="kd", teacher=teacher, epochs=1, max_steps=2)
     assert res_kd["training_type"] == "kd"
     assert res_kd["status"] == "success"

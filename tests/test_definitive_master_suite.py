@@ -55,7 +55,9 @@ def test_all_131_attentions_multi_dim_forward_and_backward(dim):
         try:
             out = attn(x)
             out_tensor = out[0] if isinstance(out, tuple) else out
-            assert out_tensor.shape == (2, 8, dim), f"{name} shape mismatch: expected {(2, 8, dim)}, got {out_tensor.shape}"
+            assert out_tensor.shape == (2, 8, dim), (
+                f"{name} shape mismatch: expected {(2, 8, dim)}, got {out_tensor.shape}"
+            )
             assert not torch.isnan(out_tensor).any(), f"{name} produced NaN in forward pass"
 
             loss = out_tensor.sum()

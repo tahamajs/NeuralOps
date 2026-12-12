@@ -2,6 +2,7 @@ import math
 import torch
 import torch.nn.functional as F
 
+
 def _local_window_attention_v2(
     Q: torch.Tensor,
     K: torch.Tensor,

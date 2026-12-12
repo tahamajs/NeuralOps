@@ -26,9 +26,7 @@ import torch
 import torch.nn as nn
 
 
-from neuralops.compression_engine.admm_pruner import (ADMMMaskedLinear,
-                                                      ADMMPruner,
-                                                      admm_pruner_factory)
+from neuralops.compression_engine.admm_pruner import ADMMMaskedLinear, ADMMPruner, admm_pruner_factory
 from neuralops.utils.compat import get_recovery_params
 
 
@@ -91,11 +89,13 @@ class ToyTransformer(nn.Module):
     def __init__(self, hidden_dim: int = 64, num_classes: int = 2):
         super().__init__()
         self.attn = ToyAttention(hidden_dim)
-        self.mlp = nn.ModuleDict({
-            "gate_proj": nn.Linear(hidden_dim, hidden_dim * 2),
-            "up_proj": nn.Linear(hidden_dim, hidden_dim * 2),
-            "down_proj": nn.Linear(hidden_dim * 2, hidden_dim),
-        })
+        self.mlp = nn.ModuleDict(
+            {
+                "gate_proj": nn.Linear(hidden_dim, hidden_dim * 2),
+                "up_proj": nn.Linear(hidden_dim, hidden_dim * 2),
+                "down_proj": nn.Linear(hidden_dim * 2, hidden_dim),
+            }
+        )
         self.classifier = nn.Linear(hidden_dim, num_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

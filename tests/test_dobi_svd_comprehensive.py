@@ -9,9 +9,7 @@
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.compression_engine.dobi_svd import (DobiSVDCompressor,
-                                                   DobiSVDLinearLayer,
-                                                   dobi_factory, inject_dobi)
+from neuralops.compression_engine.dobi_svd import DobiSVDCompressor, DobiSVDLinearLayer, dobi_factory, inject_dobi
 
 
 class DummyAttentionModel(nn.Module):

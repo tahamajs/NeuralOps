@@ -1,5 +1,5 @@
-
 import logging
+
 logger = logging.getLogger(__name__)
 import warnings
 
@@ -27,7 +27,9 @@ logger.info("===================================================================
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 vram_total = torch.cuda.get_device_properties(device).total_memory / (1024**3)
-logger.info("Target GPU: {} ({}) | Total VRAM: {:.2f} GB".format(device, torch.cuda.get_device_name(device), vram_total))
+logger.info(
+    "Target GPU: {} ({}) | Total VRAM: {:.2f} GB".format(device, torch.cuda.get_device_name(device), vram_total)
+)
 
 model_path = os.path.expanduser("~/.cache/huggingface/hub/models--Qwen--Qwen2.5-7B-Instruct")
 with open(os.path.join(model_path, "config.json"), "r") as f:
@@ -73,12 +75,16 @@ for k, v in shard1.items():
             loaded_params += 1
 del shard1
 torch.cuda.empty_cache()
-logger.info("Loaded {} parameter tensors directly into GPU VRAM in {:.2f}s.".format(loaded_params, time.perf_counter() - t0))
+logger.info(
+    "Loaded {} parameter tensors directly into GPU VRAM in {:.2f}s.".format(loaded_params, time.perf_counter() - t0)
+)
 
 logger.info("\n" + "=" * 80)
 logger.info("  Benchmarking Real Qwen2.5-7B Transformer Block Across Sequence Lengths")
 logger.info("=" * 80)
-logger.info("{:<10} | {:<20} | {:<22} | {:<15}".format("SeqLen", "Layer Latency", "Estimated 28L 7B Lat", "Allocated VRAM"))
+logger.info(
+    "{:<10} | {:<20} | {:<22} | {:<15}".format("SeqLen", "Layer Latency", "Estimated 28L 7B Lat", "Allocated VRAM")
+)
 logger.info("-" * 80)
 
 batch_size = 1

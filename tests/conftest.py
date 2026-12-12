@@ -181,6 +181,7 @@ def tiny_bert():
         )
         return BertModel(config)
     except Exception:
+
         class TinyBertDummy(torch.nn.Module):
             def __init__(self):
                 super().__init__()
@@ -225,6 +226,7 @@ def tiny_llama():
         )
         return LlamaForCausalLM(config)
     except Exception:
+
         class TinyLlamaDummy(torch.nn.Module):
             def __init__(self):
                 super().__init__()
@@ -296,7 +298,9 @@ def mock_hf_api(monkeypatch):
 
         monkeypatch.setattr(huggingface_hub, "HfApi", lambda *args, **kwargs: mock_api)
         monkeypatch.setattr(huggingface_hub, "create_repo", lambda *args, **kwargs: "https://huggingface.co/mock/repo")
-        monkeypatch.setattr(huggingface_hub, "upload_file", lambda *args, **kwargs: "https://huggingface.co/mock/repo/commit")
+        monkeypatch.setattr(
+            huggingface_hub, "upload_file", lambda *args, **kwargs: "https://huggingface.co/mock/repo/commit"
+        )
     except ImportError:
         pass
     return mock_api

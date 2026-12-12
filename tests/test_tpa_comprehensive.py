@@ -11,9 +11,7 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.tpa_attention import (LoRALinear, TPAttention,
-                                                apply_rotary_pos_emb,
-                                                inject_tpa)
+from neuralops.attentions.tpa_attention import LoRALinear, TPAttention, apply_rotary_pos_emb, inject_tpa
 from neuralops.core.utils.rope import _rotate_half
 
 

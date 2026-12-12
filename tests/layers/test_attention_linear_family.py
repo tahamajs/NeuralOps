@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Subagent 2: Linear Attention & Kernelization Family Test Suite."""
+
 import pytest
 import torch
 from neuralops.core.registry import ATTENTION_REGISTRY
@@ -22,13 +23,13 @@ class DummyConfig(PretrainedConfig):
         self.head_dim = 16
         self.d_model = hidden_size
 
+
 @pytest.fixture(autouse=True)
 def set_seed():
     torch.manual_seed(42)
 
-@pytest.mark.parametrize("mod_name", [
-    "performer", "performer_attention", "cosformer", "fourier_mixer", "nystrom"
-])
+
+@pytest.mark.parametrize("mod_name", ["performer", "performer_attention", "cosformer", "fourier_mixer", "nystrom"])
 def test_linear_attention_forward(mod_name):
     factory = ATTENTION_REGISTRY.get(mod_name)
     if factory is None:

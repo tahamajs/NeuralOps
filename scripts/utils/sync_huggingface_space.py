@@ -16,9 +16,7 @@ from pathlib import Path
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Synchronize Hugging Face Space and profile READMEs for Hooshaai."
-    )
+    parser = argparse.ArgumentParser(description="Synchronize Hugging Face Space and profile READMEs for Hooshaai.")
     parser.add_argument(
         "--space-repo",
         type=str,

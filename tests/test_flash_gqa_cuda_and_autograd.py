@@ -105,11 +105,11 @@ def test_flash_gqa_autograd_backward(is_causal):
     v2 = v1.clone().detach().requires_grad_(True)
 
     out1 = flash_gqa(q1, k1, v1, is_causal=is_causal)
-    loss1 = (out1 ** 2).sum()
+    loss1 = (out1**2).sum()
     loss1.backward()
 
     out2 = flash_gqa_pytorch_ref(q2, k2, v2, is_causal=is_causal)
-    loss2 = (out2 ** 2).sum()
+    loss2 = (out2**2).sum()
     loss2.backward()
 
     torch.testing.assert_close(out1, out2, atol=1e-3, rtol=1e-3)

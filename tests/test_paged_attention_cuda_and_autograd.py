@@ -30,7 +30,7 @@ def _build_paged_tensors(num_seqs, num_heads, num_kv_heads, head_dim, block_size
     context_lens[0] = 0
 
     perm = torch.randperm(num_total_blocks, device="cuda", dtype=int_dtype)
-    block_tables = perm[:num_seqs * max_blocks].view(num_seqs, max_blocks)
+    block_tables = perm[: num_seqs * max_blocks].view(num_seqs, max_blocks)
 
     return q, k_cache, v_cache, block_tables, context_lens
 
@@ -115,8 +115,12 @@ def test_paged_attention_autograd_backward():
     num_blocks = 16
 
     q1 = torch.randn(num_seqs, num_heads, head_dim, device="cuda", dtype=torch.float32, requires_grad=True)
-    k1 = torch.randn(num_blocks, num_kv_heads, head_dim, block_size, device="cuda", dtype=torch.float32, requires_grad=True)
-    v1 = torch.randn(num_blocks, num_kv_heads, head_dim, block_size, device="cuda", dtype=torch.float32, requires_grad=True)
+    k1 = torch.randn(
+        num_blocks, num_kv_heads, head_dim, block_size, device="cuda", dtype=torch.float32, requires_grad=True
+    )
+    v1 = torch.randn(
+        num_blocks, num_kv_heads, head_dim, block_size, device="cuda", dtype=torch.float32, requires_grad=True
+    )
 
     q2 = q1.clone().detach().requires_grad_(True)
     k2 = k1.clone().detach().requires_grad_(True)
@@ -126,11 +130,11 @@ def test_paged_attention_autograd_backward():
     context_lens = torch.tensor([24, 30], device="cuda", dtype=torch.int32)
 
     out1 = paged_attention(q1, k1, v1, block_tables, context_lens, block_size)
-    loss1 = (out1 ** 2).sum()
+    loss1 = (out1**2).sum()
     loss1.backward()
 
     out2 = paged_attention_pytorch_reference(q2, k2, v2, block_tables, context_lens, block_size)
-    loss2 = (out2 ** 2).sum()
+    loss2 = (out2**2).sum()
     loss2.backward()
 
     torch.testing.assert_close(out1, out2, atol=1e-3, rtol=1e-3)

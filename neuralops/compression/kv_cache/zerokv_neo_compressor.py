@@ -351,7 +351,7 @@ class ZeroKVNeoCompressor(BaseCompressor):
                 continue
 
             base_layer.weight.data.copy_(W_assigned)
-            binary_mask = (W_assigned != 0.0)
+            binary_mask = W_assigned != 0.0
             base_layer.register_buffer("pruning_mask", binary_mask)
             base_layer.register_buffer("mask", binary_mask.to(dtype=orig_dtype))
             compressed_layer = base_layer

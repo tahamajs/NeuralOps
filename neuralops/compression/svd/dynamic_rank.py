@@ -383,7 +383,7 @@ class DynamicSVDLinear(nn.Module):
                 if err_act_aware < err_weight_only:
                     U_r, V_r = U_a, V_a
                     logger.debug(
-                        "from_linear: activation-aware SVD accepted " "(err_act=%.4f < err_weight=%.4f).",
+                        "from_linear: activation-aware SVD accepted (err_act=%.4f < err_weight=%.4f).",
                         err_act_aware,
                         err_weight_only,
                     )

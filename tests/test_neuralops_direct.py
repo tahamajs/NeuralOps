@@ -14,6 +14,7 @@ import torch
 import torch.nn as nn
 
 import types
+
 _orig_api = sys.modules.get("neuralops.api")
 api_mock = types.ModuleType("neuralops.api")
 api_mock.set_surgery_alpha = lambda model, alpha: None
@@ -79,6 +80,8 @@ assert matched_len == 3
 print("-> RadixPrefixStateCache PASSED.", flush=True)
 
 print("4. Testing KV Page Eviction Policies (FIFO, H2O, Attention)...", flush=True)
+
+
 class EvictionTestManager:
     def __init__(self, capacity=2, policy="fifo"):
         self.capacity = capacity
@@ -105,6 +108,7 @@ class EvictionTestManager:
         self.scores[pid] = score
         self.queue.append(pid)
 
+
 for policy in ["fifo", "h2o", "attention"]:
     mgr = EvictionTestManager(capacity=2, policy=policy)
     mgr.insert(1, score=0.2)
@@ -114,28 +118,29 @@ for policy in ["fifo", "h2o", "attention"]:
 print("-> Eviction Policies (FIFO, H2O, Attention) PASSED.", flush=True)
 
 print("5. Testing SelfSpeculativeDecoder gamma sweep (1, 2, 4, 8)...", flush=True)
+
+
 class ToyTargetModel(nn.Module):
     def __init__(self):
         super().__init__()
         self.emb = nn.Embedding(50, 16)
         self.head = nn.Linear(16, 50)
+
     def forward(self, input_ids):
         x = self.emb(input_ids)
         logits = self.head(x)
+
         class Out:
             def __init__(self, l):
                 self.logits = l
+
         return Out(logits)
+
 
 target_model = ToyTargetModel()
 target_model.eval()
 
-decoder = SelfSpeculativeDecoder(
-    target_model=target_model,
-    draft_model=None,
-    max_draft_k=8,
-    adaptive_k=True
-)
+decoder = SelfSpeculativeDecoder(target_model=target_model, draft_model=None, max_draft_k=8, adaptive_k=True)
 
 input_ids = torch.randint(0, 50, (1, 4))
 max_new = 16
@@ -153,6 +158,9 @@ for gamma in [1, 2, 4, 8]:
     decoder.current_k = gamma
     spec_ids, stats = decoder.generate(input_ids, max_new_tokens=max_new, temperature=0.0)
     assert torch.equal(ref_ids, spec_ids), f"Divergence at gamma={gamma}!"
-    print(f"   Gamma {gamma}: Zero Divergence Verified | Speedup: {stats.speedup_over_standard}x | Acc Rate: {stats.acceptance_rate * 100}%", flush=True)
+    print(
+        f"   Gamma {gamma}: Zero Divergence Verified | Speedup: {stats.speedup_over_standard}x | Acc Rate: {stats.acceptance_rate * 100}%",
+        flush=True,
+    )
 
 print("=== ALL STRESS TESTS COMPLETED SUCCESSFULLY ===", flush=True)

@@ -30,7 +30,9 @@ def test_no_bare_except_pass_in_fixed_files():
                     assert child.type is not None, "Bare 'except:' found in replace_attention"
                     # Check for except Exception: pass
                     if len(child.body) == 1 and isinstance(child.body[0], ast.Pass):
-                        pytest.fail(f"Silent 'except Exception: pass' found in replace_attention at line {child.lineno}")
+                        pytest.fail(
+                            f"Silent 'except Exception: pass' found in replace_attention at line {child.lineno}"
+                        )
 
     # 2. neuralops/main.py: run_eval and run_compress functions
     main_path = ROOT / "neuralops" / "main.py"
@@ -52,7 +54,9 @@ def test_no_bare_except_pass_in_fixed_files():
                 if isinstance(child, ast.ExceptHandler):
                     assert child.type is not None, "Bare 'except:' found in load_exported_model"
                     if len(child.body) == 1 and isinstance(child.body[0], ast.Pass):
-                        pytest.fail(f"Silent 'except Exception: pass' found in load_exported_model at line {child.lineno}")
+                        pytest.fail(
+                            f"Silent 'except Exception: pass' found in load_exported_model at line {child.lineno}"
+                        )
 
 
 def test_run_eval_fails_on_checkpoint_failure():
@@ -115,10 +119,7 @@ def test_load_exported_model_fails_on_weight_failure(tmp_path):
     export_dir.mkdir()
 
     cfg_file = export_dir / "neuralops_config.json"
-    cfg_file.write_text(json.dumps({
-        "base_model": "test-base",
-        "_neuralops_metadata": []
-    }), encoding="utf-8")
+    cfg_file.write_text(json.dumps({"base_model": "test-base", "_neuralops_metadata": []}), encoding="utf-8")
 
     safetensors_path = export_dir / "model.safetensors"
     safetensors_path.write_bytes(b"corrupt")

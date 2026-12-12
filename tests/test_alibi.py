@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for ALiBi attention."""
+
 import torch
 import pytest
 from neuralops.attentions.modern.alibi import ALiBiAttention, get_alibi_slopes
@@ -56,4 +57,3 @@ def test_alibi_numeric_reference_accuracy():
         if (num_heads & (num_heads - 1)) == 0:
             assert (py_slopes[:-1] > py_slopes[1:]).all()
         assert py_slopes.min() > 0.0
-

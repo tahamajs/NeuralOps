@@ -10,6 +10,7 @@ Unit tests for HashedNetCompressor (Group 3, Key 40).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 

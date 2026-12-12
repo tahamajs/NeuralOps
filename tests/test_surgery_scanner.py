@@ -78,6 +78,7 @@ class MockViTAttention(nn.Module):
 
 class MockGPT2Conv1D(nn.Module):
     """Matches HuggingFace Conv1D."""
+
     def __init__(self, nf, nx):
         super().__init__()
         self.nf = nf
@@ -172,6 +173,7 @@ def test_scanner_native_mha():
 
 class MockLoRALinear(nn.Module):
     """Simulates a peft.tuners.lora.Linear projection."""
+
     def __init__(self, in_features=64, out_features=64, r=4, scaling=2.0):
         super().__init__()
         self.base_layer = nn.Linear(in_features, out_features, bias=False)
@@ -279,9 +281,7 @@ class MockDoRALinear(nn.Module):
         nn.init.constant_(self.lora_B["default"].weight, 0.5)
         self.scaling = {"default": scaling}
         # Learned magnitude vector: all 2.0
-        self.lora_magnitude_vector = nn.ParameterDict(
-            {"default": nn.Parameter(torch.full((out_features, 1), 2.0))}
-        )
+        self.lora_magnitude_vector = nn.ParameterDict({"default": nn.Parameter(torch.full((out_features, 1), 2.0))})
         self.merged = False
 
 
@@ -299,4 +299,3 @@ def test_scanner_dora_magnitude_normalization():
     # Rescaled by magnitude 2.0: 2.0 * 0.125 = 0.25
     expected_elem = 2.0 * (3.0 / 24.0)
     assert torch.allclose(W_q, torch.tensor(expected_elem))
-

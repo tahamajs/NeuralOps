@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for deterministic attention mode."""
+
 from neuralops.core.attention_utils import enable_deterministic_attention, is_deterministic_attention
 
 

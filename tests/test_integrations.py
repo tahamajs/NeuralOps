@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for ecosystem and integration modules."""
+
 import tempfile
 import sys
 from pathlib import Path
@@ -166,7 +167,11 @@ def test_manifest_hashing_and_checkpoint():
             version="1.4.3",
             base_model_name="test_model",
             attentions=[AttentionSurgeryEntry(layer_path="layers.0", attention_type="cosformer")],
-            compressions=[CompressionSurgeryEntry(layer_path="fc1", compressor_name="direct_svd", in_features=64, out_features=64, rank=8)],
+            compressions=[
+                CompressionSurgeryEntry(
+                    layer_path="fc1", compressor_name="direct_svd", in_features=64, out_features=64, rank=8
+                )
+            ],
         )
         assert manifest.validate_schema() is True
         sha = manifest.compute_sha256()

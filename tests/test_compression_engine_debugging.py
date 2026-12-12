@@ -34,15 +34,18 @@ def test_canonical_compressor_count():
     assert len(COMPRESSOR_REGISTRY) == 72, f"Expected 72 compressors, got {len(COMPRESSOR_REGISTRY)}"
 
 
-@pytest.mark.parametrize("alias_name", [
-    "res_svd",
-    "spectral_residual_lora",
-    "svd",
-    "svd_llm",
-    "awq",
-    "gptq",
-    "smoothquant",
-])
+@pytest.mark.parametrize(
+    "alias_name",
+    [
+        "res_svd",
+        "spectral_residual_lora",
+        "svd",
+        "svd_llm",
+        "awq",
+        "gptq",
+        "smoothquant",
+    ],
+)
 def test_compressor_aliases_resolve(alias_name: str):
     """Verify newly registered aliases resolve successfully to valid compressor classes."""
     cls = COMPRESSOR_REGISTRY.get(alias_name)

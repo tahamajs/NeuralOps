@@ -65,8 +65,7 @@ def _translate_hf_cache_to_fla_state(past_key_value: Any) -> Optional[torch.Tens
     # DynamicCache or custom transformer cache objects
     type_name = type(past_key_value).__name__
     raise IntegrationNotImplementedError(
-        f"Unsupported Hugging Face cache type '{type_name}' for FLA integration. "
-        "Fail-closed per AGENTS.md §0.2 / §6.1."
+        f"Unsupported Hugging Face cache type '{type_name}' for FLA integration. Fail-closed per AGENTS.md §0.2 / §6.1."
     )
 
 

@@ -17,6 +17,7 @@ Executes comprehensive empirical sweeps across:
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -141,7 +142,7 @@ def benchmark_single_attention(
                     return fn()
                 except Exception as exc:
                     call_errors.append(f"{type(exc).__name__}: {exc}")
-            raise RuntimeError(f"Forward call signature failed for '{name}'. " f"Attempts: {' | '.join(call_errors)}")
+            raise RuntimeError(f"Forward call signature failed for '{name}'. Attempts: {' | '.join(call_errors)}")
 
         # Warmup
         for _ in range(warmup):

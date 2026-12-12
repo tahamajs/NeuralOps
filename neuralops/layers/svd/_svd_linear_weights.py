@@ -43,6 +43,8 @@ class SVDLinearWeightsMixin:
         self.sync_inherited_weights()
         results: dict[str, Any] = {}
         target_rank = target_rank or self.rank
+        from .svd_linear_attention import SVDLinear
+
         projs = [("q", self.q_proj), ("k", self.k_proj), ("v", self.v_proj)]
         if self.out_proj is not None and isinstance(self.out_proj, SVDLinear):
             projs.append(("out", self.out_proj))
@@ -314,7 +316,7 @@ class SVDLinearWeightsMixin:
                     n_o = float("nan")
                 if not math.isfinite(n_o) or n_o < 1e-4:
                     logger.warning(
-                        "SVDLinearAttention: out_proj has near-zero/NaN norm (%.2e); " "proceeding anyway.",
+                        "SVDLinearAttention: out_proj has near-zero/NaN norm (%.2e); proceeding anyway.",
                         n_o,
                     )
                 try:
@@ -344,6 +346,8 @@ class SVDLinearWeightsMixin:
                             self.v_proj.U,
                             self.v_proj.V,
                         ]
+                        from .svd_linear_attention import SVDLinear
+
                         if self.out_proj is not None and isinstance(self.out_proj, SVDLinear):
                             trainable_factors.extend([self.out_proj.U, self.out_proj.V])
                         opt = torch.optim.Adam(trainable_factors, lr=1e-3)

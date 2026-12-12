@@ -49,6 +49,7 @@ def test_all_131_attentions_direct_dim_256():
     """Verify all canonical registered attentions support BOTH direct instantiation cls(dim=256, num_heads=4) and create_attention."""
     from neuralops import create_attention
     from neuralops.core.registry import ATTENTION_REGISTRY
+
     names = list(ATTENTION_REGISTRY.keys())
     assert len(names) >= 115, f"Expected >= 115 registered attentions, got {len(names)}"
 
@@ -66,7 +67,9 @@ def test_all_131_attentions_direct_dim_256():
             with torch.no_grad():
                 out = inst_direct(x)
                 out_tensor = out[0] if isinstance(out, tuple) else out
-                assert out_tensor.shape == (2, 16, 256), f"Shape mismatch in direct {name}: expected (2, 16, 256), got {out_tensor.shape}"
+                assert out_tensor.shape == (2, 16, 256), (
+                    f"Shape mismatch in direct {name}: expected (2, 16, 256), got {out_tensor.shape}"
+                )
         except Exception as e:
             pytest.fail(f"Direct instantiation forward failed for {name}: {e}")
 
@@ -79,6 +82,8 @@ def test_all_131_attentions_direct_dim_256():
             with torch.no_grad():
                 out = inst_factory(x)
                 out_tensor = out[0] if isinstance(out, tuple) else out
-                assert out_tensor.shape == (2, 16, 256), f"Shape mismatch in create_attention {name}: expected (2, 16, 256), got {out_tensor.shape}"
+                assert out_tensor.shape == (2, 16, 256), (
+                    f"Shape mismatch in create_attention {name}: expected (2, 16, 256), got {out_tensor.shape}"
+                )
         except Exception as e:
             pytest.fail(f"create_attention forward failed for {name}: {e}")

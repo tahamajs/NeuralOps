@@ -630,7 +630,6 @@ class FlashAttention3FP8(FlashAttention3FP8WeightTransferMixin, BaseAttention):
         return final_out, None
 
 
-
 __all__ = [
     FlashAttention3FP8,
     LoRALinear,

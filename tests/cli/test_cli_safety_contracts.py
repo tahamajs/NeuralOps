@@ -38,8 +38,7 @@ def test_attention_and_compression_package_imports_are_lazy() -> None:
 
 def test_benchmark_cli_import_does_not_import_torch() -> None:
     script = (
-        "import sys; import neuralops.benchmarks.cli as cli; cli._build_parser(); "
-        "assert 'torch' not in sys.modules"
+        "import sys; import neuralops.benchmarks.cli as cli; cli._build_parser(); assert 'torch' not in sys.modules"
     )
     result = subprocess.run(
         [sys.executable, "-c", script],

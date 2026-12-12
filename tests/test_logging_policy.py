@@ -43,9 +43,10 @@ def test_api_uses_named_logger() -> None:
     assert api_path.exists(), "neuralops/api.py missing"
     content = api_path.read_text(encoding="utf-8")
 
-    assert re.search(r'logging\.getLogger\(["\']NeuralOps\.API["\']\)', content) or "logging.getLogger(__name__)" in content, (
-        "neuralops/api.py must initialize a named logger ('NeuralOps.API' or __name__)"
-    )
+    assert (
+        re.search(r'logging\.getLogger\(["\']NeuralOps\.API["\']\)', content)
+        or "logging.getLogger(__name__)" in content
+    ), "neuralops/api.py must initialize a named logger ('NeuralOps.API' or __name__)"
 
     # Check logger invocations across api.py and neuralops/api_modules/
     all_api_content = content
@@ -55,4 +56,6 @@ def test_api_uses_named_logger() -> None:
             all_api_content += "\n" + mod_file.read_text(encoding="utf-8")
 
     logger_calls = re.findall(r"logger\.(info|debug|warning|error)\(", all_api_content)
-    assert len(logger_calls) >= 10, f"Expected at least 10 logger invocations across api modules, found {len(logger_calls)}"
+    assert len(logger_calls) >= 10, (
+        f"Expected at least 10 logger invocations across api modules, found {len(logger_calls)}"
+    )

@@ -18,6 +18,7 @@ Custom Multimodal Benchmark Task (`derek-thomas/ScienceQA`):
   - Visual patch tokens prepended before text tokens inside decoder self-attention.
   - Evaluates BOTH Image-Conditioned Answer Perplexity AND ScienceQA VQA Accuracy (%).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -88,6 +89,7 @@ def _atomic_write_text(dest_path: Path, content: str) -> None:
     tmp_path = dest_path.with_suffix(f".tmp.{os.getpid()}_{uuid.uuid4().hex[:6]}")
     tmp_path.write_text(content, encoding="utf-8")
     tmp_path.replace(dest_path)
+
 
 OPTION_LETTERS = ["A", "B", "C", "D", "E"]
 
@@ -205,7 +207,9 @@ def prepare_scienceqa_batches(
     return examples
 
 
-def _collate_vlm_batch(batch: list[dict[str, Any]], pad_id: int, eval_prompt_only: bool = False) -> dict[str, torch.Tensor]:
+def _collate_vlm_batch(
+    batch: list[dict[str, Any]], pad_id: int, eval_prompt_only: bool = False
+) -> dict[str, torch.Tensor]:
     key_in = "prompt_input_ids" if eval_prompt_only else "input_ids"
     key_att = "prompt_attention_mask" if eval_prompt_only else "attention_mask"
     max_len = max(item[key_in].size(0) for item in batch)
@@ -261,7 +265,9 @@ def evaluate_vlm_scienceqa(
             batch = _collate_vlm_batch(batch_items, pad_id=pad_id, eval_prompt_only=False)
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
-            px = batch["pixel_values"].to(device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True)
+            px = batch["pixel_values"].to(
+                device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True
+            )
             lbls = batch["labels"].to(device, non_blocking=True)
 
             with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16):
@@ -342,7 +348,13 @@ def train_single_vlm_attention(
 ) -> dict[str, Any]:
     """Runs 2-stage multimodal hidden+logit distillation for one transplanted VLM attention."""
     logger.info("\n" + "=" * 80)
-    logger.info("[VLM START] Distilling %s on ScienceQA (%ds, bs=%d, pattern=%s)", attn_key, int(train_secs), batch_size, pattern)
+    logger.info(
+        "[VLM START] Distilling %s on ScienceQA (%ds, bs=%d, pattern=%s)",
+        attn_key,
+        int(train_secs),
+        batch_size,
+        pattern,
+    )
     logger.info("=" * 80)
 
     if teacher_cache is None and teacher_vlm is None:
@@ -357,6 +369,7 @@ def train_single_vlm_attention(
         student = copy.deepcopy(teacher_vlm)
     else:
         from transformers import LlavaForConditionalGeneration
+
         student = LlavaForConditionalGeneration.from_pretrained(
             model_id,
             torch_dtype=torch.float32,
@@ -427,24 +440,46 @@ def train_single_vlm_attention(
             batch = _collate_vlm_batch(b_items, pad_id=pad_id, eval_prompt_only=False)
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
-            px = batch["pixel_values"].to(device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True)
+            px = batch["pixel_values"].to(
+                device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True
+            )
 
             with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16):
-                s_out = student(input_ids=in_ids, attention_mask=att_m, pixel_values=px, output_hidden_states=True, use_cache=False)
+                s_out = student(
+                    input_ids=in_ids, attention_mask=att_m, pixel_values=px, output_hidden_states=True, use_cache=False
+                )
                 if teacher_cache is not None and layer_indices is not None:
-                    t_h_b = _collate_vlm_cached_hiddens(teacher_cache, b_indices, max_len=in_ids.size(1)).to(device, non_blocking=True)
+                    t_h_b = _collate_vlm_cached_hiddens(teacher_cache, b_indices, max_len=in_ids.size(1)).to(
+                        device, non_blocking=True
+                    )
                     valid_tok = att_m.bool()
                     s_h = [s_out.hidden_states[idx + 1] for idx in layer_indices]
-                    loss_mse = torch.stack([F.mse_loss(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float()) for j, sh in enumerate(s_h)]).mean()
-                    loss_cos = torch.stack([1.0 - F.cosine_similarity(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float(), dim=-1).mean() for j, sh in enumerate(s_h)]).mean()
+                    loss_mse = torch.stack(
+                        [F.mse_loss(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float()) for j, sh in enumerate(s_h)]
+                    ).mean()
+                    loss_cos = torch.stack(
+                        [
+                            1.0
+                            - F.cosine_similarity(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float(), dim=-1).mean()
+                            for j, sh in enumerate(s_h)
+                        ]
+                    ).mean()
                 else:
                     assert teacher_vlm is not None
                     with torch.no_grad():
-                        t_out = teacher_vlm(input_ids=in_ids, attention_mask=att_m, pixel_values=px, output_hidden_states=True, use_cache=False)
+                        t_out = teacher_vlm(
+                            input_ids=in_ids,
+                            attention_mask=att_m,
+                            pixel_values=px,
+                            output_hidden_states=True,
+                            use_cache=False,
+                        )
                     s_h = s_out.hidden_states[1:]
                     t_h = t_out.hidden_states[1:]
                     loss_mse = torch.stack([F.mse_loss(s, t) for s, t in zip(s_h, t_h)]).mean()
-                    loss_cos = torch.stack([1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]).mean()
+                    loss_cos = torch.stack(
+                        [1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]
+                    ).mean()
                 loss = (loss_mse + 0.25 * loss_cos) / grad_accum
 
             scaler1.scale(loss).backward()
@@ -490,16 +525,35 @@ def train_single_vlm_attention(
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
             lbls = batch["labels"].to(device, non_blocking=True)
-            px = batch["pixel_values"].to(device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True)
+            px = batch["pixel_values"].to(
+                device, dtype=torch.float16 if device.type == "cuda" else torch.float32, non_blocking=True
+            )
 
             with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16):
-                s_out = student(input_ids=in_ids, attention_mask=att_m, pixel_values=px, labels=lbls, output_hidden_states=True, use_cache=False)
+                s_out = student(
+                    input_ids=in_ids,
+                    attention_mask=att_m,
+                    pixel_values=px,
+                    labels=lbls,
+                    output_hidden_states=True,
+                    use_cache=False,
+                )
                 if teacher_cache is not None and layer_indices is not None:
-                    t_h_b = _collate_vlm_cached_hiddens(teacher_cache, b_indices, max_len=in_ids.size(1)).to(device, non_blocking=True)
+                    t_h_b = _collate_vlm_cached_hiddens(teacher_cache, b_indices, max_len=in_ids.size(1)).to(
+                        device, non_blocking=True
+                    )
                     valid_tok = att_m.bool()
                     s_h = [s_out.hidden_states[idx + 1] for idx in layer_indices]
-                    loss_mse = torch.stack([F.mse_loss(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float()) for j, sh in enumerate(s_h)]).mean()
-                    loss_cos = torch.stack([1.0 - F.cosine_similarity(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float(), dim=-1).mean() for j, sh in enumerate(s_h)]).mean()
+                    loss_mse = torch.stack(
+                        [F.mse_loss(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float()) for j, sh in enumerate(s_h)]
+                    ).mean()
+                    loss_cos = torch.stack(
+                        [
+                            1.0
+                            - F.cosine_similarity(sh[valid_tok].float(), t_h_b[:, j][valid_tok].float(), dim=-1).mean()
+                            for j, sh in enumerate(s_h)
+                        ]
+                    ).mean()
                     kl_terms = []
                     for b_i, ex_idx in enumerate(b_indices):
                         t_start_tok = int(teacher_cache["tail_start"][ex_idx])
@@ -508,24 +562,40 @@ def train_single_vlm_attention(
                             s_tail = s_out.logits[b_i, t_start_tok:t_end_tok, :]
                             t_vals = teacher_cache["tail_topk_vals"][ex_idx].to(device, non_blocking=True)
                             t_idx = teacher_cache["tail_topk_idx"][ex_idx].to(device, non_blocking=True)
-                            kl_b = compute_topk_sparse_kd_loss_from_cache(s_tail.unsqueeze(0), t_vals.unsqueeze(0), t_idx.unsqueeze(0))
+                            kl_b = compute_topk_sparse_kd_loss_from_cache(
+                                s_tail.unsqueeze(0), t_vals.unsqueeze(0), t_idx.unsqueeze(0)
+                            )
                             if torch.isfinite(kl_b):
                                 kl_terms.append(kl_b)
                     loss_kl = torch.stack(kl_terms).mean() if kl_terms else torch.tensor(0.0, device=device)
                 else:
                     assert teacher_vlm is not None
                     with torch.no_grad():
-                        t_out = teacher_vlm(input_ids=in_ids, attention_mask=att_m, pixel_values=px, output_hidden_states=True, use_cache=False)
+                        t_out = teacher_vlm(
+                            input_ids=in_ids,
+                            attention_mask=att_m,
+                            pixel_values=px,
+                            output_hidden_states=True,
+                            use_cache=False,
+                        )
                     s_h = s_out.hidden_states[1:]
                     t_h = t_out.hidden_states[1:]
                     loss_mse = torch.stack([F.mse_loss(s, t) for s, t in zip(s_h, t_h)]).mean()
-                    loss_cos = torch.stack([1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]).mean()
+                    loss_cos = torch.stack(
+                        [1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]
+                    ).mean()
                     loss_kl = torch.tensor(0.0, device=device)
                 ce_term = s_out.loss if (s_out.loss is not None and torch.isfinite(s_out.loss)) else 0.0
 
                 # Auxiliary multiple-choice choice cross-entropy and margin preserving loss
                 loss_choice = torch.tensor(0.0, device=device)
-                if hasattr(s_out, "logits") and s_out.logits is not None and "answer_idx" in batch and "prompt_lens" in batch and margin_weight > 0:
+                if (
+                    hasattr(s_out, "logits")
+                    and s_out.logits is not None
+                    and "answer_idx" in batch
+                    and "prompt_lens" in batch
+                    and margin_weight > 0
+                ):
                     choice_losses = []
                     ans_indices = batch["answer_idx"].to(device, non_blocking=True)
                     num_choices_t = batch.get("num_choices", None)
@@ -553,7 +623,9 @@ def train_single_vlm_attention(
                     if choice_losses:
                         loss_choice = torch.stack(choice_losses).mean()
 
-                loss = (loss_mse + 0.50 * loss_cos + 1.0 * ce_term + 0.25 * loss_kl + margin_weight * loss_choice) / grad_accum
+                loss = (
+                    loss_mse + 0.50 * loss_cos + 1.0 * ce_term + 0.25 * loss_kl + margin_weight * loss_choice
+                ) / grad_accum
 
             scaler2.scale(loss).backward()
             step_s2 += 1
@@ -625,6 +697,7 @@ def train_single_vlm_attention(
     saved_via_helper = False
     try:
         from neuralops.models.surgical_io import save_surgical_delta
+
         delta_info = save_surgical_delta(
             student,
             out_dir,
@@ -670,6 +743,7 @@ def train_single_vlm_attention(
             )
         }
         from safetensors.torch import save_file
+
         save_file(attn_state, str(out_dir / "attention_weights.safetensors"))
         saved_tensor_count = len(attn_state)
         manifest = {
@@ -729,12 +803,18 @@ def main() -> None:
     parser.add_argument("--train_data", default="/home/tahamajlesi.ut/NeuralOps/data_cache/scienceqa_img_train")
     parser.add_argument("--val_data", default="/home/tahamajlesi.ut/NeuralOps/data_cache/scienceqa_img_val")
     parser.add_argument("--out_dir", default="/home/tahamajlesi.ut/NeuralOps/results/vlm_llava_scienceqa_zoo")
-    parser.add_argument("--metrics_log", default="/home/tahamajlesi.ut/NeuralOps/results/vlm_llava_scienceqa_zoo/metrics.jsonl")
+    parser.add_argument(
+        "--metrics_log", default="/home/tahamajlesi.ut/NeuralOps/results/vlm_llava_scienceqa_zoo/metrics.jsonl"
+    )
     parser.add_argument("--surgery_pattern", choices=["all", "hybrid_3_1"], default="hybrid_3_1")
-    parser.add_argument("--train_secs", type=float, default=240.0, help="Training duration budget in seconds without limits")
+    parser.add_argument(
+        "--train_secs", type=float, default=240.0, help="Training duration budget in seconds without limits"
+    )
     parser.add_argument("--lr_s2", type=float, default=6.0e-5, help="Stage 2 peak learning rate")
     parser.add_argument("--min_lr_s2", type=float, default=1.0e-6, help="Stage 2 minimum cosine decay learning rate")
-    parser.add_argument("--margin_weight", type=float, default=1.0, help="Auxiliary multiple-choice margin cross-entropy loss weight")
+    parser.add_argument(
+        "--margin_weight", type=float, default=1.0, help="Auxiliary multiple-choice margin cross-entropy loss weight"
+    )
     parser.add_argument("--batch_size", type=int, default=4)
     parser.add_argument("--grad_accum", type=int, default=4)
     parser.add_argument("--topk", type=int, default=64)
@@ -802,13 +882,26 @@ def main() -> None:
     img_sz = int(getattr(vcfg, "image_size", 384) or 384)
     strategy = str(getattr(model_cfg, "vision_feature_select_strategy", "full"))
     expected_img_tokens = (img_sz // patch_sz) ** 2 + (0 if strategy == "full" else -1 if strategy == "default" else 0)
-    logger.info("LLaVA vision token contract: image_token_index=%d, expected_img_tokens=%d (strategy=%s)", img_tok_id, expected_img_tokens, strategy)
+    logger.info(
+        "LLaVA vision token contract: image_token_index=%d, expected_img_tokens=%d (strategy=%s)",
+        img_tok_id,
+        expected_img_tokens,
+        strategy,
+    )
 
     train_ex = prepare_scienceqa_batches(
-        args.train_data, processor, max_samples=args.max_train_samples, image_token_id=img_tok_id, expected_img_tokens=expected_img_tokens
+        args.train_data,
+        processor,
+        max_samples=args.max_train_samples,
+        image_token_id=img_tok_id,
+        expected_img_tokens=expected_img_tokens,
     )
     val_ex = prepare_scienceqa_batches(
-        args.val_data, processor, max_samples=args.max_val_samples, image_token_id=img_tok_id, expected_img_tokens=expected_img_tokens
+        args.val_data,
+        processor,
+        max_samples=args.max_val_samples,
+        image_token_id=img_tok_id,
+        expected_img_tokens=expected_img_tokens,
     )
 
     cache_path = resolve_teacher_cache_path(
@@ -854,7 +947,9 @@ def main() -> None:
         teacher_ppl = float(teacher_cache["teacher_ppl"])
     else:
         teacher = _load_vlm_teacher()
-        teacher_acc, teacher_ppl = evaluate_vlm_scienceqa(teacher, val_ex, processor, device, batch_size=args.batch_size)
+        teacher_acc, teacher_ppl = evaluate_vlm_scienceqa(
+            teacher, val_ex, processor, device, batch_size=args.batch_size
+        )
 
     logger.info("Uncompressed VLM Teacher Baseline: ScienceQA Acc=%.2f%% | Answer PPL=%.2f", teacher_acc, teacher_ppl)
 
@@ -926,9 +1021,19 @@ def main() -> None:
 
             if is_oom:
                 logger.error("[%s] OOM retry exhausted at bs=%d: %s", key, curr_bs, err_msg)
-                res = {"attn_key": key, "status": "SKIPPED_OOM", "error": err_msg, "timestamp": datetime.datetime.utcnow().isoformat() + "Z"}
+                res = {
+                    "attn_key": key,
+                    "status": "SKIPPED_OOM",
+                    "error": err_msg,
+                    "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                }
             else:
-                res = {"attn_key": key, "status": "FAIL_TRAINING", "error": err_msg, "timestamp": datetime.datetime.utcnow().isoformat() + "Z"}
+                res = {
+                    "attn_key": key,
+                    "status": "FAIL_TRAINING",
+                    "error": err_msg,
+                    "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                }
             break
 
         append_ledger_record_atomic(ledger, res)

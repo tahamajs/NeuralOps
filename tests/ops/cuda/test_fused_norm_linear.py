@@ -244,4 +244,4 @@ def test_fused_norm_linear_agents_md_compliance() -> None:
             for i, line in enumerate(lines):
                 if "except Exception:" in line and i + 1 < len(lines):
                     next_line = lines[i + 1].strip()
-                    assert next_line != "pass", f"Bare except Exception: pass in {file_path.name} line {i+1}"
+                    assert next_line != "pass", f"Bare except Exception: pass in {file_path.name} line {i + 1}"

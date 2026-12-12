@@ -21,6 +21,7 @@ def _scan_chunk(h_in, da_c, dbu_c, c_c):
         ys.append(yt)
     return torch.stack(ys, dim=-1), curr
 
+
 def test_checkpointed_backward():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float16 if device == "cuda" else torch.float32
@@ -58,6 +59,7 @@ def test_checkpointed_backward():
     if device == "cuda":
         peak_mb = torch.cuda.max_memory_allocated() / (1024**2)
         print(f"Peak VRAM for 1 layer: {peak_mb:.2f} MB")
+
 
 if __name__ == "__main__":
     test_checkpointed_backward()

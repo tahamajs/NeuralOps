@@ -41,7 +41,7 @@ def main() -> None:
     with torch.no_grad():
         out = compressed_model(input_ids=input_ids)
 
-    print(f"Compressed model forward pass successful!")
+    print("Compressed model forward pass successful!")
     print(f"Output logits shape: {out.logits.shape}")
     assert out.logits.shape == (batch_size, seq_len, 1000)
     assert torch.isfinite(out.logits).all()

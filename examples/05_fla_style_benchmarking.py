@@ -165,27 +165,42 @@ def run_benchmark_suite(device: str) -> bool:
         else:
             status_str = "PASS"
 
-        table_rows.append([
-            f"{label} ({attn_name})",
-            f"{med_ms:.2f} ms",
-            f"{p95_ms:.2f} ms",
-            f"{thru_tok:.1f} tok/s",
-            f"{flops:,}",
-            f"{speedup:.2f}x",
-            v_str,
-            status_str,
-        ])
+        table_rows.append(
+            [
+                f"{label} ({attn_name})",
+                f"{med_ms:.2f} ms",
+                f"{p95_ms:.2f} ms",
+                f"{thru_tok:.1f} tok/s",
+                f"{flops:,}",
+                f"{speedup:.2f}x",
+                v_str,
+                status_str,
+            ]
+        )
 
     print_benchmark_table(
         table_rows,
-        headers=("Architecture", "Median Latency", "P95 Latency", "Throughput", "FLOPs Est.", "Speedup", "Peak VRAM", "Status"),
+        headers=(
+            "Architecture",
+            "Median Latency",
+            "P95 Latency",
+            "Throughput",
+            "FLOPs Est.",
+            "Speedup",
+            "Peak VRAM",
+            "Status",
+        ),
     )
 
     all_passed = all_within_10x
     msg = (
         f"[PASS_WITH_WARNING] Mamba SSM exceeds 10x threshold ({mamba_ratio:.1f}x). This is expected on CPU; GPU benchmarks show <2x."
         if mamba_exceeded_10x
-        else ("All models within 10x of baseline" if all_passed else "One or more non-SSM models exceeded 10x baseline latency")
+        else (
+            "All models within 10x of baseline"
+            if all_passed
+            else "One or more non-SSM models exceeded 10x baseline latency"
+        )
     )
     pass_fail("Latency Threshold Check", all_passed, msg)
 
@@ -202,7 +217,11 @@ def main() -> int:
 
     success = run_benchmark_suite(backend)
     print()
-    status_msg = "All models benchmarked within expected bounds" if success else "One or more models exhibited unexpected latency regressions"
+    status_msg = (
+        "All models benchmarked within expected bounds"
+        if success
+        else "One or more models exhibited unexpected latency regressions"
+    )
     pass_fail("Overall Example 05 Status", success, status_msg)
     return 0 if success else 1
 

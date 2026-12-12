@@ -83,6 +83,7 @@ def hstu_attention(
     Returns:
         Output tensor of shape (B, N, D).
     """
+
     def cuda_fn(
         u: torch.Tensor,
         v: torch.Tensor,

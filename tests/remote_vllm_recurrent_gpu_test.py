@@ -57,7 +57,7 @@ def main() -> int:
     impl = NeuralOpsImpl(
         num_heads=12,
         head_size=64,
-        scale=1.0 / (64 ** 0.5),
+        scale=1.0 / (64**0.5),
         mechanism="gla_attention",
     )
     q = torch.randn(2, 8, 12 * 64, device="cuda", dtype=torch.float32)

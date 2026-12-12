@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Verification: Hardcoded String / Shape Scan."""
+
 from pathlib import Path
 
 import pytest

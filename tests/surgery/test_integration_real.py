@@ -45,7 +45,7 @@ def test_full_recipe_on_real_gpt2(gpt2_model, gpt2_tokenizer):
 
     print(
         f"\n[BENCHMARK] Full Real GPT-2 Integration Run:\n"
-        f"  Total Duration: {dt*1000:.2f}ms\n"
+        f"  Total Duration: {dt * 1000:.2f}ms\n"
         f"  Parameters: {orig_params:,} -> {new_params:,} ({reduction_pct:.2f}% reduction)\n"
         f"  Applied Operations: {report.applied_ops}"
     )

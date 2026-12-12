@@ -599,8 +599,7 @@ def inject_full_attention(
 
     if src_attn is None:
         logger.warning(
-            "inject_full_attention: no source attention found on layer %s "
-            "(checked: attn, attention, self_attn, self)",
+            "inject_full_attention: no source attention found on layer %s (checked: attn, attention, self_attn, self)",
             type(layer).__name__,
         )
         return None

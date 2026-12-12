@@ -54,14 +54,17 @@ def test_doctor_info_compat_handlers_import():
     """Verify that canonical CLI handlers for doctor, info, and compat import and execute cleanly."""
     # 1. Test canonical doctor handler
     from neuralops.cli.doctor import cmd_doctor
+
     assert callable(cmd_doctor)
 
     # 2. Test canonical info handler
     from neuralops.cli.info import cmd_info
+
     assert callable(cmd_info)
 
     # 3. Test canonical compat handler
     from neuralops.export.runtime_compat import check_compatibility
+
     assert callable(check_compatibility)
 
     # 4. Run CLI subcommands with --help to confirm exit code 0

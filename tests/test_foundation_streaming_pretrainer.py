@@ -59,6 +59,7 @@ def test_packed_token_stream_dataset_packing_and_checkpoint():
 
 def test_infinite_context_foundation_pretrainer_stateful_step():
     """Verify state persistence across chunks and curriculum alpha annealing."""
+
     class DummyRecurrentLM(nn.Module):
         def __init__(self, vocab_size=100, d_model=32):
             super().__init__()

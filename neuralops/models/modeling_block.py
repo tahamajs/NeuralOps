@@ -71,7 +71,7 @@ class NeuralOpsBlock(nn.Module):
         if comp_spec is not None:
             comp_type = comp_spec["type"]
             if comp_type not in COMPRESSOR_REGISTRY:
-                raise KeyError(f"Compression engine '{comp_type}' is not registered " f"for layer {layer_idx}.")
+                raise KeyError(f"Compression engine '{comp_type}' is not registered for layer {layer_idx}.")
             comp_cls = COMPRESSOR_REGISTRY[comp_type]
             comp_kwargs = {k: v for k, v in comp_spec.items() if k != "type"}
             try:
@@ -84,9 +84,7 @@ class NeuralOpsBlock(nn.Module):
         import inspect
 
         sig = inspect.signature(self.self_attn.forward)
-        self._attn_accepts_var_kwargs = any(
-            p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
-        )
+        self._attn_accepts_var_kwargs = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
         self._attn_param_names = set(sig.parameters.keys())
 
     def forward(
@@ -101,9 +99,9 @@ class NeuralOpsBlock(nn.Module):
     ) -> tuple[torch.Tensor, Any | None, Any | None]:
         assert callable(self.input_layernorm), f"{type(self).__name__}.input_layernorm is not callable"
         assert callable(self.self_attn), f"{type(self).__name__}.self_attn is not callable"
-        assert callable(
-            self.post_attention_layernorm
-        ), f"{type(self).__name__}.post_attention_layernorm is not callable"
+        assert callable(self.post_attention_layernorm), (
+            f"{type(self).__name__}.post_attention_layernorm is not callable"
+        )
         assert callable(self.mlp), f"{type(self).__name__}.mlp is not callable"
 
         residual = hidden_states

@@ -37,8 +37,7 @@ def test_wanda_compressor_parity():
     tri_err = ((W - tri_out).norm() / W.norm()).item()
 
     assert abs(tri_err - ref_err) <= 1e-5, (
-        f"Wanda Triton reconstruction error {tri_err:.6f} "
-        f"differs from PyTorch {ref_err:.6f} by more than 1e-5"
+        f"Wanda Triton reconstruction error {tri_err:.6f} differs from PyTorch {ref_err:.6f} by more than 1e-5"
     )
 
     assert not torch.isnan(tri_out).any(), "Wanda output contains NaN"

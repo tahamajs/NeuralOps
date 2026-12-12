@@ -266,7 +266,7 @@ def run_single_module_pipeline(
 ) -> dict[str, Any]:
     from neuralops.core.registry import create_attention
 
-    logger.info(f"\n{'='*80}\n[PIPELINE] Testing Attention Module: {module_name} (6-Pillar KD)\n{'='*80}")
+    logger.info(f"\n{'=' * 80}\n[PIPELINE] Testing Attention Module: {module_name} (6-Pillar KD)\n{'=' * 80}")
     t0 = time.time()
 
     # 1. Surgery

@@ -80,9 +80,7 @@ def test_weight_copy_from_bert(bert_teacher, module_name):
     else:
         q_w = mod_q.down.weight
 
-    assert q_w.norm().item() > 0.1 * teacher_q_norm, (
-        f"Query weight on {module_name} is near-zero after copy_weights"
-    )
+    assert q_w.norm().item() > 0.1 * teacher_q_norm, f"Query weight on {module_name} is near-zero after copy_weights"
 
 
 @pytest.mark.parametrize("module_name", HEALED_MODULES)
@@ -120,9 +118,7 @@ def test_cosine_similarity_to_standard_attention(bert_teacher, module_name):
         y_student = out[0] if isinstance(out, tuple) else out
 
     cos_sim = torch.cosine_similarity(y_teacher.flatten(), y_student.flatten(), dim=0).item()
-    assert cos_sim >= 0.60, (
-        f"{module_name} failed cosine similarity threshold (>0.60): got {cos_sim:.4f}"
-    )
+    assert cos_sim >= 0.60, f"{module_name} failed cosine similarity threshold (>0.60): got {cos_sim:.4f}"
 
 
 @pytest.mark.parametrize("module_name", HEALED_MODULES)
@@ -209,9 +205,7 @@ def test_end_to_end_bert_surgery_replacement(module_name):
     assert not torch.isinf(new_logits).any(), f"{module_name} produced Inf logits"
 
     cos_sim = torch.cosine_similarity(orig_logits.flatten(), new_logits.flatten(), dim=0).item()
-    assert cos_sim >= 0.90, (
-        f"{module_name} failed end-to-end BERT logit fidelity (>0.90): got {cos_sim:.4f}"
-    )
+    assert cos_sim >= 0.90, f"{module_name} failed end-to-end BERT logit fidelity (>0.90): got {cos_sim:.4f}"
 
     # End-to-end backward pass test
     student_model.train()
@@ -227,4 +221,3 @@ def test_end_to_end_bert_surgery_replacement(module_name):
             if p.grad.norm().item() > 1e-4:
                 has_finite_grad = True
     assert has_finite_grad, f"No parameter gradients found after backward pass in {module_name}"
-

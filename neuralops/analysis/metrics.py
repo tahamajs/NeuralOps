@@ -50,8 +50,7 @@ def compute_metrics(predictions: np.ndarray, labels: np.ndarray, task: str = "cl
         preds = np.argmax(predictions, axis=-1) if predictions.ndim > 1 else predictions
         if preds.shape != labels.shape:
             raise ValueError(
-                "classification predictions and labels must have the same shape, "
-                f"got {preds.shape} and {labels.shape}"
+                f"classification predictions and labels must have the same shape, got {preds.shape} and {labels.shape}"
             )
         metrics["accuracy"] = accuracy_score(labels, preds)
         metrics["f1_macro"] = f1_score(labels, preds, average="macro", zero_division=0)

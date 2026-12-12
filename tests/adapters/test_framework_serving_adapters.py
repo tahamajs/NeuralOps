@@ -359,6 +359,7 @@ def test_onnx_export_still_works(tmp_path: Path):
         def __init__(self):
             super().__init__()
             self.fc = nn.Linear(16, 8)
+
         def forward(self, x):
             return self.fc(x)
 

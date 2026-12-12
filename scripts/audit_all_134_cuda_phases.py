@@ -2,8 +2,14 @@
 import os
 import sys
 
-cuda_dir = 'neuralops/ops/cuda'
-all_dirs = sorted([d for d in os.listdir(cuda_dir) if os.path.isdir(os.path.join(cuda_dir, d)) and not d.startswith('.') and not d.startswith('__')])
+cuda_dir = "neuralops/ops/cuda"
+all_dirs = sorted(
+    [
+        d
+        for d in os.listdir(cuda_dir)
+        if os.path.isdir(os.path.join(cuda_dir, d)) and not d.startswith(".") and not d.startswith("__")
+    ]
+)
 
 print("======================================================================")
 print(f"  EXHAUSTIVE 10-PHASE AUDIT ACROSS ALL {len(all_dirs)} CUDA MODULES")
@@ -23,13 +29,15 @@ for i in range(10):
     for d in p_dirs:
         dp = os.path.join(cuda_dir, d)
         files = os.listdir(dp)
-        p_cu += len([f for f in files if f.endswith('.cu')])
-        p_cpp += len([f for f in files if f.endswith('.cpp')])
-        p_py += len([f for f in files if f.endswith('.py') and not f.startswith('__')])
+        p_cu += len([f for f in files if f.endswith(".cu")])
+        p_cpp += len([f for f in files if f.endswith(".cpp")])
+        p_py += len([f for f in files if f.endswith(".py") and not f.startswith("__")])
     total_cu += p_cu
     total_cpp += p_cpp
     total_py += p_py
-    print(f"Phase {i+1:02d}: {len(p_dirs):2d} modules | {p_cu:2d} .cu | {p_cpp:2d} .cpp | {p_py:2d} .py | Range: {p_dirs[0]} -> {p_dirs[-1]}")
+    print(
+        f"Phase {i + 1:02d}: {len(p_dirs):2d} modules | {p_cu:2d} .cu | {p_cpp:2d} .cpp | {p_py:2d} .py | Range: {p_dirs[0]} -> {p_dirs[-1]}"
+    )
 
 print("----------------------------------------------------------------------")
 print(f"TOTAL:    {len(all_dirs)} modules | {total_cu} .cu | {total_cpp} .cpp | {total_py} .py")

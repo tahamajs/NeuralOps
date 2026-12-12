@@ -72,6 +72,7 @@ def test_get_attention_class_fla_prefix_raises_when_missing():
 )
 def test_replace_attention_fla_prefix_raises_when_missing():
     """replace_attention with fla: prefix must raise IntegrationNotImplementedError when FLA is missing."""
+
     class DummyModel(nn.Module):
         def __init__(self):
             super().__init__()

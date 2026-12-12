@@ -21,12 +21,13 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 import torch
-from neuralops.data.base import (DataConfig, ProductionDataCollator, TaskType,
-                                 create_dataloader)
+from neuralops.data.base import DataConfig, ProductionDataCollator, TaskType, create_dataloader
 from neuralops.data.multi_choice import MultiChoiceDataset
-from neuralops.data.synthetic_generator import (SyntheticClassificationDataset,
-                                                SyntheticPerplexityDataset,
-                                                generate_zipfian_tokens)
+from neuralops.data.synthetic_generator import (
+    SyntheticClassificationDataset,
+    SyntheticPerplexityDataset,
+    generate_zipfian_tokens,
+)
 from torch.utils.data import DataLoader
 
 

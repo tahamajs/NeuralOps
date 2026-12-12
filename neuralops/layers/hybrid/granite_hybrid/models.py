@@ -1,6 +1,8 @@
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from typing import Any
+
 
 class Mamba2(nn.Module):
     r"""Simplified Mamba-2 State Space Model with parallel scan."""
@@ -56,7 +58,7 @@ class Mamba2(nn.Module):
             end = min(i + chunk_size, L)
             chunk_dA = dA[:, i:end]
             chunk_dBx = dBx[:, i:end]
-            
+
             chunk_h = torch.empty(B, end - i, inner, state, device=device, dtype=dtype)
             curr = running_h
             for t in range(end - i):
@@ -64,7 +66,7 @@ class Mamba2(nn.Module):
                 chunk_h[:, t] = curr
             h[:, i:end] = chunk_h
             running_h = curr
-        
+
         return h, running_h
 
     def forward(
@@ -77,17 +79,17 @@ class Mamba2(nn.Module):
         z, x = self.in_proj(u).chunk(2, dim=-1)
         x = self.conv1d(x.transpose(1, 2)).transpose(1, 2)
         x = F.silu(x)
-        
+
         dt = F.softplus(self.dt_proj(x))
         A = -torch.exp(self.A_log)
         dA = torch.exp(dt.unsqueeze(-1) * A)
         dBx = dt.unsqueeze(-1) * x.unsqueeze(-1)
-        
+
         h, next_state = self._vectorized_scan_with_chunks(dA, dBx, initial_state=past_state, chunk_size=self.chunk_size)
-        
+
         y = (h * self.D.view(1, 1, -1, 1)).sum(dim=-1) * F.silu(z)
         out = self.out_proj(y)
-        
+
         if return_next_state:
             return out, next_state
         return out

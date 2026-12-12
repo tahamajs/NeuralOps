@@ -161,4 +161,3 @@ def test_wrap_model_for_generation_preserves_hybrid_cache():
     # When kwargs has no past_key_values, a fresh cache is initialized
     inputs_fresh = wrapped.prepare_inputs_for_generation(torch.tensor([[1, 2]]), use_cache=True)
     assert isinstance(inputs_fresh.get("past_key_values"), NeuralOpsHybridHFCache)
-

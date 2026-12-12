@@ -12,8 +12,12 @@ import pytest
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.cur_compressor import (
-    CURCompressor, CURLinear, compute_energy_scores, compute_leverage_scores,
-    cur_compressor_factory)
+    CURCompressor,
+    CURLinear,
+    compute_energy_scores,
+    compute_leverage_scores,
+    cur_compressor_factory,
+)
 
 
 class MockConv1D(nn.Module):

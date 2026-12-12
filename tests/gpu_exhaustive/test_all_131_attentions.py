@@ -195,9 +195,9 @@ def test_attention_forward_backward_gpu(
     trainable_params = [p for p in mod.parameters() if p.requires_grad]
     if trainable_params:
         params_with_grad = [p for p in trainable_params if p.grad is not None]
-        assert (
-            len(params_with_grad) > 0
-        ), f"[{name}] None of the {len(trainable_params)} trainable parameters received gradients."
+        assert len(params_with_grad) > 0, (
+            f"[{name}] None of the {len(trainable_params)} trainable parameters received gradients."
+        )
         for p in params_with_grad:
             assert torch.isfinite(p.grad).all().item(), f"[{name}] Non-finite gradient in trainable model parameter."
 

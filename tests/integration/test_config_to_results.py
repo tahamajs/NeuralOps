@@ -2,6 +2,7 @@
 W5-4: End-to-End Pipeline Integration Test
 Config v2 → AttentionBenchmarkSuite → CanonicalRecord → BenchmarkLedger → ResultsIndex
 """
+
 import json
 import os
 import sqlite3
@@ -18,6 +19,7 @@ from pathlib import Path
 try:
     from neuralops.benchmarks.config_v2.loader import load_benchmark_config
     from neuralops.benchmarks.config_v2.schema import BenchmarkConfig
+
     _HAS_CONFIG_V2 = True
 except ImportError:
     _HAS_CONFIG_V2 = False
@@ -25,18 +27,21 @@ except ImportError:
 try:
     from neuralops.benchmarks.results_v2.ledger import BenchmarkLedger
     from neuralops.benchmarks.results_v2.record import CanonicalRecord, BenchmarkStatus
+
     _HAS_RESULTS_V2 = True
 except ImportError:
     _HAS_RESULTS_V2 = False
 
 try:
     from neuralops.benchmarks.results_v2.index import ResultsIndex
+
     _HAS_INDEX = True
 except ImportError:
     _HAS_INDEX = False
 
 try:
     from neuralops.benchmarks.suites.attention import AttentionBenchmarkSuite
+
     _HAS_ATTENTION_SUITE = True
 except ImportError:
     _HAS_ATTENTION_SUITE = False
@@ -45,6 +50,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Test: Config v2 round-trip
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.skipif(not _HAS_CONFIG_V2, reason="config_v2 not available")
 def test_config_v2_yaml_roundtrip(tmp_path: Path):
@@ -76,16 +82,18 @@ suites:
 # Test: CanonicalRecord construction & BenchmarkStatus enum
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.skipif(not _HAS_RESULTS_V2, reason="results_v2 not available")
 def test_canonical_record_construction():
     """CanonicalRecord can be constructed with all required fields."""
     import datetime
     import hashlib
     import uuid
+
     run_id = str(uuid.uuid4())
     record = CanonicalRecord(
         run_id=run_id,
-        timestamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        timestamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         git_commit="abc1234",
         git_dirty=False,
         suite="test_suite",
@@ -108,12 +116,14 @@ def test_canonical_record_construction():
 # Test: BenchmarkLedger write → JSONL + SQLite
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.skipif(not _HAS_RESULTS_V2, reason="results_v2 not available")
 def test_ledger_writes_jsonl_and_sqlite(tmp_path: Path):
     """BenchmarkLedger writes record to JSONL and SQLite atomically."""
     import datetime
     import hashlib
     import uuid
+
     results_dir = tmp_path / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
 
@@ -121,7 +131,7 @@ def test_ledger_writes_jsonl_and_sqlite(tmp_path: Path):
     run_id = "test-ledger-001"
     record = CanonicalRecord(
         run_id=run_id,
-        timestamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        timestamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         git_commit="deadbeef",
         git_dirty=False,
         suite="ledger_test",
@@ -159,16 +169,12 @@ def test_ledger_writes_jsonl_and_sqlite(tmp_path: Path):
         conn = sqlite3.connect(str(db_path))
         cursor = conn.cursor()
         # Dump schema
-        schema = cursor.execute(
-            "SELECT name, sql FROM sqlite_master WHERE type='table'"
-        ).fetchall()
+        schema = cursor.execute("SELECT name, sql FROM sqlite_master WHERE type='table'").fetchall()
         with open("audits/wave5/w5_4_evidence/sqlite_schema_dump.txt", "w") as f:
             for name, sql in schema:
                 f.write(f"TABLE: {name}\n{sql}\n\n")
         # Query record
-        cursor.execute(
-            "SELECT run_id, suite, status FROM records WHERE run_id = ?", (run_id,)
-        )
+        cursor.execute("SELECT run_id, suite, status FROM records WHERE run_id = ?", (run_id,))
         row = cursor.fetchone()
         conn.close()
         assert row is not None, f"Record {run_id} not found in SQLite"
@@ -179,12 +185,14 @@ def test_ledger_writes_jsonl_and_sqlite(tmp_path: Path):
 # Test: ResultsIndex query
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.skipif(not (_HAS_RESULTS_V2 and _HAS_INDEX), reason="results_v2/index not available")
 def test_results_index_query_by_run_id(tmp_path: Path):
     """ResultsIndex.find() returns the written record by run_id."""
     import datetime
     import hashlib
     import uuid
+
     results_dir = tmp_path / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
 
@@ -192,7 +200,7 @@ def test_results_index_query_by_run_id(tmp_path: Path):
     run_id = "test-index-001"
     record = CanonicalRecord(
         run_id=run_id,
-        timestamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        timestamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         git_commit="cafebabe",
         git_dirty=False,
         suite="index_test",
@@ -225,9 +233,10 @@ def test_results_index_query_by_run_id(tmp_path: Path):
 # Test: Full end-to-end pipeline (config → suite → ledger → index)
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.skipif(
     not (_HAS_CONFIG_V2 and _HAS_RESULTS_V2 and _HAS_INDEX and _HAS_ATTENTION_SUITE),
-    reason="One or more pipeline subsystems not available"
+    reason="One or more pipeline subsystems not available",
 )
 def test_full_benchmark_lifecycle_end_to_end(tmp_path: Path):
     """

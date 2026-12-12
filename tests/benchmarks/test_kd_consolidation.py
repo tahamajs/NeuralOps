@@ -16,6 +16,7 @@ Verifies:
   5. OOM retry handler with batch size backoff.
   6. ZooOrchestrator resume and ledger persistence logic.
 """
+
 from __future__ import annotations
 
 import json
@@ -115,21 +116,25 @@ def test_kd_package_exports() -> None:
 def test_scripts_backward_compatibility() -> None:
     """Verify scripts/benchmarks/ re-exports functions expected by existing tests and callers."""
     import scripts.benchmarks.teacher_cache_utils as tc_utils
+
     assert hasattr(tc_utils, "build_or_load_causal_teacher_cache")
     assert hasattr(tc_utils, "build_or_load_vlm_teacher_cache")
     assert hasattr(tc_utils, "CachedCausalDataset")
 
     import scripts.benchmarks.qwen_zoo_train_mix as qwen_zoo
+
     assert hasattr(qwen_zoo, "apply_qwen_attention_surgery")
     assert hasattr(qwen_zoo, "compute_topk_sparse_kd_loss")
     assert hasattr(qwen_zoo, "evaluate_causal_ppl")
     assert hasattr(qwen_zoo, "train_single_qwen_attention")
 
     import scripts.benchmarks.llama_zoo_train_mix as llama_zoo
+
     assert hasattr(llama_zoo, "build_llama_readme")
     assert hasattr(llama_zoo, "train_single_llama_attention")
 
     import scripts.benchmarks.vlm_llava_scienceqa_zoo as vlm_zoo
+
     assert hasattr(vlm_zoo, "build_vlm_readme")
     assert hasattr(vlm_zoo, "train_single_vlm_attention")
 
@@ -146,6 +151,7 @@ def test_scripts_backward_compatibility() -> None:
 def test_cli_help_and_cache_flags(module_path: str) -> None:
     """Verify CLI entrypoint help messages retain all flags including teacher_cache."""
     import importlib
+
     mod = importlib.import_module(module_path)
     main_fn = mod.main
 
@@ -327,6 +333,7 @@ def test_configurable_train_secs_unbounded() -> None:
 
     # Test CLI parser accepts extended train_secs and scheduler flags
     import argparse
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--train_secs", type=float, default=240.0)
     parser.add_argument("--lr_s2", type=float, default=6.0e-5)

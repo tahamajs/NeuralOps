@@ -7,6 +7,7 @@
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 
 import sys
+
 # Python 3.14 has a standard library module named 'compression'.
 # If sys.path[0] is tests/, tests/compression shadows the stdlib compression module.
 if sys.path and sys.path[0].endswith("tests"):
@@ -44,12 +45,14 @@ ASSIGNED_KEYS = [
     "slicegpt",
 ]
 
+
 def make_mlp():
     return nn.Sequential(
         nn.Linear(768, 768),
         nn.ReLU(),
         nn.Linear(768, 768),
     )
+
 
 def make_bert():
     cfg = BertConfig(
@@ -60,6 +63,7 @@ def make_bert():
         vocab_size=1000,
     )
     return BertModel(cfg)
+
 
 def apply_compressor(key: str, model: nn.Module, rank: int = 16):
     target = COMPRESSOR_REGISTRY[key]
@@ -81,10 +85,10 @@ def apply_compressor(key: str, model: nn.Module, rank: int = 16):
             break
         except Exception as e:
             continue
-    
+
     if instance is None:
         raise RuntimeError(f"Could not instantiate compressor {key}")
-    
+
     stats = {}
     if isinstance(instance, tuple):
         comp_model = instance[0]
@@ -107,8 +111,9 @@ def apply_compressor(key: str, model: nn.Module, rank: int = 16):
         comp_model = getattr(instance, "model", model)
         if hasattr(instance, "get_compression_stats"):
             stats = instance.get_compression_stats()
-            
+
     return comp_model, stats
+
 
 def test_model(key: str, model_type: str):
     torch.manual_seed(42)
@@ -122,25 +127,25 @@ def test_model(key: str, model_type: str):
         x = torch.randint(0, 1000, (2, 16))
         with torch.no_grad():
             orig_out = orig_model(x).last_hidden_state
-            
+
     orig_params = sum(p.numel() for p in orig_model.parameters())
     orig_nonzero = sum((p != 0).sum().item() for p in orig_model.parameters())
-    
+
     comp_model, stats = apply_compressor(key, orig_model, rank=16)
-    
+
     new_params = sum(p.numel() for p in comp_model.parameters())
     new_nonzero = sum((p != 0).sum().item() for p in comp_model.parameters())
-    
+
     # Calculate ratios
     param_ratio = orig_params / max(1, new_params)
     sparsity_ratio = orig_nonzero / max(1, new_nonzero)
     sparsity = max(0.0, 1.0 - (new_nonzero / max(1, new_params)))
-    
+
     # Bit reduction
     bits = stats.get("bits") or stats.get("quant_bits") or (4 if "int4" in key or key == "quarot" else 32)
     bit_reduction = 32.0 / float(bits) if bits < 32 else 1.0
     effective_ratio = max(param_ratio, sparsity_ratio, bit_reduction)
-    
+
     # Test forward
     with torch.no_grad():
         if model_type == "mlp":
@@ -148,11 +153,11 @@ def test_model(key: str, model_type: str):
         else:
             res = comp_model(x)
             comp_out = res.last_hidden_state if hasattr(res, "last_hidden_state") else res[0]
-            
+
     finite = torch.isfinite(comp_out).all().item()
     rel_error = (torch.norm(comp_out - orig_out) / torch.norm(orig_out).clamp_min(1e-6)).item()
     passed = effective_ratio > 1.05 and finite
-    
+
     return {
         "status": "PASS" if passed else "FAIL_RATIO",
         "orig_params": orig_params,
@@ -167,6 +172,7 @@ def test_model(key: str, model_type: str):
         "stats": {k: v for k, v in stats.items() if isinstance(v, (int, float, str, bool))},
     }
 
+
 def main():
     results = {}
     print(f"{'Key':<30} | {'MLP Status':<12} | {'MLP Ratio':<10} | {'BERT Status':<12} | {'BERT Ratio':<10}")
@@ -178,24 +184,24 @@ def main():
             mlp_res = test_model(key, "mlp")
         except Exception as e:
             mlp_err = f"{type(e).__name__}: {e}"
-            
+
         try:
             bert_res = test_model(key, "bert")
         except Exception as e:
             bert_err = f"{type(e).__name__}: {e}"
-            
+
         mlp_status = mlp_res["status"] if mlp_res else "ERROR"
         bert_status = bert_res["status"] if bert_res else "ERROR"
-        
+
         mlp_ratio_str = f"{mlp_res['effective_ratio']:.2f}x" if mlp_res else "N/A"
         bert_ratio_str = f"{bert_res['effective_ratio']:.2f}x" if bert_res else "N/A"
-        
+
         print(f"{key:<30} | {mlp_status:<12} | {mlp_ratio_str:<10} | {bert_status:<12} | {bert_ratio_str:<10}")
         if mlp_err:
             print(f"  [MLP Error] {mlp_err[:120]}")
         if bert_err:
             print(f"  [BERT Error] {bert_err[:120]}")
-            
+
         results[key] = {
             "mlp": mlp_res or {"error": mlp_err},
             "bert": bert_res or {"error": bert_err},
@@ -205,6 +211,7 @@ def main():
     with open("results/compressor_zoo/group4_verified.json", "w") as f:
         json.dump(results, f, indent=2)
     print("\nVerified results written to results/compressor_zoo/group4_verified.json")
+
 
 if __name__ == "__main__":
     main()

@@ -14,6 +14,7 @@ import torch
 import torch.nn as nn
 
 import neuralops
+
 try:
     from neuralops.api import transplant_attention
     from neuralops.export.exporter import export_model, load_exported_model

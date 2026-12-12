@@ -10,8 +10,8 @@ from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.nystrom_attention import (NystromAttention,
-                                                    inject_nystrom)
+from neuralops.attentions.nystrom_attention import NystromAttention, inject_nystrom
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -20,6 +20,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -27,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -41,6 +44,7 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_nystrom_init_and_forward_basic():
     cfg = MockConfig()
     attn = NystromAttention(config=cfg, num_landmarks=16)
@@ -48,11 +52,13 @@ def test_nystrom_init_and_forward_basic():
     out, weights = attn(x, output_attentions=True)
     assert out.shape == (2, 8, 64)
 
+
 def test_nystrom_none_config():
     attn = NystromAttention(config=None, hidden_size=64, num_heads=4, lora_rank=4, num_landmarks=16)
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_nystrom_distilbert_weight_copy():
     cfg = MockConfig()
@@ -63,6 +69,7 @@ def test_nystrom_distilbert_weight_copy():
     assert not attn.q_lin.weight.requires_grad
     assert attn.q_lin.lora_A.requires_grad
 
+
 def test_nystrom_roberta_weight_copy():
     cfg = MockConfig()
     old_attn = DummyRobertaAttention(64)
@@ -72,6 +79,7 @@ def test_nystrom_roberta_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_nystrom_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -84,8 +92,11 @@ def test_nystrom_gpt2_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_nystrom_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = NystromAttention(config=cfg, old_attn=old_attn, num_landmarks=16)
     assert attn.kv_repeat == 2
@@ -94,6 +105,7 @@ def test_nystrom_qwen_gqa_and_rope():
     sin = torch.randn(2, 1, 8, 16)
     out, _ = attn(x, cos=cos, sin=sin)
     assert out.shape == (2, 8, 64)
+
 
 def test_nystrom_inject_safe():
     class DummyLayer(nn.Module):
@@ -109,6 +121,7 @@ def test_nystrom_inject_safe():
     out, _ = layer.attention(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_nystrom_short_and_long_sequence():
     cfg = MockConfig(hidden_size=64, num_attention_heads=4, is_decoder=False)
     attn = NystromAttention(config=cfg, num_landmarks=16)
@@ -120,6 +133,7 @@ def test_nystrom_short_and_long_sequence():
     x_long = torch.randn(2, 256, 64)
     out_long, _ = attn(x_long)
     assert out_long.shape == (2, 256, 64)
+
 
 def test_nystrom_backward_nested_and_decoder():
     cfg_roberta = MockConfig(hidden_size=64, num_attention_heads=4, is_decoder=False)

@@ -115,7 +115,9 @@ def run_demonstration(
 
     loss_finite = bool(torch.isfinite(loss).item())
     pass_fail("Composite Distillation Loss Finite Check", loss_finite, f"Loss = {loss.item():.4f}")
-    pass_fail("Layer Cloning MSE Finite Check", bool(torch.isfinite(cloning_loss).item()), f"MSE = {cloning_loss.item():.4f}")
+    pass_fail(
+        "Layer Cloning MSE Finite Check", bool(torch.isfinite(cloning_loss).item()), f"MSE = {cloning_loss.item():.4f}"
+    )
     pass_fail("Streaming CKA Loss Finite Check", bool(torch.isfinite(cka_loss).item()), f"CKA = {cka_loss.item():.4f}")
 
     # 5. Verify backward gradient propagation into student parameters

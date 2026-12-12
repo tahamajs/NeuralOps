@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.fast_attention import fast_attention
 
+
 def test_fast_attention_cpu_fallback():
     q = torch.randn(2, 4, 16, 32)
     k = torch.randn(2, 4, 16, 32)
@@ -17,12 +18,14 @@ def test_fast_attention_cpu_fallback():
     assert out.shape == q.shape
     assert not torch.isnan(out).any()
 
+
 def test_fast_attention_top_level_dispatch():
     q = torch.randn(1, 2, 8, 16)
     k = torch.randn(1, 2, 8, 16)
     v = torch.randn(1, 2, 8, 16)
     out = noc.fast_attention(q, k, v)
     assert out.shape == q.shape
+
 
 def test_fast_attention_compliance():
     base = Path("neuralops/ops/cuda/fast_attention")

@@ -360,9 +360,7 @@ class HLAAttention(BaseAttention):
             if w_o is None and not self.is_nested_encoder:
                 missing.append("Out")
             if missing:
-                raise RuntimeError(
-                    f"HLAAttention: Failed to extract weights {missing} " f"from {type(old_attn).__name__}"
-                )
+                raise RuntimeError(f"HLAAttention: Failed to extract weights {missing} from {type(old_attn).__name__}")
 
             for target_mod, w_src in (
                 (self.q_proj, w_q),
@@ -475,9 +473,7 @@ class HLAAttention(BaseAttention):
                     if _get_hla_cuda_mod() is not None:
                         y_accel = hla_attention(q_f, k_f, v_f, decay.float(), eps=1e-5)
                         return y_accel.to(q.dtype), (None, None)
-                    logger.warning(
-                        "HLAAttention: Level 1 CUDA cuda_hla_attention unavailable; falling back to Triton."
-                    )
+                    logger.warning("HLAAttention: Level 1 CUDA cuda_hla_attention unavailable; falling back to Triton.")
                 except Exception as exc:
                     logger.warning(
                         "HLAAttention: Level 1 CUDA hla_attention failed (%s); falling back to Triton.",

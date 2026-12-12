@@ -51,9 +51,9 @@ def test_replace_attention_gpt2_forward(gpt2_model, gpt2_tokenizer, short_text_i
     mag_ratio = (new_logits.abs().mean() / base_logits.abs().mean()).item()
     print(
         f"\n[BENCHMARK] GPT-2 replace_attention('chunk_gla'):\n"
-        f"  Baseline Forward: {dt_base*1000:.2f}ms\n"
-        f"  Surgery Injection: {dt_surg*1000:.2f}ms\n"
-        f"  Post-Surgery Forward: {dt_post*1000:.2f}ms\n"
+        f"  Baseline Forward: {dt_base * 1000:.2f}ms\n"
+        f"  Surgery Injection: {dt_surg * 1000:.2f}ms\n"
+        f"  Post-Surgery Forward: {dt_post * 1000:.2f}ms\n"
         f"  Output Magnitude Ratio: {mag_ratio:.3f}"
     )
     assert 0.05 < mag_ratio < 20.0, f"Unexpected output scale magnitude ratio {mag_ratio}"
@@ -81,7 +81,7 @@ def test_replace_attention_gpt2_generation(gpt2_model, gpt2_tokenizer):
     generated_text = gpt2_tokenizer.decode(output_ids[0], skip_special_tokens=True)
     print(
         f"\n[BENCHMARK] Autoregressive Generation (10 tokens):\n"
-        f"  Time: {dt_gen*1000:.2f}ms\n"
+        f"  Time: {dt_gen * 1000:.2f}ms\n"
         f"  Prompt: '{prompt}'\n"
         f"  Generated Text: '{generated_text}'"
     )
@@ -108,7 +108,7 @@ def test_replace_attention_distilbert_encoder(distilbert_model, distilbert_input
     assert new_hidden.shape == base_hidden.shape
     assert not torch.isnan(new_hidden).any()
     assert not torch.isinf(new_hidden).any()
-    print(f"\n[BENCHMARK] DistilBERT Attention Replacement Time: {dt_surg*1000:.2f}ms")
+    print(f"\n[BENCHMARK] DistilBERT Attention Replacement Time: {dt_surg * 1000:.2f}ms")
 
 
 @pytest.mark.parametrize("attention_name", ["chunk_gla", "cosformer", "decay_linear_attention"])
@@ -125,4 +125,4 @@ def test_replace_attention_multiple_mechanisms(gpt2_model, short_text_inputs, at
 
     assert logits.shape == (1, short_text_inputs["input_ids"].shape[1], 50257)
     assert torch.isfinite(logits).all()
-    print(f"\n[BENCHMARK] Mechanism '{attention_name}' injected in {dt_surg*1000:.2f}ms")
+    print(f"\n[BENCHMARK] Mechanism '{attention_name}' injected in {dt_surg * 1000:.2f}ms")

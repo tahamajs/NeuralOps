@@ -48,6 +48,7 @@ def load_errors() -> list[tuple[str, str]]:
     """Return a copy of all errors encountered during registry loading."""
     return list(LOAD_ERRORS)
 
+
 DEPRECATED_ALIASES: dict[str, str] = {
     "aegis_v6": "gated_hybrid_kernel_attention",
     "chela_slay_attention": "chela_slay",
@@ -182,7 +183,10 @@ def _make_universal_attention_class(target_cls: type) -> type:
                 if p_name not in call_kwargs:
                     if p_name in ("embed_dim", "dim", "hidden_size", "d_model") and resolved_dim is not None:
                         call_kwargs[p_name] = resolved_dim
-                    elif p_name in ("num_heads", "n_heads", "heads", "num_attention_heads") and resolved_heads is not None:
+                    elif (
+                        p_name in ("num_heads", "n_heads", "heads", "num_attention_heads")
+                        and resolved_heads is not None
+                    ):
                         call_kwargs[p_name] = resolved_heads
                     elif p_name == "config" and config is not None:
                         call_kwargs[p_name] = config
@@ -523,9 +527,8 @@ class Registry:
         if key in DEPRECATED_ALIASES:
             canonical = DEPRECATED_ALIASES[key]
             is_cross = (
-                (self.name == "attentions" and (canonical in _COMPRESSOR_FILE_MAP or canonical.endswith("_compressor")))
-                or (self.name == "compressors" and (canonical in _ATTENTION_FILE_MAP or canonical.endswith("_attention")))
-            )
+                self.name == "attentions" and (canonical in _COMPRESSOR_FILE_MAP or canonical.endswith("_compressor"))
+            ) or (self.name == "compressors" and (canonical in _ATTENTION_FILE_MAP or canonical.endswith("_attention")))
             if not is_cross:
                 import warnings
 
@@ -537,9 +540,8 @@ class Registry:
                 key = canonical
         try:
             k = _handle_deprecated(key)
-            if (
-                (self.name == "attentions" and (k in _COMPRESSOR_FILE_MAP or k.endswith("_compressor")))
-                or (self.name == "compressors" and (k in _ATTENTION_FILE_MAP or k.endswith("_attention")))
+            if (self.name == "attentions" and (k in _COMPRESSOR_FILE_MAP or k.endswith("_compressor"))) or (
+                self.name == "compressors" and (k in _ATTENTION_FILE_MAP or k.endswith("_attention"))
             ):
                 k = orig_key
         except ValueError:
@@ -549,7 +551,11 @@ class Registry:
         obj = self._dict.get(k_lower)
         if obj is None:
             obj = self._aliases.get(k_lower)
-        if obj is None and self.name == "attentions" and (k_lower in _ATTENTION_FILE_MAP or key.lower() in _ATTENTION_FILE_MAP):
+        if (
+            obj is None
+            and self.name == "attentions"
+            and (k_lower in _ATTENTION_FILE_MAP or key.lower() in _ATTENTION_FILE_MAP)
+        ):
             can = _ATTENTION_FILE_MAP.get(k_lower) or _ATTENTION_FILE_MAP[key.lower()]
             self._try_lazy_load(can)
             bare = can.split(".")[-1].lower()
@@ -581,9 +587,8 @@ class Registry:
         if key in DEPRECATED_ALIASES:
             canonical = DEPRECATED_ALIASES[key]
             is_cross = (
-                (self.name == "attentions" and (canonical in _COMPRESSOR_FILE_MAP or canonical.endswith("_compressor")))
-                or (self.name == "compressors" and (canonical in _ATTENTION_FILE_MAP or canonical.endswith("_attention")))
-            )
+                self.name == "attentions" and (canonical in _COMPRESSOR_FILE_MAP or canonical.endswith("_compressor"))
+            ) or (self.name == "compressors" and (canonical in _ATTENTION_FILE_MAP or canonical.endswith("_attention")))
             if not is_cross:
                 import warnings
 
@@ -595,9 +600,8 @@ class Registry:
                 key = canonical
         try:
             k = _handle_deprecated(key)
-            if (
-                (self.name == "attentions" and (k in _COMPRESSOR_FILE_MAP or k.endswith("_compressor")))
-                or (self.name == "compressors" and (k in _ATTENTION_FILE_MAP or k.endswith("_attention")))
+            if (self.name == "attentions" and (k in _COMPRESSOR_FILE_MAP or k.endswith("_compressor"))) or (
+                self.name == "compressors" and (k in _ATTENTION_FILE_MAP or k.endswith("_attention"))
             ):
                 k = orig_key
         except ValueError as e:
@@ -607,7 +611,11 @@ class Registry:
         obj = self._dict.get(k_lower)
         if obj is None:
             obj = self._aliases.get(k_lower)
-        if obj is None and self.name == "attentions" and (k_lower in _ATTENTION_FILE_MAP or key.lower() in _ATTENTION_FILE_MAP):
+        if (
+            obj is None
+            and self.name == "attentions"
+            and (k_lower in _ATTENTION_FILE_MAP or key.lower() in _ATTENTION_FILE_MAP)
+        ):
             can = _ATTENTION_FILE_MAP.get(k_lower) or _ATTENTION_FILE_MAP[key.lower()]
             self._try_lazy_load(can)
             bare = can.split(".")[-1].lower()
@@ -1077,9 +1085,7 @@ def create_compressor(name: str, model: Any = None, rank: int | None = None, **k
         else:
             param = sig.parameters["model"]
             if param.default is inspect.Parameter.empty:
-                raise TypeError(
-                    f"Compressor '{name}' ({cls.__name__}) requires a 'model' parameter, got model=None."
-                )
+                raise TypeError(f"Compressor '{name}' ({cls.__name__}) requires a 'model' parameter, got model=None.")
 
     rank_target = next((k for k in ("rank", "r") if k in param_names), None)
     if rank_target and resolved_rank is not None:

@@ -9,16 +9,19 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.entropy_pruning import entropy_pruning
 
+
 def test_entropy_pruning_cpu_fallback():
     scores = torch.randn(64, 64)
     out = entropy_pruning(scores)
     assert out.shape == (64,)
     assert not torch.isnan(out).any()
 
+
 def test_entropy_pruning_top_level_dispatch():
     scores = torch.randn(32, 32)
     out = noc.entropy_pruning(scores)
     assert out.shape == (32,)
+
 
 def test_entropy_pruning_compliance():
     base = Path("neuralops/ops/cuda/entropy_pruning")

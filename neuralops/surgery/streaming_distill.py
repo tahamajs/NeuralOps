@@ -1198,7 +1198,7 @@ class MicroChunkedShadowTwinDistiller:
             t_chunk_mask = chunk_mask
             s_chunk_mask = chunk_mask
             if attention_mask is not None and attention_mask.dim() == 2 and chunk.start_idx > 0:
-                full_history_mask = attention_mask[:, :chunk.end_idx]
+                full_history_mask = attention_mask[:, : chunk.end_idx]
                 if curr_teacher_state is not None:
                     t_chunk_mask = full_history_mask
                 if curr_student_state is not None:

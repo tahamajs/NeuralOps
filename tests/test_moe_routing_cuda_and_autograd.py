@@ -36,8 +36,9 @@ def test_moe_routing_forward_parity(dtype, top_k, shape):
 
     torch.manual_seed(42)
     tokens = torch.randn(*shape, device="cuda", dtype=dtype)
-    gate_logits = torch.randn(tokens.shape[0] if len(shape) == 2 else shape[0] * shape[1], 8,
-                              device="cuda", dtype=dtype)
+    gate_logits = torch.randn(
+        tokens.shape[0] if len(shape) == 2 else shape[0] * shape[1], 8, device="cuda", dtype=dtype
+    )
     if len(shape) == 3:
         gate_logits = gate_logits.view(shape[0], shape[1], 8)
 
@@ -113,7 +114,7 @@ def test_moe_routing_autograd_backward():
     mlp2.bias.data.copy_(mlp1.bias.data)
 
     out1 = moe_dispatch_gather(tokens1, gate1, mlp1, top_k=top_k)
-    loss1 = (out1 ** 2).sum()
+    loss1 = (out1**2).sum()
     loss1.backward()
 
     topk_vals2, topk_idx2 = torch.topk(gate2, k=top_k, dim=-1)
@@ -121,7 +122,7 @@ def test_moe_routing_autograd_backward():
     disp2 = tokens2.repeat_interleave(top_k, dim=0)
     exp_out2 = mlp2(disp2)
     out2 = (exp_out2.view(num_tokens, top_k, hidden_dim) * weights2.unsqueeze(-1)).sum(dim=1)
-    loss2 = (out2 ** 2).sum()
+    loss2 = (out2**2).sum()
     loss2.backward()
 
     torch.testing.assert_close(out1, out2, atol=1e-3, rtol=1e-3)

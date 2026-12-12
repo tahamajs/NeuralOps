@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.flash_gqa import flash_gqa
 
+
 def test_flash_gqa_cpu_fallback():
     q = torch.randn(2, 4, 16, 32)
     k = torch.randn(2, 2, 16, 32)
@@ -17,12 +18,14 @@ def test_flash_gqa_cpu_fallback():
     assert out.shape == (2, 4, 16, 32)
     assert not torch.isnan(out).any()
 
+
 def test_flash_gqa_top_level_dispatch():
     q = torch.randn(1, 4, 8, 16)
     k = torch.randn(1, 2, 8, 16)
     v = torch.randn(1, 2, 8, 16)
     out = noc.flash_gqa(q, k, v)
     assert out.shape == (1, 4, 8, 16)
+
 
 def test_flash_gqa_compliance():
     base = Path("neuralops/ops/cuda/flash_gqa")

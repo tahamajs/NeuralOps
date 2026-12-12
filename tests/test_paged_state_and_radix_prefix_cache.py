@@ -125,7 +125,9 @@ def test_paged_recurrent_step_kernel():
     v_t = torch.randn(B, H, D, device=device, dtype=dtype)
 
     out = paged_recurrent_state_step_triton(
-        q_t, k_t, v_t,
+        q_t,
+        k_t,
+        v_t,
         page_pool=table.page_pool,
         block_tables=block_tables,
         page_slot=0,

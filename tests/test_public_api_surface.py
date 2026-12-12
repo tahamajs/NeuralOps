@@ -55,7 +55,6 @@ def test_subpackages_match_filesystem():
         )
 
 
-
 def test_getattr_missing_raises_attribute_error_not_module_not_found():
     """Verify missing/phantom subpackages raise AttributeError and hasattr returns False cleanly."""
     assert getattr(neuralops, "experiment_logging", None) is None
@@ -93,4 +92,3 @@ def test_phantom_subpackage_raises_attribute_error():
         _ = neuralops.validator
     with pytest.raises(AttributeError):
         _ = neuralops.experiment_logging
-

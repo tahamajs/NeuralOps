@@ -37,7 +37,7 @@ def main() -> None:
     with torch.no_grad():
         out = modified_model(input_ids=input_ids)
 
-    print(f"Transplanted model forward pass successful!")
+    print("Transplanted model forward pass successful!")
     print(f"Output hidden states shape: {out.last_hidden_state.shape}")
     assert out.last_hidden_state.shape == (batch_size, seq_len, 128)
     assert torch.isfinite(out.last_hidden_state).all()

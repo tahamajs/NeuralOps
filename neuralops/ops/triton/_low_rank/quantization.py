@@ -117,6 +117,7 @@ else:
     _dynamic_fp8_quant_kernel = None
     _fp8_matmul_kernel = None
 
+
 def quantize_to_fp8_dynamic(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """Quantizes a 2D tensor to torch.float8_e4m3fn with per-row scaling.
 
@@ -382,6 +383,7 @@ if HAS_TRITON:
 
 else:
     _w4a16_gemm_kernel = None
+
 
 def fused_w4a16_gemm_triton(
     x: torch.Tensor,

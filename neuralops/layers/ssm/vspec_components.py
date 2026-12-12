@@ -8,12 +8,16 @@
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+logger = logging.getLogger(__name__)
+
 
 def _masked_mean(x: torch.Tensor, valid_mask: torch.Tensor | None = None) -> torch.Tensor:
     """Computes mean over valid non-padded tokens."""
@@ -263,7 +267,6 @@ class DynamicLowRankProjector(nn.Module):
             out = out + lora_out
 
         return out
-
 
 
 __all__ = [

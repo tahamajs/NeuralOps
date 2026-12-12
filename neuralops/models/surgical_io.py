@@ -885,14 +885,14 @@ def load_surgical_checkpoint(
         missing_keys = getattr(load_res, "missing_keys", [])
         if not is_delta_ckpt:
             missing_critical = [
-                k for k in missing_keys
-                if k in critical_targets or any(k.endswith(f".{ct}") for ct in critical_targets)
+                k for k in missing_keys if k in critical_targets or any(k.endswith(f".{ct}") for ct in critical_targets)
             ]
         else:
             trained_heads = set(manifest.get("non_attention_sites", {}).get("trained_head", []))
             trained_names = set(manifest.get("trained_param_names", []))
             missing_critical = [
-                k for k in missing_keys
+                k
+                for k in missing_keys
                 if (k in critical_targets or any(k.endswith(f".{ct}") for ct in critical_targets))
                 and (any(k == h or k.startswith(f"{h}.") for h in trained_heads) or k in trained_names)
             ]

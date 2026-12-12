@@ -53,10 +53,12 @@ def _make_grad_scaler(device: str = "cuda", enabled: bool = True, init_scale: fl
             logger.debug("GradScaler with device kwarg failed: %s", exc)
     try:
         from torch.amp import GradScaler
+
         return GradScaler(enabled=enabled, init_scale=init_scale)
     except Exception as exc:  # allowed-swallow: fallback to default cuda GradScaler
         logger.debug("GradScaler fallback: %s", exc)
         from torch.amp import GradScaler
+
         return GradScaler("cuda", enabled=enabled, init_scale=init_scale)
 
 
@@ -73,6 +75,7 @@ def _autocast_context(device: str = "cuda", enabled: bool = True, dtype: torch.d
         except (TypeError, ValueError) as exc:  # allowed-swallow: version compatibility fallback
             logger.debug("torch.amp.autocast with device_type failed: %s", exc)
     return contextlib.nullcontext()
+
 
 try:
     from neuralops.evaluation.eval_patcher import apply_module_to_model

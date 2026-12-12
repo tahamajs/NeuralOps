@@ -16,8 +16,7 @@ import torch
 import torch.nn as nn
 from neuralops.attentions.adaptive_svd_attention import AdaptiveSVDAttention
 from neuralops.compression_engine.cur_compressor import cur_compressor_factory
-from neuralops.compression_engine.kronecker_tt_lora import \
-    kronecker_tt_lora_factory
+from neuralops.compression_engine.kronecker_tt_lora import kronecker_tt_lora_factory
 
 
 class DummyConfig:
@@ -30,6 +29,7 @@ class DummyConfig:
     dropout = 0.1
     energy_threshold = 0.92
 
+
 def test_adaptive_svd():
     config = DummyConfig()
     model = AdaptiveSVDAttention(config)
@@ -41,6 +41,7 @@ def test_adaptive_svd():
     assert torch.isfinite(loss)
     assert x.grad is not None and x.grad.abs().sum() > 0
     print("AdaptiveSVDAttention passed!")
+
 
 def test_kronecker_tt_lora():
     model = nn.Sequential(nn.Linear(768, 768), nn.ReLU(), nn.Linear(768, 768))
@@ -55,6 +56,7 @@ def test_kronecker_tt_lora():
     assert x.grad is not None and x.grad.abs().sum() > 0
     print("KroneckerTTLoRA passed!")
 
+
 def test_cur():
     model = nn.Sequential(nn.Linear(768, 768), nn.ReLU(), nn.Linear(768, 768))
     config = DummyConfig()
@@ -67,6 +69,7 @@ def test_cur():
     assert torch.isfinite(loss)
     assert x.grad is not None and x.grad.abs().sum() > 0
     print("CUR passed!")
+
 
 if __name__ == "__main__":
     test_adaptive_svd()

@@ -44,6 +44,7 @@ except Exception as _e:
 
 logger = logging.getLogger(__name__)
 
+
 def _read_state(self, past_state: Any) -> tuple[torch.Tensor | None, torch.Tensor | None, torch.Tensor | None, int]:
     """Returns (h, conv_state, dt_state, past_len)."""
     if past_state is None:
@@ -63,6 +64,7 @@ def _read_state(self, past_state: Any) -> tuple[torch.Tensor | None, torch.Tenso
         elif len(past_state) == 1:
             return past_state[0], None, None, 0
     return None, None, None, 0
+
 
 def _recurrent_scan(
     self,
@@ -150,6 +152,7 @@ def _recurrent_scan(
     y = y + u * D.view(1, d_inner, 1).to(target_dtype)
     return y, h.to(target_dtype)
 
+
 def _parallel_scan(
     self,
     u: torch.Tensor,
@@ -223,4 +226,3 @@ def _parallel_scan(
 
     y, _ = self._recurrent_scan(u, delta, A, B_ssm, C_ssm, D, None, chunk_size=32)
     return y
-

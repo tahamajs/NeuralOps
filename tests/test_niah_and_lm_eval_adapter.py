@@ -27,6 +27,7 @@ from neuralops.evaluation.lm_eval_adapter import (
 
 class MockTokenizer:
     """Lightweight deterministic tokenizer for fast testing without HuggingFace downloads."""
+
     def __init__(self):
         self.vocab = {f"word_{i}": i for i in range(100)}
         self.pad_token_id = 0

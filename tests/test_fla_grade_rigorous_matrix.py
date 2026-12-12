@@ -194,8 +194,10 @@ class TestFLAVarLenBatching:
             v_list = [torch.randn(1, H, sl, D, device=device) for sl in seq_lens]
             lam_list = [torch.sigmoid(torch.randn(1, H, sl, device=device)) for sl in seq_lens]
 
-            out_individual = [gla_scan_triton(q_list[i], k_list[i], v_list[i], lam_list[i], use_normalizer=False)
-                              for i in range(len(seq_lens))]
+            out_individual = [
+                gla_scan_triton(q_list[i], k_list[i], v_list[i], lam_list[i], use_normalizer=False)
+                for i in range(len(seq_lens))
+            ]
             expected = torch.cat(out_individual, dim=2)
 
             q_packed = torch.cat(q_list, dim=2)
@@ -203,14 +205,19 @@ class TestFLAVarLenBatching:
             v_packed = torch.cat(v_list, dim=2)
             lam_packed = torch.cat(lam_list, dim=2)
 
-            out_varlen = torch.cat([
-                gla_scan_triton(q_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                k_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                v_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                lam_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                use_normalizer=False)
-                for i in range(len(seq_lens))
-            ], dim=2)
+            out_varlen = torch.cat(
+                [
+                    gla_scan_triton(
+                        q_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        k_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        v_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        lam_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        use_normalizer=False,
+                    )
+                    for i in range(len(seq_lens))
+                ],
+                dim=2,
+            )
 
             torch.testing.assert_close(out_varlen, expected, atol=1e-5, rtol=1e-5)
 
@@ -221,10 +228,13 @@ class TestFLAVarLenBatching:
             beta_list = [torch.sigmoid(torch.randn(1, H, sl, device=device)) for sl in seq_lens]
             alpha_list = [torch.sigmoid(torch.randn(1, H, sl, device=device)) for sl in seq_lens]
 
-            expected = torch.cat([
-                gdn_scan_triton(q_list[i], k_list[i], v_list[i], beta_list[i], alpha_list[i])
-                for i in range(len(seq_lens))
-            ], dim=2)
+            expected = torch.cat(
+                [
+                    gdn_scan_triton(q_list[i], k_list[i], v_list[i], beta_list[i], alpha_list[i])
+                    for i in range(len(seq_lens))
+                ],
+                dim=2,
+            )
 
             q_packed = torch.cat(q_list, dim=2)
             k_packed = torch.cat(k_list, dim=2)
@@ -232,14 +242,19 @@ class TestFLAVarLenBatching:
             beta_packed = torch.cat(beta_list, dim=2)
             alpha_packed = torch.cat(alpha_list, dim=2)
 
-            out_varlen = torch.cat([
-                gdn_scan_triton(q_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                k_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                v_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                beta_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]],
-                                alpha_packed[:, :, cu_seqlens[i]:cu_seqlens[i+1]])
-                for i in range(len(seq_lens))
-            ], dim=2)
+            out_varlen = torch.cat(
+                [
+                    gdn_scan_triton(
+                        q_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        k_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        v_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        beta_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                        alpha_packed[:, :, cu_seqlens[i] : cu_seqlens[i + 1]],
+                    )
+                    for i in range(len(seq_lens))
+                ],
+                dim=2,
+            )
 
             torch.testing.assert_close(out_varlen, expected, atol=1e-5, rtol=1e-5)
 
@@ -252,11 +267,15 @@ class TestFLAVarLenBatching:
             f_packed = torch.cat(f_list, dim=1)
             iv_packed = torch.cat(iv_list, dim=1)
 
-            out_varlen = torch.cat([
-                hgrn2_scan_triton(f_packed[:, cu_seqlens[i]:cu_seqlens[i+1]],
-                                  iv_packed[:, cu_seqlens[i]:cu_seqlens[i+1]])
-                for i in range(len(seq_lens))
-            ], dim=1)
+            out_varlen = torch.cat(
+                [
+                    hgrn2_scan_triton(
+                        f_packed[:, cu_seqlens[i] : cu_seqlens[i + 1]], iv_packed[:, cu_seqlens[i] : cu_seqlens[i + 1]]
+                    )
+                    for i in range(len(seq_lens))
+                ],
+                dim=1,
+            )
 
             torch.testing.assert_close(out_varlen, expected, atol=1e-5, rtol=1e-5)
 
@@ -275,8 +294,8 @@ class TestFLAStateContinuityAndGeneration:
         y_step_list = []
         state = None
         for t in range(L):
-            f_t = f[:, t:t+1]
-            iv_t = iv[:, t:t+1]
+            f_t = f[:, t : t + 1]
+            iv_t = iv[:, t : t + 1]
             y_t, state = hgrn2_scan_triton(f_t, iv_t, initial_state=state, return_final_state=True)
             y_step_list.append(y_t)
 
@@ -294,10 +313,18 @@ class TestFLAStateContinuityAndGeneration:
 
         y_full, s_final = gla_scan_triton(q, k, v, lam, use_normalizer=False, return_final_state=True)
 
-        y_chunk1, s_mid = gla_scan_triton(q[:, :, :8], k[:, :, :8], v[:, :, :8], lam[:, :, :8],
-                                          use_normalizer=False, return_final_state=True)
-        y_chunk2, s_end = gla_scan_triton(q[:, :, 8:], k[:, :, 8:], v[:, :, 8:], lam[:, :, 8:],
-                                          initial_state=s_mid, use_normalizer=False, return_final_state=True)
+        y_chunk1, s_mid = gla_scan_triton(
+            q[:, :, :8], k[:, :, :8], v[:, :, :8], lam[:, :, :8], use_normalizer=False, return_final_state=True
+        )
+        y_chunk2, s_end = gla_scan_triton(
+            q[:, :, 8:],
+            k[:, :, 8:],
+            v[:, :, 8:],
+            lam[:, :, 8:],
+            initial_state=s_mid,
+            use_normalizer=False,
+            return_final_state=True,
+        )
         y_concat = torch.cat([y_chunk1, y_chunk2], dim=2)
 
         torch.testing.assert_close(y_full, y_concat, atol=1e-5, rtol=1e-5)

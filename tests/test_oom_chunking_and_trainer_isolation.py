@@ -141,8 +141,8 @@ def test_no_unbounded_l2_or_5d_tensor_spikes(attn_key: str):
     x = torch.randn(B, L, D, requires_grad=True)
     mask = torch.ones(B, L, dtype=torch.long)
 
-    naive_l2_numel = B * H * L * L          # 1,179,648
-    naive_5d_numel = B * H * L * d * d      # 12,582,912
+    naive_l2_numel = B * H * L * L  # 1,179,648
+    naive_5d_numel = B * H * L * d * d  # 12,582,912
 
     with _MaxTensorTracker() as tracker:
         y = mod(x, attention_mask=mask)[0]
@@ -206,9 +206,9 @@ def test_chunked_dual_form_mathematical_equivalence():
     assert (ref - out_pkla).abs().max().item() < 1e-5
 
     Q_dec = torch.rand(B, H, 80, F_dim) + 0.1
-    ref_dec = torch.matmul(Q_dec.unsqueeze(-2), KV_cumsum[:, :, 70:]).squeeze(-2) / (
-        Q_dec * K_cumsum[:, :, 70:]
-    ).sum(dim=-1, keepdim=True).clamp(min=1e-5)
+    ref_dec = torch.matmul(Q_dec.unsqueeze(-2), KV_cumsum[:, :, 70:]).squeeze(-2) / (Q_dec * K_cumsum[:, :, 70:]).sum(
+        dim=-1, keepdim=True
+    ).clamp(min=1e-5)
     out_pkla_dec = PositiveKernelLinearAttention._causal_linear_attention(Q_dec, K, V, past_len=70, chunk_size=64)
     assert (ref_dec - out_pkla_dec).abs().max().item() < 1e-5
 
@@ -300,13 +300,21 @@ def test_bert_zoo_isolated_workers_default_and_oom_retry(tmp_path: Path):
         return types.SimpleNamespace(returncode=1)
 
     with (
-        patch.object(sys, "argv", [
-            "bert_zoo_train_cached.py",
-            "--keys_json", str(keys_file),
-            "--out_dir", str(out_dir),
-            "--metrics_log", str(metrics_log),
-            "--device", "cpu",
-        ]),
+        patch.object(
+            sys,
+            "argv",
+            [
+                "bert_zoo_train_cached.py",
+                "--keys_json",
+                str(keys_file),
+                "--out_dir",
+                str(out_dir),
+                "--metrics_log",
+                str(metrics_log),
+                "--device",
+                "cpu",
+            ],
+        ),
         patch("subprocess.run", side_effect=_fake_subproc),
     ):
         bert_mod.main()
@@ -333,21 +341,35 @@ def test_bert_zoo_isolated_workers_default_and_oom_retry(tmp_path: Path):
         "teacher_cls_logits": torch.zeros(8, 2),
     }
     fake_tok = MagicMock()
-    fake_tok.return_value = {"input_ids": torch.ones(4, 16, dtype=torch.long), "attention_mask": torch.ones(4, 16, dtype=torch.long)}
+    fake_tok.return_value = {
+        "input_ids": torch.ones(4, 16, dtype=torch.long),
+        "attention_mask": torch.ones(4, 16, dtype=torch.long),
+    }
     fake_val = {"sentence": ["ok"] * 4, "label": [0, 1, 0, 1]}
     metrics_log_single = tmp_path / "metrics_single.jsonl"
 
     with (
-        patch.object(sys, "argv", [
-            "bert_zoo_train_cached.py",
-            "--single_key", "k_oom",
-            "--isolated_workers", "1",
-            "--batch_size", "4",
-            "--grad_accum", "2",
-            "--out_dir", str(out_dir),
-            "--metrics_log", str(metrics_log_single),
-            "--device", "cpu",
-        ]),
+        patch.object(
+            sys,
+            "argv",
+            [
+                "bert_zoo_train_cached.py",
+                "--single_key",
+                "k_oom",
+                "--isolated_workers",
+                "1",
+                "--batch_size",
+                "4",
+                "--grad_accum",
+                "2",
+                "--out_dir",
+                str(out_dir),
+                "--metrics_log",
+                str(metrics_log_single),
+                "--device",
+                "cpu",
+            ],
+        ),
         patch("transformers.AutoTokenizer.from_pretrained", return_value=fake_tok),
         patch("torch.load", return_value=fake_cache),
         patch("datasets.load_dataset", return_value=fake_val),
@@ -369,7 +391,13 @@ def test_qwen_zoo_oom_retry_down_to_bs1_with_grad_checkpointing(tmp_path: Path):
     attempts = []
 
     def _fake_qwen_train(**kwargs):
-        attempts.append((kwargs["batch_size"] if "batch_size" in kwargs else kwargs["train_loader"].batch_size, kwargs["grad_accum"], kwargs["gradient_checkpointing"]))
+        attempts.append(
+            (
+                kwargs["batch_size"] if "batch_size" in kwargs else kwargs["train_loader"].batch_size,
+                kwargs["grad_accum"],
+                kwargs["gradient_checkpointing"],
+            )
+        )
         if kwargs["train_loader"].batch_size > 1:
             raise RuntimeError("CUDA out of memory.")
         return {"attn_key": kwargs["attn_key"], "status": "PASSED"}
@@ -379,15 +407,25 @@ def test_qwen_zoo_oom_retry_down_to_bs1_with_grad_checkpointing(tmp_path: Path):
     fake_chunks = torch.ones(16, 8, dtype=torch.long)
 
     with (
-        patch.object(sys, "argv", [
-            "qwen_zoo_train_mix.py",
-            "--attn_key", "positive_kernel_linear_attention",
-            "--batch_size", "4",
-            "--grad_accum", "2",
-            "--out_dir", str(out_dir),
-            "--metrics_log", str(metrics_log),
-            "--device", "cpu",
-        ]),
+        patch.object(
+            sys,
+            "argv",
+            [
+                "qwen_zoo_train_mix.py",
+                "--attn_key",
+                "positive_kernel_linear_attention",
+                "--batch_size",
+                "4",
+                "--grad_accum",
+                "2",
+                "--out_dir",
+                str(out_dir),
+                "--metrics_log",
+                str(metrics_log),
+                "--device",
+                "cpu",
+            ],
+        ),
         patch.object(qwen_mod.AutoTokenizer, "from_pretrained", return_value=fake_tok),
         patch.object(qwen_mod.AutoModelForCausalLM, "from_pretrained", return_value=fake_teacher),
         patch.object(qwen_mod, "load_tokenized_qwen_corpus", return_value=(fake_chunks, fake_chunks)),
@@ -417,16 +455,26 @@ def test_qwen_oom_exhausted_at_bs1_records_skipped_oom(tmp_path: Path):
     fake_chunks = torch.ones(16, 8, dtype=torch.long)
 
     with (
-        patch.object(sys, "argv", [
-            "qwen_zoo_train_mix.py",
-            "--attn_key", "positive_kernel_linear_attention",
-            "--batch_size", "2",
-            "--grad_accum", "4",
-            "--gradient_checkpointing",
-            "--out_dir", str(out_dir),
-            "--metrics_log", str(metrics_log),
-            "--device", "cpu",
-        ]),
+        patch.object(
+            sys,
+            "argv",
+            [
+                "qwen_zoo_train_mix.py",
+                "--attn_key",
+                "positive_kernel_linear_attention",
+                "--batch_size",
+                "2",
+                "--grad_accum",
+                "4",
+                "--gradient_checkpointing",
+                "--out_dir",
+                str(out_dir),
+                "--metrics_log",
+                str(metrics_log),
+                "--device",
+                "cpu",
+            ],
+        ),
         patch.object(qwen_mod.AutoTokenizer, "from_pretrained", return_value=fake_tok),
         patch.object(qwen_mod.AutoModelForCausalLM, "from_pretrained", return_value=fake_teacher),
         patch.object(qwen_mod, "load_tokenized_qwen_corpus", return_value=(fake_chunks, fake_chunks)),

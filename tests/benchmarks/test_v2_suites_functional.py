@@ -112,12 +112,14 @@ def test_qwen_kd_user_supplied_models() -> None:
     student = NeuralOpsForCausalLM(s_cfg).eval()
     teacher = NeuralOpsForCausalLM(t_cfg).eval()
 
-    cfg, tracker, ctx = _make_benchmark_harness({
-        "student": student,
-        "teacher": teacher,
-        "context_length": 64,
-        "limit": 1,
-    })
+    cfg, tracker, ctx = _make_benchmark_harness(
+        {
+            "student": student,
+            "teacher": teacher,
+            "context_length": 64,
+            "limit": 1,
+        }
+    )
     kd = QwenKDBenchmark(config=cfg, tracker=tracker, context=ctx)
     kd.setup()
 

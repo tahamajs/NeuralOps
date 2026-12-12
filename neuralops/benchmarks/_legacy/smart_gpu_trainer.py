@@ -240,7 +240,7 @@ class SmartGPUTrainer:
 
             if (step + 1) % 10 == 0 or step == self.total_steps - 1:
                 logger.info(
-                    f"    Step [{step+1:3d}/{self.total_steps:3d}] | Loss: {step_metrics.get('total_loss', 0.0):.4f} | LR: {lr:.5e}"
+                    f"    Step [{step + 1:3d}/{self.total_steps:3d}] | Loss: {step_metrics.get('total_loss', 0.0):.4f} | LR: {lr:.5e}"
                 )
 
         total_time = time.perf_counter() - t0

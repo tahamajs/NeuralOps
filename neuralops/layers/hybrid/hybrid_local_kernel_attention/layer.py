@@ -14,6 +14,7 @@ from .attention import _local_window_attention_v2, _global_linear_attention_v2
 
 logger = logging.getLogger(__name__)
 
+
 @ATTENTION_REGISTRY.register("hybrid_local_kernel", supports_causal=True, supports_gqa=True)
 @ATTENTION_REGISTRY.register("aegis_v1", is_alias=True, supports_causal=True, supports_gqa=True)
 @ATTENTION_REGISTRY.register("aegis_v2", is_alias=True, supports_causal=True, supports_gqa=True)
@@ -130,9 +131,7 @@ class HybridLocalKernelAttention(BaseAttention):
         self.head_dim: int = config.head_dim
         self.num_kv_heads: int = getattr(config, "num_key_value_heads", self.num_heads)
         if self.num_heads % max(1, self.num_kv_heads) != 0:
-            raise ValueError(
-                f"num_heads ({self.num_heads}) must be divisible by " f"num_kv_heads ({self.num_kv_heads})."
-            )
+            raise ValueError(f"num_heads ({self.num_heads}) must be divisible by num_kv_heads ({self.num_kv_heads}).")
         self.kv_repeat: int = max(1, self.num_heads // max(1, self.num_kv_heads))
         self.all_head_size: int = self.num_heads * self.head_dim
         self.all_kv_head_size: int = self.num_kv_heads * self.head_dim
@@ -164,42 +163,76 @@ class HybridLocalKernelAttention(BaseAttention):
             self.copy_weights(pretrained_attn)
 
     @property
-    def q_proj1(self): return self.q_proj.down
-    @property
-    def q_proj2(self): return self.q_proj.up
-    @property
-    def k_proj1(self): return self.k_proj.down
-    @property
-    def k_proj2(self): return self.k_proj.up
-    @property
-    def v_proj1(self): return self.v_proj.down
-    @property
-    def v_proj2(self): return self.v_proj.up
-    @property
-    def out_proj1(self): return self.out_proj.down
-    @property
-    def out_proj2(self): return self.out_proj.up
+    def q_proj1(self):
+        return self.q_proj.down
 
     @property
-    def query(self): return self.q_proj
+    def q_proj2(self):
+        return self.q_proj.up
+
     @property
-    def key(self): return self.k_proj
+    def k_proj1(self):
+        return self.k_proj.down
+
     @property
-    def value(self): return self.v_proj
+    def k_proj2(self):
+        return self.k_proj.up
+
     @property
-    def q_lin(self): return self.q_proj
+    def v_proj1(self):
+        return self.v_proj.down
+
     @property
-    def k_lin(self): return self.k_proj
+    def v_proj2(self):
+        return self.v_proj.up
+
     @property
-    def v_lin(self): return self.v_proj
+    def out_proj1(self):
+        return self.out_proj.down
+
     @property
-    def out_lin(self): return self.out_proj
+    def out_proj2(self):
+        return self.out_proj.up
+
     @property
-    def dense(self): return self.out_proj
+    def query(self):
+        return self.q_proj
+
     @property
-    def o_proj(self): return self.out_proj
+    def key(self):
+        return self.k_proj
+
     @property
-    def c_proj(self): return self.out_proj
+    def value(self):
+        return self.v_proj
+
+    @property
+    def q_lin(self):
+        return self.q_proj
+
+    @property
+    def k_lin(self):
+        return self.k_proj
+
+    @property
+    def v_lin(self):
+        return self.v_proj
+
+    @property
+    def out_lin(self):
+        return self.out_proj
+
+    @property
+    def dense(self):
+        return self.out_proj
+
+    @property
+    def o_proj(self):
+        return self.out_proj
+
+    @property
+    def c_proj(self):
+        return self.out_proj
 
     def _copy_pretrained(self, old_attn: nn.Module) -> None:
         self.copy_weights(old_attn)
@@ -401,7 +434,9 @@ class HybridLocalKernelAttention(BaseAttention):
                     "from out_lin or dense. Pass model_config explicitly."
                 )
 
-            class DummyConfig: pass
+            class DummyConfig:
+                pass
+
             model_config = DummyConfig()
             model_config.hidden_size = out_mod.out_features
             n_heads = getattr(
@@ -557,6 +592,7 @@ class HybridLocalKernelAttention(BaseAttention):
             if local_out.is_cuda:
                 try:
                     from neuralops.ops.cuda.hybrid_local_kernel import hybrid_two_branch_blend
+
                     fused = hybrid_two_branch_blend(local_out, global_out, alpha)
                 except Exception:
                     fused = alpha * local_out + (1.0 - alpha) * global_out

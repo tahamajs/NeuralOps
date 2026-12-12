@@ -165,11 +165,14 @@ def test_direct_compressed_mha_cosine_similarity(bert_config, bert_self):
     assert cos_sim > 0.70, f"Compressed MHA direct cosine similarity {cos_sim:.4f} is not > 0.70"
 
 
-@pytest.mark.parametrize("mech_cls", [
-    MultiQueryAttention,
-    CompressedDistilBertAttention,
-    BlockTransformerHIBA,
-])
+@pytest.mark.parametrize(
+    "mech_cls",
+    [
+        MultiQueryAttention,
+        CompressedDistilBertAttention,
+        BlockTransformerHIBA,
+    ],
+)
 def test_forward_backward_autograd_check(bert_config, bert_self, mech_cls):
     """Verify forward and backward autograd pass cleanly with finite gradients on all parameters."""
     torch.manual_seed(42)

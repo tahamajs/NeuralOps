@@ -27,8 +27,10 @@ class DummyDistilBertAttn(nn.Module):
         self.v_lin = nn.Linear(64, 64)
         self.out_lin = nn.Linear(64, 64)
 
+
 class DummyRobertaAttn(nn.Module):
     """Simulates RoBERTa BertAttention with nested .self / .output.dense."""
+
     def __init__(self):
         super().__init__()
         self_obj = type("BertSelfAttn", (nn.Module,), {})()
@@ -40,11 +42,13 @@ class DummyRobertaAttn(nn.Module):
         out_obj.dense = nn.Linear(64, 64)
         self.output = out_obj
 
+
 class DummyGPT2Attn(nn.Module):
     def __init__(self):
         super().__init__()
         self.c_attn = nn.Linear(64, 192)
         self.c_proj = nn.Linear(64, 64)
+
 
 class DummyQwenAttn(nn.Module):
     def __init__(self):
@@ -54,10 +58,13 @@ class DummyQwenAttn(nn.Module):
         self.v_proj = nn.Linear(64, 64)
         self.o_proj = nn.Linear(64, 64)
 
+
 class DummyEmptyAttn(nn.Module):
     """Attention with no extractable projections — should trigger RuntimeError."""
+
     def forward(self, x):
         return x
+
 
 class DummyLayer(nn.Module):
     def __init__(self, attn):
@@ -65,8 +72,7 @@ class DummyLayer(nn.Module):
         self.attention = attn
 
 
-from neuralops.attentions.adasplash_attention import (AdaSplashAttention,
-                                                      inject_adasplash)
+from neuralops.attentions.adasplash_attention import AdaSplashAttention, inject_adasplash
 
 
 class TestCopyWeightsFailLoud:
@@ -129,11 +135,22 @@ class TestOddDimRoPE:
 
     def test_forward_with_rope_odd_head_dim(self):
         """Odd head_dim must not crash (e.g. head_dim=7)."""
-        cfg = type("C", (), {
-            "hidden_size": 56, "num_attention_heads": 8, "num_heads": 8,
-            "num_key_value_heads": 8, "head_dim": 7, "is_decoder": False,
-            "model_type": "bert", "rank": 4, "alpha": 1.5, "lora_rank": 2,
-        })()
+        cfg = type(
+            "C",
+            (),
+            {
+                "hidden_size": 56,
+                "num_attention_heads": 8,
+                "num_heads": 8,
+                "num_key_value_heads": 8,
+                "head_dim": 7,
+                "is_decoder": False,
+                "model_type": "bert",
+                "rank": 4,
+                "alpha": 1.5,
+                "lora_rank": 2,
+            },
+        )()
         attn = AdaSplashAttention(config=cfg)
         x = torch.randn(1, 4, 56)
         cos = torch.ones(1, 4, 7)
@@ -156,6 +173,7 @@ class TestInjectSafety:
             def __init__(self):
                 super().__init__()
                 self.self_attn = DummyQwenAttn()
+
         res = inject_adasplash(layer=L(), model_config=MockConfig())
         assert res is not None
 

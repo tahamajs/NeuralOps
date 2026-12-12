@@ -56,7 +56,9 @@ class DummyModel(nn.Module):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, hidden_size)
         self.linear = nn.Linear(hidden_size, vocab_size)
-        self.config = type("Config", (), {"vocab_size": vocab_size, "hidden_size": hidden_size, "num_attention_heads": 2})()
+        self.config = type(
+            "Config", (), {"vocab_size": vocab_size, "hidden_size": hidden_size, "num_attention_heads": 2}
+        )()
 
     def forward(self, input_ids: torch.Tensor, **kwargs) -> torch.Tensor:
         h = self.embedding(input_ids)

@@ -334,10 +334,7 @@ class HGRN2GatedDeltaNet(BaseAttention):
         delta_out: torch.Tensor | None = None
         delta_state: Any = None
 
-        use_cache = bool(
-            kwargs.get("use_cache", False)
-            or (past_key_value is not None and past_key_value is not False)
-        )
+        use_cache = bool(kwargs.get("use_cache", False) or (past_key_value is not None and past_key_value is not False))
         can_ckpt = (
             torch.is_grad_enabled()
             and not use_cache
@@ -351,6 +348,7 @@ class HGRN2GatedDeltaNet(BaseAttention):
 
         if not disable_hgrn:
             if can_ckpt:
+
                 def _run_hgrn_ckpt(hs: torch.Tensor, am: torch.Tensor | None) -> torch.Tensor:
                     res = self.hgrn(hs, attention_mask=am, head_mask=None, past_key_value=None, **kwargs)
                     return res[0] if isinstance(res, tuple) else res
@@ -379,6 +377,7 @@ class HGRN2GatedDeltaNet(BaseAttention):
             )
             hs_delta = hidden_states.to(delta_w_dtype)
             if can_ckpt:
+
                 def _run_delta_ckpt(hs: torch.Tensor, am: torch.Tensor | None) -> torch.Tensor:
                     res = self.deltanet(hs, attention_mask=am, head_mask=None, past_key_value=None, **kwargs)
                     return res[0] if isinstance(res, tuple) else res
@@ -408,8 +407,7 @@ class HGRN2GatedDeltaNet(BaseAttention):
         else:
             if hgrn_out.shape != delta_out.shape:
                 raise RuntimeError(
-                    f"HGRN2GatedDeltaNet branch outputs mismatch: "
-                    f"{tuple(hgrn_out.shape)} vs {tuple(delta_out.shape)}."
+                    f"HGRN2GatedDeltaNet branch outputs mismatch: {tuple(hgrn_out.shape)} vs {tuple(delta_out.shape)}."
                 )
             gate_dtype = next(self.lora_gate.parameters()).dtype
             raw_gamma = self.lora_gate(hidden_states.to(gate_dtype))

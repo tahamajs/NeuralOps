@@ -149,6 +149,7 @@ class TestMasterExhaustiveEcosystemIntegration:
 
         from transformers.pytorch_utils import Conv1D
         from neuralops.core.utils.lora import LoRALinear
+
         calibrator = UniversalActivationCalibrator(calibrated_model, target_classes=(nn.Linear, Conv1D, LoRALinear))
         calib_stats = calibrator.calibrate([calib_ids])
         assert len(calib_stats) > 0, "Calibrator failed to accumulate streaming stats"

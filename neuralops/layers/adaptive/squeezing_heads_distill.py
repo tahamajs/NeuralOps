@@ -91,9 +91,7 @@ class SqueezingHeadsDistiller(BaseAttention):
             self.num_kv_heads = self.num_heads
         self.num_kv_heads = max(1, min(self.num_kv_heads, self.num_heads))
         if self.num_heads % self.num_kv_heads != 0:
-            raise ValueError(
-                f"num_heads ({self.num_heads}) must be divisible by " f"num_kv_heads ({self.num_kv_heads})."
-            )
+            raise ValueError(f"num_heads ({self.num_heads}) must be divisible by num_kv_heads ({self.num_kv_heads}).")
         self.num_kv_groups = self.num_heads // self.num_kv_heads
 
         if head_keep_ratio is not None:
@@ -481,7 +479,7 @@ class SqueezingHeadsDistiller(BaseAttention):
                                 f"({kept.shape[1]} < {self.hidden_size})"
                             )
                     else:
-                        raise RuntimeError(f"SqueezingHeadsDistiller: unexpected w_o shape " f"{tuple(w_o.shape)}.")
+                        raise RuntimeError(f"SqueezingHeadsDistiller: unexpected w_o shape {tuple(w_o.shape)}.")
 
                 self.out_proj.weight.zero_()
                 self.out_proj.weight.copy_(kept_o_w.to(self.out_proj.weight.dtype))
@@ -541,9 +539,7 @@ class SqueezingHeadsDistiller(BaseAttention):
 
         idx = self._kept_head_indices
         if idx is None:
-            raise RuntimeError(
-                "SqueezingHeadsDistiller: kept_head_indices is None. " "Did copy_weights run successfully?"
-            )
+            raise RuntimeError("SqueezingHeadsDistiller: kept_head_indices is None. Did copy_weights run successfully?")
         idx = idx.to(k.device)
 
         if Hk == H:
@@ -616,7 +612,7 @@ class SqueezingHeadsDistiller(BaseAttention):
 
         if k_full.shape[1] != self.num_kept_heads:
             raise RuntimeError(
-                f"SqueezingHeadsDistiller: K head count {k_full.shape[1]} != " f"num_kept_heads {self.num_kept_heads}."
+                f"SqueezingHeadsDistiller: K head count {k_full.shape[1]} != num_kept_heads {self.num_kept_heads}."
             )
 
         eff_mask = encoder_attention_mask if is_cross else attention_mask
@@ -723,7 +719,7 @@ class SqueezingHeadsDistiller(BaseAttention):
 
         if out.shape[-1] != hidden_states.shape[-1]:
             raise RuntimeError(
-                f"SqueezingHeadsDistiller: output dim {out.shape[-1]} != " f"input dim {hidden_states.shape[-1]}."
+                f"SqueezingHeadsDistiller: output dim {out.shape[-1]} != input dim {hidden_states.shape[-1]}."
             )
 
         return out, attn_probs_ret

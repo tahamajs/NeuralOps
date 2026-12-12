@@ -317,7 +317,7 @@ class PrimalAttention(BaseAttention):
                         continue
                     else:
                         logger.warning(
-                            "PrimalAttention.copy_weights: no weight for %s, " "keeping initialized weights.",
+                            "PrimalAttention.copy_weights: no weight for %s, keeping initialized weights.",
                             proj_key,
                         )
                         continue

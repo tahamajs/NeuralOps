@@ -14,7 +14,7 @@ Use the unified CLI instead: python -m neuralops.benchmarks run ...
 import warnings
 
 warnings.warn(
-    "neuralops.benchmarks.run_quality_sweep is deprecated and will be removed. " "Use neuralops.benchmarks instead.",
+    "neuralops.benchmarks.run_quality_sweep is deprecated and will be removed. Use neuralops.benchmarks instead.",
     DeprecationWarning,
     stacklevel=2,
 )

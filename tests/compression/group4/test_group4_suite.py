@@ -249,4 +249,3 @@ def test_group4_monotonic_pareto(key: str):
 
         prev_params = curr_params
         prev_ratio = curr_ratio
-

@@ -9,9 +9,13 @@
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.trainer.optimizers import (OPTIMIZER_REGISTRY, Muon, MuonAdamW,
-                                          create_muon_adamw_optimizer,
-                                          zeropower_via_newtonschulz5)
+from neuralops.trainer.optimizers import (
+    OPTIMIZER_REGISTRY,
+    Muon,
+    MuonAdamW,
+    create_muon_adamw_optimizer,
+    zeropower_via_newtonschulz5,
+)
 
 
 def test_zeropower_via_newtonschulz5():
@@ -71,6 +75,7 @@ def test_muon_step_and_gradient_flow():
 
 def test_create_muon_adamw_optimizer_split():
     """Verify create_muon_adamw_optimizer cleanly partitions 2D vs 1D parameters."""
+
     class ToyModel(nn.Module):
         def __init__(self):
             super().__init__()
@@ -103,6 +108,7 @@ def test_create_muon_adamw_optimizer_split():
 def test_muon_adamw_training_loop():
     """Verify end-to-end training loop with MuonAdamW hybrid optimizer."""
     torch.manual_seed(42)
+
     class ModelWithLoRA(nn.Module):
         def __init__(self):
             super().__init__()

@@ -201,13 +201,19 @@ class TestUniversalPipeline(unittest.TestCase):
     def test_cli_bench_cmd_eval_parsing(self) -> None:
         """Verify CLI bench_cmd argument parser and handle_eval dispatch."""
         parser = build_parser()
-        args = parser.parse_args([
-            "eval",
-            "--model", "dummy_model",
-            "--benchmarks", "dummy_mock_eval",
-            "--output-dir", str(self.output_dir),
-            "--device", "cpu",
-        ])
+        args = parser.parse_args(
+            [
+                "eval",
+                "--model",
+                "dummy_model",
+                "--benchmarks",
+                "dummy_mock_eval",
+                "--output-dir",
+                str(self.output_dir),
+                "--device",
+                "cpu",
+            ]
+        )
 
         self.assertEqual(args.subcommand, "eval")
         self.assertEqual(args.model, "dummy_model")

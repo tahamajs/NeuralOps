@@ -23,6 +23,7 @@ Audits and stress-tests all 9 serving frameworks:
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -294,7 +295,9 @@ def main() -> int:
         logger.info(f"{'Backend':<30} | {'Category':<22} | {'Status':<18} | {'p50 (ms)':<10} | {'p95 (ms)'}")
         logger.info("-" * 85)
         for r in results:
-            logger.info(f"{r['backend']:<30} | {r['category']:<22} | {r['status']:<18} | {r['p50_ms']:<10} | {r['p95_ms']}")
+            logger.info(
+                f"{r['backend']:<30} | {r['category']:<22} | {r['status']:<18} | {r['p50_ms']:<10} | {r['p95_ms']}"
+            )
         logger.info("=" * 85)
         logger.info(f"✓ All {len(results)}/{len(results)} Serving & Export Backends Fully Verified.")
         logger.info("=" * 85)

@@ -37,6 +37,7 @@ from neuralops.surgery.validation import CheckResult, ValidationReport, validate
 # Test Helpers and Mock Models
 # ---------------------------------------------------------------------------
 
+
 class MockConfig:
     def __init__(self, model_type: str = "llama", num_hidden_layers: int = 4):
         self.model_type = model_type
@@ -112,6 +113,7 @@ class MockNaNOutputModel(nn.Module):
 # Test Suite 1: Surgery Registry
 # ---------------------------------------------------------------------------
 
+
 def test_surgery_registry_canonical_operations():
     surgeries = list_surgeries()
     expected_five = {
@@ -156,6 +158,7 @@ def test_surgery_registry_model_compatibility():
 
 def test_surgery_registry_override_behavior():
     try:
+
         @register_surgery(name="temp_surgery_override", category="attention")
         def op_v1(model):
             return "v1"
@@ -174,6 +177,7 @@ def test_surgery_registry_override_behavior():
 # ---------------------------------------------------------------------------
 # Test Suite 2: Surgery Pipeline & Rollback Safety
 # ---------------------------------------------------------------------------
+
 
 def test_surgery_op_dataclass():
     op = SurgeryOp(name="test_op", params={"a": 1, "b": [1, 2]}, validate=False)
@@ -196,6 +200,7 @@ def test_surgery_recipe_rollback_on_nn_module_failure():
     original_weight_norm = model.layers[0].mlp.gate_proj.weight.norm().item()
 
     try:
+
         @register_surgery(name="failing_mock_op", category="custom_fail")
         def failing_mock_op(m):
             raise RuntimeError("Fatal op failure")
@@ -222,6 +227,7 @@ def test_surgery_recipe_rollback_on_nn_module_failure():
 def test_surgery_recipe_raise_when_rollback_disabled():
     model = MockTransformerModel(num_layers=2, dim=32)
     try:
+
         @register_surgery(name="failing_mock_op2", category="custom_fail")
         def failing_mock_op2(m):
             raise RuntimeError("Crash without rollback")
@@ -249,6 +255,7 @@ def test_surgery_recipe_unregistered_operation():
 # ---------------------------------------------------------------------------
 # Test Suite 3: Validation System
 # ---------------------------------------------------------------------------
+
 
 def test_validation_architecture_mismatch():
     incompatible_model = MockTransformerModel(model_type="t5_unsupported_family", num_layers=2)
@@ -313,6 +320,7 @@ def test_validation_with_calibration_data():
 # ---------------------------------------------------------------------------
 # Test Suite 4: Specific Surgery Operations
 # ---------------------------------------------------------------------------
+
 
 def test_shrink_mlp_ratio_validation():
     model = MockTransformerModel()

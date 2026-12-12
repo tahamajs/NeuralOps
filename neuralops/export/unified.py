@@ -56,7 +56,7 @@ def export(
 
     if fmt not in SUPPORTED_FORMATS:
         raise IntegrationNotImplementedError(
-            f"Export format '{format}' is not supported. " f"Supported formats: {', '.join(SUPPORTED_FORMATS)}."
+            f"Export format '{format}' is not supported. Supported formats: {', '.join(SUPPORTED_FORMATS)}."
         )
 
     if fmt == "safetensors":

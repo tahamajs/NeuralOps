@@ -15,7 +15,9 @@ from neuralops.ops.cuda.hadamard_gemm import (
 )
 
 
-def _make_tensors(M: int, K: int, N: int, group_size: int = 32, with_bias: bool = True, batch_dims: tuple[int, ...] = ()):
+def _make_tensors(
+    M: int, K: int, N: int, group_size: int = 32, with_bias: bool = True, batch_dims: tuple[int, ...] = ()
+):
     num_groups = K // group_size
     shape = (*batch_dims, M, K) if batch_dims else (M, K)
     x = torch.randn(*shape, dtype=torch.float32)
@@ -29,6 +31,7 @@ def _make_tensors(M: int, K: int, N: int, group_size: int = 32, with_bias: bool 
 def test_hadamard_gemm_symbols():
     """Verify export symbols on module and top-level package."""
     import importlib
+
     mod = importlib.import_module("neuralops.ops.cuda.hadamard_gemm")
 
     assert hasattr(mod, "hadamard_w4a16_gemm")
@@ -41,6 +44,7 @@ def test_hadamard_gemm_symbols():
         hadamard_w4a16_gemm as fn1,
         hadamard_w4a16_gemm_pytorch_ref as fn2,
     )
+
     assert callable(fn1)
     assert callable(fn2)
 
@@ -141,7 +145,7 @@ def test_hadamard_gemm_autograd_with_hadamard_transform():
 
     x.requires_grad_(True)
     out = hadamard_w4a16_gemm(x, w_packed, scales, zeros, group_size=group_size, bias=None, apply_hadamard=True)
-    loss = (out ** 2).sum()
+    loss = (out**2).sum()
     loss.backward()
 
     assert x.grad is not None

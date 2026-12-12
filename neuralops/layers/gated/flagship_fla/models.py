@@ -14,12 +14,14 @@ from .utils import _copy_attention_weights
 
 logger = logging.getLogger(__name__)
 
+
 @ATTENTION_REGISTRY.register("gdn2_attention")
 @ATTENTION_REGISTRY.register("gdn2", is_alias=True)
 class GDN2Attention(BaseAttention):
     """
     Gated DeltaNet 2 Attention with Decoupled Erase & Write Linear Recurrence.
     """
+
     FAMILY: str = "gated"
     supports_causal: bool = True
     supports_gqa: bool = True
@@ -113,20 +115,26 @@ class GDN2Attention(BaseAttention):
             if attention_mask is not None:
                 if attention_mask.dim() == 2:
                     mask = (
-                        (attention_mask > 0)
-                        if not attention_mask.dtype.is_floating_point
-                        else (attention_mask > -1e4)
-                    ).unsqueeze(1).unsqueeze(2)
-                    scores = scores.masked_fill(~mask, 0.0)
-                elif attention_mask.dim() == 4:
-                    mask = (
-                        (attention_mask > -1e4)
-                        if attention_mask.dtype.is_floating_point
-                        else attention_mask.bool()
+                        (
+                            (attention_mask > 0)
+                            if not attention_mask.dtype.is_floating_point
+                            else (attention_mask > -1e4)
+                        )
+                        .unsqueeze(1)
+                        .unsqueeze(2)
                     )
                     scores = scores.masked_fill(~mask, 0.0)
+                elif attention_mask.dim() == 4:
+                    mask = (attention_mask > -1e4) if attention_mask.dtype.is_floating_point else attention_mask.bool()
+                    scores = scores.masked_fill(~mask, 0.0)
             den = scores.sum(dim=-1, keepdim=True).clamp(min=1e-5)
-            y = torch.matmul(scores / den, v.float()).transpose(1, 2).contiguous().view(B, L, H * D).to(hidden_states.dtype)
+            y = (
+                torch.matmul(scores / den, v.float())
+                .transpose(1, 2)
+                .contiguous()
+                .view(B, L, H * D)
+                .to(hidden_states.dtype)
+            )
             if self.is_nested_encoder:
                 return y, None
             return self.out_proj(y), None
@@ -251,6 +259,7 @@ class GDN2Attention(BaseAttention):
 
         return out, state
 
+
 @ATTENTION_REGISTRY.register("delta_product_attention")
 @ATTENTION_REGISTRY.register("delta_product", is_alias=True)
 @ATTENTION_REGISTRY.register("deltaproduct", is_alias=True)
@@ -333,20 +342,26 @@ class DeltaProductAttention(BaseAttention):
             if attention_mask is not None:
                 if attention_mask.dim() == 2:
                     mask = (
-                        (attention_mask > 0)
-                        if not attention_mask.dtype.is_floating_point
-                        else (attention_mask > -1e4)
-                    ).unsqueeze(1).unsqueeze(2)
-                    scores = scores.masked_fill(~mask, 0.0)
-                elif attention_mask.dim() == 4:
-                    mask = (
-                        (attention_mask > -1e4)
-                        if attention_mask.dtype.is_floating_point
-                        else attention_mask.bool()
+                        (
+                            (attention_mask > 0)
+                            if not attention_mask.dtype.is_floating_point
+                            else (attention_mask > -1e4)
+                        )
+                        .unsqueeze(1)
+                        .unsqueeze(2)
                     )
                     scores = scores.masked_fill(~mask, 0.0)
+                elif attention_mask.dim() == 4:
+                    mask = (attention_mask > -1e4) if attention_mask.dtype.is_floating_point else attention_mask.bool()
+                    scores = scores.masked_fill(~mask, 0.0)
             den = scores.sum(dim=-1, keepdim=True).clamp(min=1e-5)
-            y = torch.matmul(scores / den, v.float()).transpose(1, 2).contiguous().view(B, L, H * D).to(hidden_states.dtype)
+            y = (
+                torch.matmul(scores / den, v.float())
+                .transpose(1, 2)
+                .contiguous()
+                .view(B, L, H * D)
+                .to(hidden_states.dtype)
+            )
             if self.is_nested_encoder:
                 return y, None
             return self.out_proj(y), None
@@ -521,6 +536,7 @@ class DeltaProductAttention(BaseAttention):
 
         return out, state
 
+
 @ATTENTION_REGISTRY.register("preconditioned_gdn_attention")
 @ATTENTION_REGISTRY.register("preconditioned_gdn", is_alias=True)
 @ATTENTION_REGISTRY.register("pgdn_attention", is_alias=True)
@@ -610,20 +626,26 @@ class PreconditionedGDNAttention(BaseAttention):
             if attention_mask is not None:
                 if attention_mask.dim() == 2:
                     mask = (
-                        (attention_mask > 0)
-                        if not attention_mask.dtype.is_floating_point
-                        else (attention_mask > -1e4)
-                    ).unsqueeze(1).unsqueeze(2)
-                    scores = scores.masked_fill(~mask, 0.0)
-                elif attention_mask.dim() == 4:
-                    mask = (
-                        (attention_mask > -1e4)
-                        if attention_mask.dtype.is_floating_point
-                        else attention_mask.bool()
+                        (
+                            (attention_mask > 0)
+                            if not attention_mask.dtype.is_floating_point
+                            else (attention_mask > -1e4)
+                        )
+                        .unsqueeze(1)
+                        .unsqueeze(2)
                     )
                     scores = scores.masked_fill(~mask, 0.0)
+                elif attention_mask.dim() == 4:
+                    mask = (attention_mask > -1e4) if attention_mask.dtype.is_floating_point else attention_mask.bool()
+                    scores = scores.masked_fill(~mask, 0.0)
             den = scores.sum(dim=-1, keepdim=True).clamp(min=1e-5)
-            y = torch.matmul(scores / den, v.float()).transpose(1, 2).contiguous().view(B, L, H * D).to(hidden_states.dtype)
+            y = (
+                torch.matmul(scores / den, v.float())
+                .transpose(1, 2)
+                .contiguous()
+                .view(B, L, H * D)
+                .to(hidden_states.dtype)
+            )
             if self.is_nested_encoder:
                 return y, None
             return self.out_proj(y), None

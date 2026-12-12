@@ -17,16 +17,18 @@ from neuralops.attentions.linear.cosformer import CosformerAttention
 class MultiLayerTransformer(nn.Module):
     def __init__(self, d_model=32, num_heads=2, num_layers=4):
         super().__init__()
-        self.layers = nn.ModuleList([
-            nn.TransformerEncoderLayer(
-                d_model=d_model,
-                nhead=num_heads,
-                dim_feedforward=64,
-                dropout=0.0,
-                batch_first=True,
-            )
-            for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [
+                nn.TransformerEncoderLayer(
+                    d_model=d_model,
+                    nhead=num_heads,
+                    dim_feedforward=64,
+                    dropout=0.0,
+                    batch_first=True,
+                )
+                for _ in range(num_layers)
+            ]
+        )
 
     def forward(self, x, use_checkpoint=True, use_reentrant=False):
         for layer in self.layers:

@@ -9,12 +9,14 @@
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any
 
 import torch
 import torch.nn as nn
 
 logger = logging.getLogger(__name__)
+
 
 def copy_weights(self, src: nn.Module) -> None:
     """
@@ -206,4 +208,3 @@ def copy_weights(self, src: nn.Module) -> None:
 
     if self.freeze_base:
         self.freeze_base_weights()
-

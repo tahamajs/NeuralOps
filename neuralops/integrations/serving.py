@@ -300,7 +300,7 @@ def create_openai_serving_app(
         from fastapi.responses import JSONResponse, StreamingResponse
     except ImportError:
         raise ImportError(
-            "FastAPI is required for OpenAI-compatible serving. " "Install with: pip install fastapi uvicorn"
+            "FastAPI is required for OpenAI-compatible serving. Install with: pip install fastapi uvicorn"
         )
 
     import os

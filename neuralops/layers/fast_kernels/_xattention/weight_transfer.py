@@ -217,4 +217,3 @@ class XAttentionWeightTransferMixin:
 
         if hasattr(src, "is_decoder"):
             self.is_decoder = bool(src.is_decoder)
-

@@ -9,16 +9,19 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.direct_svd import direct_svd_compress
 
+
 def test_direct_svd_cpu_fallback():
     W = torch.randn(64, 64)
     out = direct_svd_compress(W)
     assert out.shape == W.shape
     assert not torch.isnan(out).any()
 
+
 def test_direct_svd_top_level_dispatch():
     W = torch.randn(32, 32)
     out = noc.direct_svd(W)
     assert out.shape == W.shape
+
 
 def test_direct_svd_compliance():
     base = Path("neuralops/ops/cuda/direct_svd")

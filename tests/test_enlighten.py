@@ -24,8 +24,11 @@ import pytest
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.enlighten_compressor import (
-    ENLightenCompressor, enlighten_factory, unstructured_prune,
-    vectorized_24_prune)
+    ENLightenCompressor,
+    enlighten_factory,
+    unstructured_prune,
+    vectorized_24_prune,
+)
 from neuralops.core.registry import COMPRESSOR_REGISTRY
 
 

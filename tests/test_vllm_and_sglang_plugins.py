@@ -30,14 +30,13 @@ def test_vllm_backend_and_metadata_interface():
     assert NeuralOpsvLLMAttentionBackend.get_impl_cls() is NeuralOpsvLLMImpl
     assert NeuralOpsvLLMAttentionBackend.get_metadata_cls() is NeuralOpsvLLMMetadata
 
-    shape = NeuralOpsvLLMAttentionBackend.get_kv_cache_shape(
-        num_blocks=32, block_size=16, num_kv_heads=4, head_size=64
-    )
+    shape = NeuralOpsvLLMAttentionBackend.get_kv_cache_shape(num_blocks=32, block_size=16, num_kv_heads=4, head_size=64)
     assert shape == (32, 4, 64, 64)
 
 
 def test_vllm_impl_fails_closed_until_scheduler_and_cache_contract_are_implemented():
     import warnings
+
     impl = NeuralOpsvLLMImpl(num_heads=2, head_size=16, scale=1.0 / 4.0)
     q = torch.randn(1, 1, 32)
     with pytest.raises((NotImplementedError, IntegrationNotImplementedError)):
@@ -46,6 +45,7 @@ def test_vllm_impl_fails_closed_until_scheduler_and_cache_contract_are_implement
 
 def test_vllm_model_wrapper_does_not_initialize_random_checkpoint_weights():
     import warnings
+
     class DummyConfig:
         hidden_size = 32
         d_model = 32

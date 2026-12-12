@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.flash_decode_stage2 import flash_decode_stage2
 
+
 def test_flash_decode_stage2_cpu_fallback():
     mid_out = torch.randn(2, 4, 16, 32)
     mid_lse = torch.randn(2, 4, 16)
@@ -16,11 +17,13 @@ def test_flash_decode_stage2_cpu_fallback():
     assert out.shape == (2, 4, 1, 32)
     assert not torch.isnan(out).any()
 
+
 def test_flash_decode_stage2_top_level_dispatch():
     mid_out = torch.randn(1, 2, 8, 16)
     mid_lse = torch.randn(1, 2, 8)
     out = noc.flash_decode_stage2(mid_out, mid_lse)
     assert out.shape == (1, 2, 1, 16)
+
 
 def test_flash_decode_stage2_compliance():
     base = Path("neuralops/ops/cuda/flash_decode_stage2")

@@ -170,5 +170,5 @@ def _legacy_main() -> None:
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    main()
+    #
+    _legacy_main()

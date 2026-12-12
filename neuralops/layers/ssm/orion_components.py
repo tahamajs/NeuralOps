@@ -16,6 +16,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+
 @dataclass
 class ORIONConfig:
     svd_energy: float = 0.95
@@ -194,7 +195,6 @@ class FactorisedLinear(nn.Module):
             lora_out = F.linear(F.linear(x, self.lora_A), self.lora_B) * self.lora_scaling
             out = out + lora_out
         return out
-
 
 
 __all__ = [

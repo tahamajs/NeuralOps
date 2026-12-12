@@ -10,6 +10,7 @@ Zoo mapping:
   Zoo 5: tinyllama         → tiny LlamaForCausalLM (token generation with KV cache)
   Zoo 6: llava_vlm         → synthetic multimodal nn.Module (projection surgery)
 """
+
 import os
 import pytest
 import torch
@@ -24,12 +25,14 @@ os.environ.setdefault("HF_DATASETS_OFFLINE", "1")
 # ---------------------------------------------------------------------------
 try:
     from neuralops.api import replace_attention, compress, certify
+
     _HAS_NEURALOPS_API = True
 except ImportError:
     _HAS_NEURALOPS_API = False
 
 try:
     from neuralops.models.cache import UnifiedHybridCache
+
     _HAS_CACHE = True
 except ImportError:
     _HAS_CACHE = False
@@ -39,15 +42,16 @@ except ImportError:
 # Zoo 1: bert_attention — Encoder Attention Surgery
 # ---------------------------------------------------------------------------
 
+
 def test_zoo1_bert_attention_cosformer_replacement():
     """
     Synthetic tiny BERT → replace_attention(cosformer) → forward pass.
     Verifies: output shape (2, 2), all finite values.
     """
     from transformers import BertConfig, BertForSequenceClassification
+
     cfg = BertConfig(
-        vocab_size=1000, hidden_size=128, num_hidden_layers=2,
-        num_attention_heads=4, intermediate_size=256
+        vocab_size=1000, hidden_size=128, num_hidden_layers=2, num_attention_heads=4, intermediate_size=256
     )
     model = BertForSequenceClassification(cfg)
     input_ids = torch.randint(0, 1000, (2, 32))
@@ -67,12 +71,15 @@ def test_zoo1_bert_attention_cosformer_replacement():
 
     os.makedirs("audits/wave5/w5_5_evidence", exist_ok=True)
     with open("audits/wave5/w5_5_evidence/tensor_shapes_and_memory.txt", "a") as f:
-        f.write(f"Zoo 1 bert_attention: Shape {tuple(output.logits.shape)}, Finite: {torch.isfinite(output.logits).all().item()}\n")
+        f.write(
+            f"Zoo 1 bert_attention: Shape {tuple(output.logits.shape)}, Finite: {torch.isfinite(output.logits).all().item()}\n"
+        )
 
 
 # ---------------------------------------------------------------------------
 # Zoo 2: bert_compressor — Encoder SVD Compression
 # ---------------------------------------------------------------------------
+
 
 def test_zoo2_bert_compressor_svd():
     """
@@ -80,9 +87,9 @@ def test_zoo2_bert_compressor_svd():
     Verifies: some linear layers replaced, finite logits.
     """
     from transformers import BertConfig, BertForSequenceClassification
+
     cfg = BertConfig(
-        vocab_size=1000, hidden_size=128, num_hidden_layers=2,
-        num_attention_heads=4, intermediate_size=256
+        vocab_size=1000, hidden_size=128, num_hidden_layers=2, num_attention_heads=4, intermediate_size=256
     )
     model = BertForSequenceClassification(cfg)
     input_ids = torch.randint(0, 1000, (2, 32))
@@ -102,12 +109,15 @@ def test_zoo2_bert_compressor_svd():
 
     os.makedirs("audits/wave5/w5_5_evidence", exist_ok=True)
     with open("audits/wave5/w5_5_evidence/tensor_shapes_and_memory.txt", "a") as f:
-        f.write(f"Zoo 2 bert_compressor: Shape {tuple(output.logits.shape)}, Finite: {torch.isfinite(output.logits).all().item()}\n")
+        f.write(
+            f"Zoo 2 bert_compressor: Shape {tuple(output.logits.shape)}, Finite: {torch.isfinite(output.logits).all().item()}\n"
+        )
 
 
 # ---------------------------------------------------------------------------
 # Zoo 3: qwen_attention — Decoder GQA/RoPE Attention Replacement
 # ---------------------------------------------------------------------------
+
 
 def test_zoo3_qwen_attention_gla_replacement():
     """
@@ -115,9 +125,14 @@ def test_zoo3_qwen_attention_gla_replacement():
     Verifies: output shape (2, 32, 1000), finite logits.
     """
     from transformers import LlamaConfig, LlamaForCausalLM
+
     cfg = LlamaConfig(
-        vocab_size=1000, hidden_size=128, num_hidden_layers=2,
-        num_attention_heads=4, num_key_value_heads=2, intermediate_size=256
+        vocab_size=1000,
+        hidden_size=128,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        intermediate_size=256,
     )
     model = LlamaForCausalLM(cfg)
     input_ids = torch.randint(0, 1000, (2, 32))
@@ -137,12 +152,15 @@ def test_zoo3_qwen_attention_gla_replacement():
 
     os.makedirs("audits/wave5/w5_5_evidence", exist_ok=True)
     with open("audits/wave5/w5_5_evidence/tensor_shapes_and_memory.txt", "a") as f:
-        f.write(f"Zoo 3 qwen_attention: Shape {tuple(out.logits.shape)}, Finite: {torch.isfinite(out.logits).all().item()}\n")
+        f.write(
+            f"Zoo 3 qwen_attention: Shape {tuple(out.logits.shape)}, Finite: {torch.isfinite(out.logits).all().item()}\n"
+        )
 
 
 # ---------------------------------------------------------------------------
 # Zoo 4: qwen_compressor — Decoder Projection Compression
 # ---------------------------------------------------------------------------
+
 
 def test_zoo4_qwen_compressor_kmeans():
     """
@@ -150,9 +168,14 @@ def test_zoo4_qwen_compressor_kmeans():
     Verifies: finite causal logits.
     """
     from transformers import LlamaConfig, LlamaForCausalLM
+
     cfg = LlamaConfig(
-        vocab_size=1000, hidden_size=128, num_hidden_layers=2,
-        num_attention_heads=4, num_key_value_heads=2, intermediate_size=256
+        vocab_size=1000,
+        hidden_size=128,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        intermediate_size=256,
     )
     model = LlamaForCausalLM(cfg)
     input_ids = torch.randint(0, 1000, (2, 32))
@@ -172,12 +195,15 @@ def test_zoo4_qwen_compressor_kmeans():
 
     os.makedirs("audits/wave5/w5_5_evidence", exist_ok=True)
     with open("audits/wave5/w5_5_evidence/tensor_shapes_and_memory.txt", "a") as f:
-        f.write(f"Zoo 4 qwen_compressor: Shape {tuple(out.logits.shape)}, Finite: {torch.isfinite(out.logits).all().item()}\n")
+        f.write(
+            f"Zoo 4 qwen_compressor: Shape {tuple(out.logits.shape)}, Finite: {torch.isfinite(out.logits).all().item()}\n"
+        )
 
 
 # ---------------------------------------------------------------------------
 # Zoo 5: tinyllama — Autoregressive Token Generation with KV Cache
 # ---------------------------------------------------------------------------
+
 
 def test_zoo5_tinyllama_autoregressive_generation():
     """
@@ -185,9 +211,14 @@ def test_zoo5_tinyllama_autoregressive_generation():
     Verifies: finite logits at each step, cache grows correctly.
     """
     from transformers import LlamaConfig, LlamaForCausalLM
+
     cfg = LlamaConfig(
-        vocab_size=1000, hidden_size=64, num_hidden_layers=1,
-        num_attention_heads=2, num_key_value_heads=1, intermediate_size=128
+        vocab_size=1000,
+        hidden_size=64,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        num_key_value_heads=1,
+        intermediate_size=128,
     )
     model = LlamaForCausalLM(cfg)
     model.eval()
@@ -211,15 +242,19 @@ def test_zoo5_tinyllama_autoregressive_generation():
 
     os.makedirs("audits/wave5/w5_5_evidence", exist_ok=True)
     with open("audits/wave5/w5_5_evidence/tensor_shapes_and_memory.txt", "a") as f:
-        f.write(f"Zoo 5 tinyllama: 3-step generation complete, Cache valid: {past_key_values is not None}, Finite: True\n")
+        f.write(
+            f"Zoo 5 tinyllama: 3-step generation complete, Cache valid: {past_key_values is not None}, Finite: True\n"
+        )
 
 
 # ---------------------------------------------------------------------------
 # Zoo 6: llava_vlm — Synthetic Multimodal Vision-Language Projection Surgery
 # ---------------------------------------------------------------------------
 
+
 class _SyntheticVisionEncoder(nn.Module):
     """Tiny synthetic vision encoder: (B, num_patches, vision_dim) → (B, num_patches, vision_dim)."""
+
     def __init__(self, vision_dim: int = 64):
         super().__init__()
         self.proj = nn.Linear(vision_dim, vision_dim)
@@ -230,6 +265,7 @@ class _SyntheticVisionEncoder(nn.Module):
 
 class _SyntheticMultimodalModel(nn.Module):
     """Minimal multimodal model: vision encoder → cross-modal projection → language head."""
+
     def __init__(self, vision_dim: int = 64, lang_dim: int = 128, vocab_size: int = 1000):
         super().__init__()
         self.vision_encoder = _SyntheticVisionEncoder(vision_dim)
@@ -237,10 +273,10 @@ class _SyntheticMultimodalModel(nn.Module):
         self.language_head = nn.Linear(lang_dim, vocab_size)
 
     def forward(self, pixel_values: torch.Tensor, text_hidden: torch.Tensor) -> torch.Tensor:
-        vision_feats = self.vision_encoder(pixel_values)       # (B, P, vision_dim)
-        projected = self.vision_projection(vision_feats)       # (B, P, lang_dim)
+        vision_feats = self.vision_encoder(pixel_values)  # (B, P, vision_dim)
+        projected = self.vision_projection(vision_feats)  # (B, P, lang_dim)
         combined = text_hidden + projected.mean(dim=1, keepdim=True)  # broadcast
-        return self.language_head(combined)                    # (B, T, vocab_size)
+        return self.language_head(combined)  # (B, T, vocab_size)
 
 
 def test_zoo6_llava_vlm_multimodal_projection_surgery():
@@ -253,16 +289,14 @@ def test_zoo6_llava_vlm_multimodal_projection_surgery():
     # Optionally apply low-rank surgery on vision_projection
     if _HAS_NEURALOPS_API:
         try:
-            model.vision_projection = compress(
-                model.vision_projection, method="direct_svd", ratio=0.5
-            )
+            model.vision_projection = compress(model.vision_projection, method="direct_svd", ratio=0.5)
         except (NotImplementedError, Exception) as e:
             # Surgery optional — model still runs in baseline mode
             pass
 
     model.eval()
-    pixel_values = torch.randn(2, 16, 64)   # (batch=2, num_patches=16, vision_dim=64)
-    text_hidden = torch.randn(2, 8, 128)    # (batch=2, seq_len=8, lang_dim=128)
+    pixel_values = torch.randn(2, 16, 64)  # (batch=2, num_patches=16, vision_dim=64)
+    text_hidden = torch.randn(2, 8, 128)  # (batch=2, seq_len=8, lang_dim=128)
 
     with torch.no_grad():
         logits = model(pixel_values=pixel_values, text_hidden=text_hidden)

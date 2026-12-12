@@ -57,6 +57,7 @@ def test_triton_or_pytorch_fallback_execution():
     """Verify that core kernels execute without errors on current device (GPU or CPU/MPS fallback)."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
     from neuralops.core.triton_kernels.elementwise import fused_swiglu
+
     x = torch.randn(2, 16, 64, device=device)
     gate = torch.randn(2, 16, 64, device=device)
     y = fused_swiglu(x, gate)

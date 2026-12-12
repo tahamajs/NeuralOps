@@ -22,12 +22,8 @@ def test_no_editable_git_dependency_in_lock() -> None:
     content = lock_path.read_text(encoding="utf-8")
     for line in content.splitlines():
         line = line.strip()
-        assert not line.startswith("-e git+"), (
-            f"Found editable git dependency in requirements.lock.txt: {line}"
-        )
-        assert "git+https://" not in line, (
-            f"Found git VCS dependency in requirements.lock.txt: {line}"
-        )
+        assert not line.startswith("-e git+"), f"Found editable git dependency in requirements.lock.txt: {line}"
+        assert "git+https://" not in line, f"Found git VCS dependency in requirements.lock.txt: {line}"
 
 
 def test_core_deps_present_in_requirements() -> None:
@@ -81,13 +77,9 @@ def test_manifest_in_references_exist() -> None:
                 # Expand simple file paths without wildcards
                 if "*" not in path_pattern and "?" not in path_pattern:
                     target = ROOT_DIR / path_pattern
-                    assert target.exists(), (
-                        f"MANIFEST.in line {line_idx} references non-existent path: {path_pattern}"
-                    )
+                    assert target.exists(), f"MANIFEST.in line {line_idx} references non-existent path: {path_pattern}"
         elif cmd == "graft":
             for dir_pattern in tokens[1:]:
                 if "*" not in dir_pattern and "?" not in dir_pattern:
                     target = ROOT_DIR / dir_pattern
-                    assert target.exists(), (
-                        f"MANIFEST.in line {line_idx} grafts non-existent directory: {dir_pattern}"
-                    )
+                    assert target.exists(), f"MANIFEST.in line {line_idx} grafts non-existent directory: {dir_pattern}"

@@ -16,6 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     target_script = repo_root / "academic" / "paper" / "scripts" / "generate_paper_tables.py"
@@ -24,6 +25,7 @@ def main() -> int:
         return 1
     cmd = [sys.executable, str(target_script)] + sys.argv[1:]
     return subprocess.call(cmd)
+
 
 if __name__ == "__main__":
     sys.exit(main())

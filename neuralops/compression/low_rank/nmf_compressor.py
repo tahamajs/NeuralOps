@@ -122,7 +122,9 @@ class NMFLinear(nn.Module):
             try:
                 from neuralops.ops.cuda.fused_svd_projection import fused_svd_projection
 
-                out = fused_svd_projection(x_flat, self.V.t().to(x_flat.dtype), None, self.H.t().to(x_flat.dtype), bias=b)
+                out = fused_svd_projection(
+                    x_flat, self.V.t().to(x_flat.dtype), None, self.H.t().to(x_flat.dtype), bias=b
+                )
                 dispatched = True
             except Exception as exc:
                 logger.debug("NMF CUDA fused_svd_projection fallback: %s", exc)
@@ -131,7 +133,9 @@ class NMFLinear(nn.Module):
                 try:
                     from neuralops.ops.triton.low_rank import fused_down_up_gemm_bias_triton
 
-                    out = fused_down_up_gemm_bias_triton(x_flat, self.V.to(x_flat.dtype), self.H.to(x_flat.dtype), bias=b)
+                    out = fused_down_up_gemm_bias_triton(
+                        x_flat, self.V.to(x_flat.dtype), self.H.to(x_flat.dtype), bias=b
+                    )
                     dispatched = True
                 except Exception as exc:
                     logger.debug("NMF Triton low_rank fallback: %s", exc)
@@ -524,7 +528,9 @@ class NMFCompressor(BaseCompressor):
             with torch.no_grad():
                 dev = next(self.model.parameters(), torch.tensor(0.0)).device
                 if hasattr(self.model, "config") and hasattr(self.model.config, "vocab_size"):
-                    dummy = torch.randint(0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long)
+                    dummy = torch.randint(
+                        0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long
+                    )
                     try:
                         self.model(input_ids=dummy)
                     except Exception:

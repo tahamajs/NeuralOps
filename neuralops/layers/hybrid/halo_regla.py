@@ -699,7 +699,12 @@ class HALOReGLAAttention(BaseAttention):
             next_linear_state = None
             if eff_causal:
                 linear_out, next_linear_state = self._causal_linear_attention(
-                    q, k_new_lin, v_new_lin, past_len=past_len, valid_mask=valid_kv_for_linear, linear_state=linear_state
+                    q,
+                    k_new_lin,
+                    v_new_lin,
+                    past_len=past_len,
+                    valid_mask=valid_kv_for_linear,
+                    linear_state=linear_state,
                 )
             else:
                 valid_global = valid_kv_bool[:, None, :, None].float() if valid_kv_bool is not None else None

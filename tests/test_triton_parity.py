@@ -112,7 +112,7 @@ def test_gqa_parity_and_grad(dtype):
     torch.testing.assert_close(k_d, k_f)
     torch.testing.assert_close(v_d, v_f)
 
-    loss = (k_d.sum() + v_d.sum())
+    loss = k_d.sum() + v_d.sum()
     loss.backward()
     assert k.grad is not None and v.grad is not None
     assert k.grad.shape == k.shape and v.grad.shape == v.shape
@@ -346,6 +346,7 @@ def test_fused_linear_cross_entropy_parity_and_grad(dtype):
     bias.grad.zero_()
 
     from neuralops.core.triton_kernels.fused_ce import FusedLinearCrossEntropy
+
     fused_ce = FusedLinearCrossEntropy(reduction="mean", chunk_size=4)
     loss_fused = fused_ce(x, weight, bias=bias, targets=targets)
     loss_fused.backward()
@@ -376,7 +377,7 @@ def test_fused_linear_kl_divergence_parity_and_grad(dtype):
     t_logits = F.linear(t_h, t_w, t_b)
     p_s = F.log_softmax(s_logits / temperature, dim=-1)
     p_t = F.softmax(t_logits / temperature, dim=-1)
-    loss_ref = F.kl_div(p_s, p_t, reduction="batchmean") * (temperature ** 2)
+    loss_ref = F.kl_div(p_s, p_t, reduction="batchmean") * (temperature**2)
     loss_ref.backward()
 
     s_h_grad_ref = s_h.grad.clone()
@@ -388,6 +389,7 @@ def test_fused_linear_kl_divergence_parity_and_grad(dtype):
     s_b.grad.zero_()
 
     from neuralops.core.triton_kernels.fused_kd import FusedLinearKLDivergence
+
     fused_kd = FusedLinearKLDivergence(temperature=temperature, reduction="batchmean", chunk_size=4)
     loss_fused = fused_kd(
         student_hidden=s_h,

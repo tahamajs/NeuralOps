@@ -148,7 +148,7 @@ class SpanExpandedAttention(BaseAttention):
 
         if self.expansion_span <= self.num_sink_tokens:
             raise ValueError(
-                f"expansion_span ({self.expansion_span}) must be > " f"num_sink_tokens ({self.num_sink_tokens})."
+                f"expansion_span ({self.expansion_span}) must be > num_sink_tokens ({self.num_sink_tokens})."
             )
 
         is_dec = getattr(config, "is_decoder", kwargs.get("is_decoder", False))
@@ -376,7 +376,7 @@ class SpanExpandedAttention(BaseAttention):
         missing_after = [k for k, (w, _) in extracted.items() if w is None and (k != "o" or not self.is_nested_encoder)]
         if missing_after:
             raise RuntimeError(
-                f"SpanExpandedAttention copy_weights failed: missing " f"{missing_after} from {src.__class__.__name__}."
+                f"SpanExpandedAttention copy_weights failed: missing {missing_after} from {src.__class__.__name__}."
             )
 
         target_map = {
@@ -426,7 +426,7 @@ class SpanExpandedAttention(BaseAttention):
                 fnorm = float(torch.linalg.norm(target_mod.weight.float()).item())
                 if fnorm < 1e-4:
                     logger.warning(
-                        "SpanExpandedAttention copy_weights: %s has near-zero " "norm (%.2e).",
+                        "SpanExpandedAttention copy_weights: %s has near-zero norm (%.2e).",
                         proj_key,
                         fnorm,
                     )

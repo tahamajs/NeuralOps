@@ -482,7 +482,7 @@ class TokenCompressedAttention(BaseAttention):
                 missing.append("O")
             if missing:
                 raise RuntimeError(
-                    f"TokenCompressedAttention.copy_weights: missing {missing} " f"from {type(old_attn).__name__}"
+                    f"TokenCompressedAttention.copy_weights: missing {missing} from {type(old_attn).__name__}"
                 )
 
             def _copy(target_layer: LoRALinear, w, b):
@@ -848,7 +848,7 @@ class TokenCompressedAttention(BaseAttention):
             output = self.out_lin(context)
 
         if output.shape[-1] != D:
-            raise RuntimeError(f"TokenCompressedAttention: output dim {output.shape[-1]} != " f"hidden_size {D}")
+            raise RuntimeError(f"TokenCompressedAttention: output dim {output.shape[-1]} != hidden_size {D}")
 
         attn_ret = attn if output_attentions else None
 

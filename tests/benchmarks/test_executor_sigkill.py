@@ -12,10 +12,11 @@ def test_executor_handles_sigkill(monkeypatch):
     mock_conn = MagicMock()
     mock_conn.poll.return_value = False
 
-    monkeypatch.setattr(mp, "get_context", lambda ctx: MagicMock(
-        Process=lambda **kw: mock_proc,
-        Pipe=lambda duplex: (mock_conn, MagicMock())
-    ))
+    monkeypatch.setattr(
+        mp,
+        "get_context",
+        lambda ctx: MagicMock(Process=lambda **kw: mock_proc, Pipe=lambda duplex: (mock_conn, MagicMock())),
+    )
 
     result = execute_single(
         module="baseline",

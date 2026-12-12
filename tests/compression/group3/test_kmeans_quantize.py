@@ -10,6 +10,7 @@ Unit tests for KMeansCompressor & fast_kmeans_1d (Group 3, Key 44).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 

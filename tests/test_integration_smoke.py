@@ -13,12 +13,18 @@ import torch.nn as nn
 from neuralops.compression_engine.aa_svd_compressor import AASVDCompressor
 from neuralops.core.attention_utils import inject_attention
 from neuralops.core.registry import is_module_declared_compatible
-from transformers import (BertConfig, BertForSequenceClassification,
-                          DistilBertConfig,
-                          DistilBertForSequenceClassification, GPT2Config,
-                          GPT2ForSequenceClassification, RobertaConfig,
-                          RobertaForSequenceClassification, T5Config,
-                          T5EncoderModel)
+from transformers import (
+    BertConfig,
+    BertForSequenceClassification,
+    DistilBertConfig,
+    DistilBertForSequenceClassification,
+    GPT2Config,
+    GPT2ForSequenceClassification,
+    RobertaConfig,
+    RobertaForSequenceClassification,
+    T5Config,
+    T5EncoderModel,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -30,7 +36,9 @@ class TestIntegrationSmokePerFamily:
     """Verify end-to-end forward and backward passes across model families."""
 
     def test_roberta_adaptive_svd_smoke(self):
-        cfg = RobertaConfig(num_hidden_layers=1, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100)
+        cfg = RobertaConfig(
+            num_hidden_layers=1, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100
+        )
         model = RobertaForSequenceClassification(cfg)
 
         model = inject_attention(model, "adaptive_svd", rank=8, copy_weights=True)
@@ -45,7 +53,9 @@ class TestIntegrationSmokePerFamily:
         assert len(trainable) > 0
 
     def test_bert_rpc_attention_smoke(self):
-        cfg = BertConfig(num_hidden_layers=1, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100)
+        cfg = BertConfig(
+            num_hidden_layers=1, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100
+        )
         model = BertForSequenceClassification(cfg)
 
         model = inject_attention(model, "rpc", copy_weights=True)
@@ -86,7 +96,9 @@ class TestIntegrationSmokePerFamily:
         assert torch.isfinite(out.last_hidden_state).all()
 
     def test_roberta_compressor_smoke(self):
-        cfg = RobertaConfig(num_hidden_layers=1, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100)
+        cfg = RobertaConfig(
+            num_hidden_layers=1, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100
+        )
         model = RobertaForSequenceClassification(cfg)
 
         comp = AASVDCompressor(model, rank=8)

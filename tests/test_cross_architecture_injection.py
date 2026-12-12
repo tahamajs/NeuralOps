@@ -9,6 +9,7 @@
 Exhaustive cross-architecture injection tests across DistilBERT, RoBERTa, GPT-2, and Qwen.
 Verifies forward pass shape, finite outputs, LoRA parameter trainability, and RoPE/Causal handling.
 """
+
 import unittest
 
 import torch
@@ -16,10 +17,8 @@ import torch.nn as nn
 from neuralops.attentions.asvd_attention import ASVDAttention
 from neuralops.attentions.cluster_attention import ClusterAttention
 from neuralops.attentions.factorised_matrix_state import FactorisedMatrixState
-from neuralops.attentions.gated_delta_net import (GatedDeltaNet,
-                                                  inject_gated_delta_net)
-from neuralops.attentions.hgrn2_gated_deltanet import (
-    HGRN2GatedDeltaNet, inject_hgrn2_gated_deltanet)
+from neuralops.attentions.gated_delta_net import GatedDeltaNet, inject_gated_delta_net
+from neuralops.attentions.hgrn2_gated_deltanet import HGRN2GatedDeltaNet, inject_hgrn2_gated_deltanet
 
 
 class MockMHA(nn.Module):

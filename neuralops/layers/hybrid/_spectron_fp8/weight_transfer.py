@@ -189,7 +189,7 @@ class SpectronWeightTransferMixin:
             missing.append("o")
         if missing:
             raise RuntimeError(
-                f"AegisSpectronFP8Attention.copy_weights: missing {missing} from " f"{cls_name}. Refusing random init."
+                f"AegisSpectronFP8Attention.copy_weights: missing {missing} from {cls_name}. Refusing random init."
             )
 
         for proj, target in (
@@ -228,4 +228,3 @@ class SpectronWeightTransferMixin:
             self.is_decoder = bool(old_attn.is_decoder)
         elif hasattr(old_attn, "c_attn") or "gpt" in old_attn.__class__.__name__.lower():
             self.is_decoder = True
-

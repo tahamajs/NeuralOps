@@ -39,7 +39,7 @@ def test_render_csv_and_json_export():
 
     stats = {"status": "ok", "count": 1}
     json_bytes = render_json_export(stats)
-    assert b"\"count\": 1" in json_bytes
+    assert b'"count": 1' in json_bytes
 
 
 def test_endpoints():
@@ -53,6 +53,7 @@ def test_endpoints():
     launch = launch_new_run({"rank": 16})
     assert launch["success"] is True
     assert launch["params"]["rank"] == 16
+
 
 def test_advanced_monitor_endpoints():
     """Verify new 131 Attentions, 72 Compressors, PagedKV, and Speculative Decoding APIs."""
@@ -85,6 +86,7 @@ def test_advanced_monitor_endpoints():
 
     app = create_app(project_dir)
     assert app.title == "NeuralOps Research Platform & Telemetry Monitor"
+
 
 def test_websocket_multi_client_concurrent_stress():
     """Stress test WebSocket live streaming across multiple clients with rapid ticks."""

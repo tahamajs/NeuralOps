@@ -494,6 +494,7 @@ def test_phase_028_030_checkpointed_teacher_bridge_detachment() -> None:
     Gate DoD: Peak teacher memory during backward pass is 0 bytes; all teacher representations
     report requires_grad=False.
     """
+
     class MockTeacherBlock(nn.Module):
         def __init__(self, dim: int) -> None:
             super().__init__()
@@ -563,8 +564,10 @@ def test_phase_031_micro_chunk_sequence_slicing_arbitrary_lengths() -> None:
         def forward(self, input_ids: torch.Tensor, output_hidden_states: bool = False, **kwargs: Any) -> Any:
             h = self.proj(self.emb(input_ids))
             if output_hidden_states:
+
                 class Out:
                     pass
+
                 res = Out()
                 res.hidden_states = [h]
                 res.logits = h
@@ -623,6 +626,7 @@ def test_phase_032_inter_chunk_gradient_flow_recurrent_state() -> None:
 
             class Out:
                 pass
+
             res = Out()
             res.hidden_states = [stacked]
             res.logits = logits
@@ -667,7 +671,7 @@ def test_phase_033_034_vram_polling_latency_and_purging() -> None:
         _ = get_vram_utilization()
     elapsed = (time.perf_counter() - start) / 100.0
 
-    assert elapsed < 50e-6, f"VRAM polling latency {elapsed*1e6:.2f} us exceeds bound"
+    assert elapsed < 50e-6, f"VRAM polling latency {elapsed * 1e6:.2f} us exceeds bound"
 
     # 2. Test cache purging invocation
     teacher = nn.Linear(32, 32)
@@ -737,8 +741,10 @@ def test_phase_036_composite_loss_formulator_backward() -> None:
             h = self.proj(self.emb(input_ids))
             logits = self.head(h)
             if output_hidden_states:
+
                 class Out:
                     pass
+
                 res = Out()
                 res.hidden_states = [h]
                 res.logits = logits
@@ -898,8 +904,10 @@ def test_phase_038_physical_hardware_memory_ceiling_gpu() -> None:
                 if output_hidden_states:
                     hiddens.append(h)
             if output_hidden_states:
+
                 class Out:
                     pass
+
                 res = Out()
                 res.hidden_states = hiddens
                 res.logits = h
@@ -927,7 +935,7 @@ def test_phase_038_physical_hardware_memory_ceiling_gpu() -> None:
         optimizer.step()
 
     peak_bytes = torch.cuda.max_memory_allocated()
-    peak_gb = peak_bytes / (1024 ** 3)
+    peak_gb = peak_bytes / (1024**3)
 
     assert peak_gb <= 7.6, f"Peak VRAM {peak_gb:.2f} GB exceeded 7.6 GB ceiling limit"
 
@@ -1000,9 +1008,7 @@ def test_microstep_throughput_benchmark() -> None:
         assert tokens_per_sec >= 25000.0, (
             f"Throughput {tokens_per_sec:.1f} tokens/sec below 25,000 tokens/sec gate on GPU"
         )
-        assert overhead <= 0.04 or total_time < 0.005, (
-            f"Overhead {overhead * 100:.2f}% exceeded 4% latency threshold"
-        )
+        assert overhead <= 0.04 or total_time < 0.005, f"Overhead {overhead * 100:.2f}% exceeded 4% latency threshold"
 
 
 # ==============================================================================
@@ -1082,8 +1088,10 @@ def test_phase_040_multi_level_kd_6_pillar_streaming() -> None:
             h2 = self.linear(h1)
             logits = self.head(h2)
             if output_hidden_states:
+
                 class Out:
                     pass
+
                 res = Out()
                 res.hidden_states = [h1, h2]
                 res.logits = logits
@@ -1148,6 +1156,7 @@ def test_phase_027_non_reentrant_activation_checkpointing_frozen_teacher() -> No
     """
     Gate DoD: use_reentrant=False verified; fully compatible with PyTorch 2.x autograd.
     """
+
     class MockBlock(nn.Module):
         def __init__(self, dim: int) -> None:
             super().__init__()
@@ -1193,13 +1202,13 @@ def test_phase_028_progressive_layer_activation_discarding() -> None:
         manager.record_teacher_activation(l, teacher_tensors[l])
         # Verify layer l-1 teacher activation was discarded
         if l > 0:
-            assert (l - 1) not in manager._teacher_activations, f"Layer {l-1} was not discarded"
+            assert (l - 1) not in manager._teacher_activations, f"Layer {l - 1} was not discarded"
         # Bounded cache invariant: at most 1 teacher activation cached
         assert len(manager._teacher_activations) <= 1, "Teacher activation cache exceeded O(1) bound"
 
         manager.record_student_activation(l, student_tensors[l])
         if l > 0:
-            assert (l - 1) not in manager._student_activations, f"Student layer {l-1} was not discarded"
+            assert (l - 1) not in manager._student_activations, f"Student layer {l - 1} was not discarded"
 
     # Peak active layers concurrently held is strictly bounded by constant O(1)
     assert manager.peak_active_layers <= 2, f"Peak active layers {manager.peak_active_layers} violated O(1)"
@@ -1274,8 +1283,10 @@ def test_phase_030_sliced_forward_accumulator_loop_no_memory_leak() -> None:
             h = self.proj(self.emb(x))
             logits = self.head(h)
             if output_hidden_states:
+
                 class Out:
                     pass
+
                 res = Out()
                 res.hidden_states = [h]
                 res.logits = logits
@@ -1490,8 +1501,10 @@ def test_phase_035_shadow_twin_distiller_step_and_bridge_integration() -> None:
             h = self.proj(self.emb(x))
             logits = self.head(h)
             if output_hidden_states:
+
                 class Out:
                     pass
+
                 res = Out()
                 res.hidden_states = [h]
                 res.logits = logits
@@ -1525,4 +1538,3 @@ def test_phase_035_shadow_twin_distiller_step_and_bridge_integration() -> None:
         if p.requires_grad:
             assert p.grad is not None
             assert not torch.isnan(p.grad).any()
-

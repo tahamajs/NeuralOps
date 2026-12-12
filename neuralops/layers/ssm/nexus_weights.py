@@ -16,6 +16,7 @@ import torch.nn as nn
 
 logger = logging.getLogger(__name__)
 
+
 def copy_weights(self, src: Any) -> None:
     from neuralops.core.adapters import UniversalAdapter
 
@@ -35,9 +36,7 @@ def copy_weights(self, src: Any) -> None:
             # allowed-swallow: best-effort-telemetry
             pass
 
-    if hasattr(src, "c_attn") and (
-        extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None
-    ):
+    if hasattr(src, "c_attn") and (extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None):
         weight = src.c_attn.weight.data
         bias = getattr(src.c_attn, "bias", None)
         bias_data = bias.data if bias is not None else None
@@ -61,9 +60,7 @@ def copy_weights(self, src: Any) -> None:
         b_o = getattr(src.c_proj, "bias", None)
         extracted["o"] = (w_o, b_o.data if b_o is not None else None)
 
-    if hasattr(src, "self") and (
-        extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None
-    ):
+    if hasattr(src, "self") and (extracted["q"][0] is None or extracted["k"][0] is None or extracted["v"][0] is None):
         s = src.self
         if hasattr(s, "query"):
             extracted["q"] = (s.query.weight.data, getattr(s.query, "bias", None))
@@ -178,4 +175,3 @@ def copy_weights(self, src: Any) -> None:
         self.is_decoder = bool(src.is_decoder)
         if hasattr(self, "dss_attn"):
             self.dss_attn.is_decoder = self.is_decoder
-

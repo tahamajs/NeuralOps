@@ -60,6 +60,7 @@ def test_28_automax_memory_manager_cpu_fallback():
 
 def test_28_automax_trainer_batch_invariant():
     """Verify AutoMax trainer calibrates accumulation steps to satisfy global batch size."""
+
     # Synthetic dataset
     class MiniDataset(torch.utils.data.Dataset):
         def __len__(self):

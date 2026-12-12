@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for sink attention."""
+
 import torch
 import pytest
 from neuralops.attentions.adaptive.sink_attention import SinkAttention

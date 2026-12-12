@@ -111,4 +111,3 @@ def test_neuralops_vllm_impl_forward_dispatch():
             attn_metadata=DummyMetadata(),
         )
         assert out_dispatched.shape == (B, T, D)
-

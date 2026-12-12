@@ -110,6 +110,7 @@ def test_admm_top_level_dispatch() -> None:
 def test_no_forbidden_patterns() -> None:
     """Verify absence of torch.cuda.amp, raw time.time(), etc."""
     import neuralops.ops.cuda.admm as admm_pkg
+
     autograd_mod = importlib.import_module("neuralops.ops.cuda.admm.autograd")
 
     for mod in [admm_pkg, autograd_mod]:

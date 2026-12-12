@@ -13,6 +13,7 @@ reconstructing any NeuralOps-surgeried BERT, Qwen2, TinyLlama/LLaMA, or
 LLaVA vision-language checkpoint from delta-only safetensors (or legacy
 ``pytorch_model.bin``) and frozen Hugging Face base models.
 """
+
 from __future__ import annotations
 
 import json
@@ -438,7 +439,9 @@ def _infer_surgery_spec(
         or meta.get("compression_method")
         or meta.get("compressor_key")
     )
-    pattern = cfg_dict.get("surgery_pattern") or cfg_dict.get("pattern") or meta.get("pattern") or manifest.get("pattern")
+    pattern = (
+        cfg_dict.get("surgery_pattern") or cfg_dict.get("pattern") or meta.get("pattern") or manifest.get("pattern")
+    )
     rank = cfg_dict.get("compression_rank") or cfg_dict.get("rank") or meta.get("rank") or manifest.get("rank")
     lora_rank = cfg_dict.get("lora_rank") or meta.get("lora_rank")
 
@@ -452,10 +455,7 @@ def _infer_surgery_spec(
             rank = rank or op.get("rank")
         if not comp_key and "compress" in op_name:
             comp_key = (
-                op.get("operator_key")
-                or op.get("method")
-                or op.get("compression_method")
-                or op.get("compressor")
+                op.get("operator_key") or op.get("method") or op.get("compression_method") or op.get("compressor")
             )
             rank = rank or op.get("rank")
         if lora_rank is None and "lora" in op_name:

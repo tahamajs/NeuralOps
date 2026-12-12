@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for block-sparse attention."""
+
 import torch
 import pytest
 from neuralops.core.triton_kernels.block_sparse import butterfly_mask, block_sparse_attention

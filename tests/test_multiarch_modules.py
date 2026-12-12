@@ -6,32 +6,50 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Small, dependency-light tests for the multi-architecture contract."""
+
 from types import SimpleNamespace
 
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.utils.compat import (FamilyModuleWrapper,
-                                    causal_mask_from_attention_mask,
-                                    is_decoder_projection_name,
-                                    maybe_apply_rotary, module_family_support,
-                                    repeat_kv, should_compress_linear,
-                                    wrap_for_family)
+from neuralops.utils.compat import (
+    FamilyModuleWrapper,
+    causal_mask_from_attention_mask,
+    is_decoder_projection_name,
+    maybe_apply_rotary,
+    module_family_support,
+    repeat_kv,
+    should_compress_linear,
+    wrap_for_family,
+)
 from neuralops.utils.model_family import ModelAdapter, detect_family
 from neuralops.utils.qwen_compat import QwenIncompatibleError
 
 
 def cfg(**kw):
-    base = dict(hidden_size=896, num_attention_heads=14, num_key_value_heads=2,
-                head_dim=64, num_hidden_layers=24, model_type="qwen2")
+    base = dict(
+        hidden_size=896,
+        num_attention_heads=14,
+        num_key_value_heads=2,
+        head_dim=64,
+        num_hidden_layers=24,
+        model_type="qwen2",
+    )
     base.update(kw)
     return SimpleNamespace(**base)
 
 
 def test_family_detection():
-    expected = {"distilbert": "bert", "bert": "bert", "roberta": "roberta",
-                "gpt2": "gpt", "qwen2": "qwen", "t5": "t5", "mamba": "ssm",
-                "made_up": "unknown"}
+    expected = {
+        "distilbert": "bert",
+        "bert": "bert",
+        "roberta": "roberta",
+        "gpt2": "gpt",
+        "qwen2": "qwen",
+        "t5": "t5",
+        "mamba": "ssm",
+        "made_up": "unknown",
+    }
     for model_type, family in expected.items():
         assert detect_family(SimpleNamespace(model_type=model_type)) == family
 
@@ -40,8 +58,17 @@ def test_adapter_geometry():
     q = ModelAdapter(cfg(), "qwen")
     assert (q.hidden_size, q.num_heads, q.num_key_value_heads, q.head_dim) == (896, 14, 2, 64)
     assert (q.q_proj_out, q.kv_proj_out, q.kv_repeat) == (896, 128, 7)
-    b = ModelAdapter(cfg(model_type="bert", hidden_size=768, num_attention_heads=12,
-                         num_key_value_heads=None, head_dim=64, num_hidden_layers=12), "bert")
+    b = ModelAdapter(
+        cfg(
+            model_type="bert",
+            hidden_size=768,
+            num_attention_heads=12,
+            num_key_value_heads=None,
+            head_dim=64,
+            num_hidden_layers=12,
+        ),
+        "bert",
+    )
     assert b.num_key_value_heads == 12
     assert not b.causal and b.position_embedding == "absolute"
 
@@ -108,16 +135,13 @@ def test_family_support_and_decoder_compression_targeting():
 
 
 def test_common_attention_constructors_use_config_geometry():
-    from neuralops.attentions.adaptive_sparse_attention import \
-        AdaptiveSparseAttention
-    from neuralops.attentions.adaptive_svd_attention import \
-        AdaptiveSVDAttention
+    from neuralops.attentions.adaptive_sparse_attention import AdaptiveSparseAttention
+    from neuralops.attentions.adaptive_svd_attention import AdaptiveSVDAttention
     from neuralops.attentions.asvd_attention import ASVDAttention
     from neuralops.attentions.cluster_attention import ClusterAttention
     from neuralops.attentions.flash_attention3 import FlashAttention3
 
-    classes = [FlashAttention3, ClusterAttention, AdaptiveSparseAttention,
-               AdaptiveSVDAttention, ASVDAttention]
+    classes = [FlashAttention3, ClusterAttention, AdaptiveSparseAttention, AdaptiveSVDAttention, ASVDAttention]
     for cls in classes:
         module = cls(cfg())
         q = next((getattr(module, n) for n in ("q_proj", "query", "W_q") if hasattr(module, n)), None)

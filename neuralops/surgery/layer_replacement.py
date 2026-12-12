@@ -298,7 +298,7 @@ def replace_attention_recursive(
             logger.debug("Replaced module at '%s' with %s", path, type(new_mod).__name__)
     except Exception as err:
         logger.error(
-            "Attention replacement failed mid-transplant at '%s': %s. " "Rolling back %d replaced layer(s).",
+            "Attention replacement failed mid-transplant at '%s': %s. Rolling back %d replaced layer(s).",
             path if "path" in locals() else "unknown",
             err,
             len(replaced_so_far),

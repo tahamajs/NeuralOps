@@ -193,7 +193,7 @@ class ResidualSVDAttention(BaseAttention):
             self.copy_weights(pretrained_attn)
 
         logger.info(
-            "ResSVDAttention: hidden=%d, heads=%d, head_dim=%d, is_decoder=%s, " "base_rank=%d, residual_rank=%d",
+            "ResSVDAttention: hidden=%d, heads=%d, head_dim=%d, is_decoder=%s, base_rank=%d, residual_rank=%d",
             self.hidden_size,
             self.num_heads,
             self.head_dim,
@@ -401,7 +401,7 @@ class ResidualSVDAttention(BaseAttention):
         missing_after = [k for k, (w, _) in extracted.items() if w is None and (k != "o" or not self.is_nested_encoder)]
         if missing_after:
             raise RuntimeError(
-                f"ResSVDAttention.copy_weights: missing {missing_after} " f"from {cls_name}. Refusing random init."
+                f"ResSVDAttention.copy_weights: missing {missing_after} from {cls_name}. Refusing random init."
             )
 
         if self.is_nested_encoder and extracted["o"][0] is None:

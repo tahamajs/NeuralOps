@@ -92,7 +92,7 @@ class SVDLinearRecurrentMixin:
 
         if out_t.shape[-1] != x_t.shape[-1]:
             raise RuntimeError(
-                f"SVDLinearAttention.step_recurrent: output dim " f"{out_t.shape[-1]} != input dim {x_t.shape[-1]}"
+                f"SVDLinearAttention.step_recurrent: output dim {out_t.shape[-1]} != input dim {x_t.shape[-1]}"
             )
 
         return out_t, (S_t, Z_t)

@@ -9,6 +9,7 @@
 import unittest
 import importlib
 
+
 class TestEvaluationImports(unittest.TestCase):
     def test_imports(self):
         modules = [
@@ -62,6 +63,7 @@ class TestEvaluationImports(unittest.TestCase):
             with self.subTest(legacy_module=mod):
                 m = importlib.import_module(mod)
                 self.assertIsNotNone(m)
+
 
 if __name__ == "__main__":
     unittest.main()

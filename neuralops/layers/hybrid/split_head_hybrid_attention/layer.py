@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 # Need to redefine these to make injection work or import them
 AegisConfigV5 = SplitHeadHybridConfig
 
+
 @ATTENTION_REGISTRY.register("split_head_hybrid", supports_causal=True, supports_gqa=True)
 class SplitHeadHybridAttention(BaseAttention):
     """SplitHeadHybridAttention neural operator.
@@ -102,9 +103,7 @@ class SplitHeadHybridAttention(BaseAttention):
             ),
         )
         if self.num_heads % max(1, self.num_kv_heads) != 0:
-            raise ValueError(
-                f"num_heads ({self.num_heads}) must be divisible by " f"num_kv_heads ({self.num_kv_heads})."
-            )
+            raise ValueError(f"num_heads ({self.num_heads}) must be divisible by num_kv_heads ({self.num_kv_heads}).")
         self.kv_repeat: int = max(1, self.num_heads // max(1, self.num_kv_heads))
         self.rank: int = int(kwargs.pop("rank", 192))
         self.all_head_size: int = self.num_heads * self.head_dim
@@ -340,7 +339,7 @@ class SplitHeadHybridAttention(BaseAttention):
                 norm = torch.linalg.norm(w.float()).item()
                 if norm < 1e-4:
                     logger.warning(
-                        "AegisAttention: extracted weight for '%s' has near-zero " "Frobenius norm (%.2e).",
+                        "AegisAttention: extracted weight for '%s' has near-zero Frobenius norm (%.2e).",
                         proj_key,
                         norm,
                     )
@@ -348,7 +347,7 @@ class SplitHeadHybridAttention(BaseAttention):
             norm_o = torch.linalg.norm(extracted["o"][0].float()).item()
             if norm_o < 1e-4:
                 logger.warning(
-                    "AegisAttention: extracted weight for output projection has " "near-zero Frobenius norm (%.2e).",
+                    "AegisAttention: extracted weight for output projection has near-zero Frobenius norm (%.2e).",
                     norm_o,
                 )
 
@@ -574,6 +573,7 @@ class SplitHeadHybridAttention(BaseAttention):
                 if ctx_local.is_cuda:
                     try:
                         from neuralops.ops.cuda.hybrid_local_kernel import hybrid_two_branch_blend
+
                         ctx_local = hybrid_two_branch_blend(
                             ctx_local,
                             global_mean.expand_as(ctx_local).to(ctx_local.dtype),
@@ -760,6 +760,7 @@ def inject_split_head_hybrid(
     except Exception as e:
         logger.exception("Failed to inject SplitHeadHybridAttention: %s", e)
         return None
+
 
 # Aliases for backward compatibility
 AegisAttention = SplitHeadHybridAttention

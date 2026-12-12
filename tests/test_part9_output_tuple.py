@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Part 9 Verification: Output Tuple Standardization in UniversalAttentionWrapper."""
+
 import pytest
 import torch
 import torch.nn as nn
@@ -16,6 +17,7 @@ def test_wrapper_standardizes_tensor_to_tuple():
     class RawTensorAttention(nn.Module):
         def forward(self, x):
             return x
+
     raw = RawTensorAttention()
     wrapper = UniversalAttentionWrapper(raw)
     x = torch.randn(2, 4, 16)

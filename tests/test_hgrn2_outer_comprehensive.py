@@ -10,8 +10,8 @@ from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.hgrn2_gated_outer import (HGRN2OuterBlock,
-                                              inject_hgrn2_outer)
+from neuralops.attentions.hgrn2_gated_outer import HGRN2OuterBlock, inject_hgrn2_outer
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -20,6 +20,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -27,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -41,12 +44,14 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_hgrn2_outer_basic():
     cfg = MockConfig()
     block = HGRN2OuterBlock(config=cfg, dim=64, num_heads=4)
     x = torch.randn(2, 8, 64)
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_hgrn2_outer_lora_trainable():
     cfg = MockConfig(lora_rank=8)
@@ -55,6 +60,7 @@ def test_hgrn2_outer_lora_trainable():
     assert block.q_proj.lora_A.requires_grad is True
     assert block.q_proj.lora_B.requires_grad is True
 
+
 def test_hgrn2_outer_distilbert_weight_copy():
     cfg = MockConfig()
     old_attn = DummyDistilBertAttention(64)
@@ -62,6 +68,7 @@ def test_hgrn2_outer_distilbert_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_hgrn2_outer_roberta_weight_copy():
     cfg = MockConfig()
@@ -72,6 +79,7 @@ def test_hgrn2_outer_roberta_weight_copy():
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_hgrn2_outer_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
     old_attn = DummyGPT2Attention(64)
@@ -81,8 +89,11 @@ def test_hgrn2_outer_gpt2_weight_copy():
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_hgrn2_outer_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     block = HGRN2OuterBlock(config=cfg, dim=64, num_heads=4, old_attn=old_attn)
     assert block.num_key_value_groups == 2
@@ -91,6 +102,7 @@ def test_hgrn2_outer_qwen_gqa_and_rope():
     sin = torch.randn(2, 8, 16)
     out, _ = block(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
+
 
 def test_hgrn2_outer_inject_safe():
     class DummyLayer(nn.Module):

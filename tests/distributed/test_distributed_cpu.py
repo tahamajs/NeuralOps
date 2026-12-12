@@ -116,9 +116,7 @@ def test_column_parallel_linear_cpu_single_process():
     assert torch.allclose(col_layer(x_test), dense_linear(x_test), atol=1e-5)
 
     # Without bias
-    col_layer_nobias = ColumnParallelLinear(
-        in_features, out_features, tp_size=1, tp_rank=0, bias=False
-    )
+    col_layer_nobias = ColumnParallelLinear(in_features, out_features, tp_size=1, tp_rank=0, bias=False)
     assert col_layer_nobias.bias is None
     out_nobias = col_layer_nobias(x_test)
     assert out_nobias.shape == (B, T, out_features)
@@ -131,9 +129,7 @@ def test_row_parallel_linear_cpu_single_process():
     x = torch.randn(B, T, in_features, requires_grad=True)
 
     # Input is parallel (default)
-    row_layer = RowParallelLinear(
-        in_features, out_features, tp_size=1, tp_rank=0, bias=True, input_is_parallel=True
-    )
+    row_layer = RowParallelLinear(in_features, out_features, tp_size=1, tp_rank=0, bias=True, input_is_parallel=True)
     out = row_layer(x)
     assert out.shape == (B, T, out_features)
 
@@ -199,9 +195,7 @@ def test_tensor_parallel_recurrent_attention_cpu_single_process():
     B, T, embed_dim, num_heads = 2, 4, 16, 4
     x = torch.randn(B, T, embed_dim, requires_grad=True)
 
-    tp_attn = TensorParallelRecurrentAttention(
-        embed_dim=embed_dim, num_heads=num_heads, tp_size=1, tp_rank=0
-    )
+    tp_attn = TensorParallelRecurrentAttention(embed_dim=embed_dim, num_heads=num_heads, tp_size=1, tp_rank=0)
     out, next_state = tp_attn(x, state=None)
     assert out.shape == (B, T, embed_dim)
     assert next_state.shape == (B, num_heads, embed_dim // num_heads, embed_dim // num_heads)

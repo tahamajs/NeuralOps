@@ -294,4 +294,3 @@ def test_normalize_legacy_result_dict_preserves_all_data():
     assert normalized.pre_train_steps == 1000
     assert normalized.metrics["accuracy"] == 0.92
     assert normalized.metadata.get("custom_experimental_tag") == "ablation_v3"
-

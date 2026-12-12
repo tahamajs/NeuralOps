@@ -22,6 +22,7 @@ Usage:
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -35,12 +36,14 @@ warnings.warn(
 )
 import sys
 import types
+
 if "pkg_resources" not in sys.modules:
     try:
         import pkg_resources
     except ImportError:
         try:
             import packaging
+
             _pr = types.ModuleType("pkg_resources")
             _pr.packaging = packaging
             sys.modules["pkg_resources"] = _pr

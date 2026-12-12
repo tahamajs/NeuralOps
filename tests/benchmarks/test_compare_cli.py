@@ -29,8 +29,7 @@ def test_benchmark_list_does_not_hit_cuda():
     parser = _build_parser()
     args = parser.parse_args(["benchmark", "list"])
 
-    with patch("torch.cuda.is_available", return_value=False), \
-         patch("neuralops.benchmarks.cli.handle_run") as mock_run:
+    with patch("torch.cuda.is_available", return_value=False), patch("neuralops.benchmarks.cli.handle_run") as mock_run:
         exit_code = _dispatch(args)
         assert exit_code == 0
         assert not mock_run.called, "benchmark list must not route to handle_run"
@@ -55,13 +54,19 @@ def test_compare_within_tolerance_exits_0(tmp_path):
     cand_file.write_text(json.dumps({"metrics": {"latency_ms": 10.2}, "run_id": "r2"}))
 
     parser = _build_parser()
-    args = parser.parse_args([
-        "compare",
-        "--baseline", str(base_file),
-        "--candidate", str(cand_file),
-        "--metric", "latency_ms",
-        "--max-regression-pct", "0.5",
-    ])
+    args = parser.parse_args(
+        [
+            "compare",
+            "--baseline",
+            str(base_file),
+            "--candidate",
+            str(cand_file),
+            "--metric",
+            "latency_ms",
+            "--max-regression-pct",
+            "0.5",
+        ]
+    )
     exit_code = _dispatch(args)
     assert exit_code == 0
 
@@ -74,12 +79,18 @@ def test_compare_regression_exits_4(tmp_path):
     cand_file.write_text(json.dumps({"metrics": {"latency_ms": 15.0}, "run_id": "r2"}))
 
     parser = _build_parser()
-    args = parser.parse_args([
-        "compare",
-        "--baseline", str(base_file),
-        "--candidate", str(cand_file),
-        "--metric", "latency_ms",
-        "--max-regression-pct", "0.5",
-    ])
+    args = parser.parse_args(
+        [
+            "compare",
+            "--baseline",
+            str(base_file),
+            "--candidate",
+            str(cand_file),
+            "--metric",
+            "latency_ms",
+            "--max-regression-pct",
+            "0.5",
+        ]
+    )
     exit_code = _dispatch(args)
     assert exit_code == 4

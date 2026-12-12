@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit test for Triton & PyTorch fallback single-step recurrent update kernels."""
+
 import pytest
 import torch
 from neuralops.core.triton_kernels.state_update import (

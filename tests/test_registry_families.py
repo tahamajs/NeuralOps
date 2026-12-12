@@ -25,8 +25,7 @@ def test_every_registered_class_has_family():
             assert fam is not None, f"{name} entry '{k}' has no FAMILY attribute"
             if "experimental" not in getattr(obj, "__module__", ""):
                 assert fam != "uncategorized", (
-                    f"{name} entry '{k}' in module '{getattr(obj, '__module__', '')}' "
-                    f"has FAMILY == 'uncategorized'"
+                    f"{name} entry '{k}' in module '{getattr(obj, '__module__', '')}' has FAMILY == 'uncategorized'"
                 )
 
 

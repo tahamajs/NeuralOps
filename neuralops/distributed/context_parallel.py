@@ -344,7 +344,7 @@ class RingLinearAttention(nn.Module):
 
         if self.ring_size > 1:
             if not dist.is_initialized():
-                raise RuntimeError("RingLinearAttention requires initialized torch.distributed " "for ring_size > 1")
+                raise RuntimeError("RingLinearAttention requires initialized torch.distributed for ring_size > 1")
             if dist.get_world_size(group=group) != self.ring_size:
                 raise ValueError("ring_size does not match the process-group size")
             has_trainable_parameters = any(parameter.requires_grad for parameter in self.parameters())

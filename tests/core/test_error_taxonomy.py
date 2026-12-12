@@ -188,9 +188,7 @@ def test_repository_wide_custom_exception_taxonomy() -> None:
 
             for node in ast.walk(tree):
                 if isinstance(node, ast.ClassDef):
-                    base_ids = [
-                        b.id for b in node.bases if isinstance(b, ast.Name)
-                    ] + [
+                    base_ids = [b.id for b in node.bases if isinstance(b, ast.Name)] + [
                         b.attr for b in node.bases if isinstance(b, ast.Attribute)
                     ]
                     if any(b in builtins_err for b in base_ids):

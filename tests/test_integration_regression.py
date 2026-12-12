@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """End-to-end integration and regression tests."""
+
 import pytest
 import torch
 import torch.nn as nn

@@ -18,6 +18,7 @@ Tests all 9 core properties:
 8. Backward compatibility: use_jg_svd=False runs standard adaptive ranks compression identically
 9. Opt-in JG-SVD: use_jg_svd=True initializes, accepts flags, and performs JG-weighted compression
 """
+
 import math
 import os
 import sys
@@ -27,8 +28,13 @@ import torch.nn as nn
 
 
 from neuralops.compression_engine.adaptive_ranks import (
-    AdaptiveRanksCompressor, _detect_activation_type, _gelu_derivative_sq,
-    _is_attention_qk, _silu_derivative_sq, adaptive_ranks_factory)
+    AdaptiveRanksCompressor,
+    _detect_activation_type,
+    _gelu_derivative_sq,
+    _is_attention_qk,
+    _silu_derivative_sq,
+    adaptive_ranks_factory,
+)
 
 
 def test_1_gelu_derivative_at_zero():

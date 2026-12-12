@@ -20,6 +20,7 @@ except ImportError:
     try:
         from transformers.modeling_utils import Conv1D
     except ImportError:
+
         class Conv1D(nn.Module):
             def __init__(self, nf, nx):
                 super().__init__()
@@ -27,16 +28,16 @@ except ImportError:
                 self.weight = nn.Parameter(torch.empty(nx, nf))
                 self.bias = nn.Parameter(torch.zeros(nf))
                 nn.init.normal_(self.weight, std=0.02)
+
             def forward(self, x):
                 size_out = x.size()[:-1] + (self.nf,)
                 x = torch.addmm(self.bias, x.view(-1, x.size(-1)), self.weight)
                 x = x.view(size_out)
                 return x
 
+
 from neuralops.compression_engine.aa_svd_compressor import SVDLinear
-from neuralops.compression_engine.adasvd_compressor import (AdaSVDCompressor,
-                                                            _cfg_get,
-                                                            adasvd_factory)
+from neuralops.compression_engine.adasvd_compressor import AdaSVDCompressor, _cfg_get, adasvd_factory
 from neuralops.utils.compat import get_recovery_params
 from neuralops.utils.lora import LoRALinear
 
@@ -63,6 +64,7 @@ def test_cfg_get():
 
     class DummyCfg:
         foo = 99
+
     assert _cfg_get(DummyCfg(), "foo", 42) == 99
     assert _cfg_get(DummyCfg(), "bar", 42) == 42
 
@@ -96,7 +98,9 @@ def test_lora_and_conv1d_detection_and_preservation():
     comp.compress()
 
     assert isinstance(model.query, LoRALinear), f"Expected LoRALinear, got {type(model.query)}"
-    assert isinstance(model.query.base_layer, SVDLinear), f"Expected SVDLinear in base_layer, got {type(model.query.base_layer)}"
+    assert isinstance(model.query.base_layer, SVDLinear), (
+        f"Expected SVDLinear in base_layer, got {type(model.query.base_layer)}"
+    )
     new_lora_a = getattr(model.query.lora_A, "weight", model.query.lora_A)
     assert torch.equal(new_lora_a, orig_lora_a), "LoRA weights were altered!"
 
@@ -116,11 +120,13 @@ def test_lora_and_conv1d_detection_and_preservation():
 
 def test_reconstruction_error_and_fallback():
     """Verify fallback to original layer when reconstruction error exceeds max_error."""
+
     class TwoLinearModel(nn.Module):
         def __init__(self):
             super().__init__()
             self.l1 = nn.Linear(64, 64)
             self.l2 = nn.Linear(64, 64)
+
         def forward(self, x):
             return self.l2(self.l1(x))
 
@@ -152,11 +158,13 @@ def test_als_refinement_error_monotonicity():
 
 def test_rank_floor_and_reduction_bounds():
     """Verify minimum rank floor and parameter reduction constraints."""
+
     class CustomModel(nn.Module):
         def __init__(self):
             super().__init__()
             self.tiny = nn.Linear(32, 32)
             self.wide = nn.Linear(768, 2304)
+
         def forward(self, x):
             return self.tiny(x)
 
@@ -222,11 +230,13 @@ def test_strs_rank_search():
 def test_mean_shift_absorption():
     """Verify mean-shift bias absorption centers activations and reduces reconstruction error."""
     torch.manual_seed(42)
+
     class SimpleTwoLinear(nn.Module):
         def __init__(self, in_f=64, out_f=64):
             super().__init__()
             self.l1 = nn.Linear(in_f, out_f)
             self.l2 = nn.Linear(out_f, out_f)
+
         def forward(self, x):
             return self.l2(self.l1(x))
 
@@ -263,9 +273,7 @@ def test_two_sided_als_improves_over_svd():
     recon_svd = A_svd @ B_svd
     err_svd = torch.norm(W @ X.T - recon_svd @ X.T) / torch.norm(W @ X.T)
 
-    A_als, B_als, err_als, iters = comp._two_sided_als(
-        W, 16, C_X, D_var, X_calib=X, num_iters=10
-    )
+    A_als, B_als, err_als, iters = comp._two_sided_als(W, 16, C_X, D_var, X_calib=X, num_iters=10)
 
     print(f"SVD error:  {err_svd:.6f}")
     print(f"ALS error:  {err_als:.6f}")
@@ -301,8 +309,14 @@ def test_gating_aware_d_for_ffn_lin1():
     )
     comp = AdaSVDCompressor.__new__(AdaSVDCompressor)
     comp.gelu_layer_patterns = (
-        "lin1", "intermediate", "mlp.c_fc", "dense_h_to_4h",
-        "up_proj", "gate_proj", "fc1", "w1",
+        "lin1",
+        "intermediate",
+        "mlp.c_fc",
+        "dense_h_to_4h",
+        "up_proj",
+        "gate_proj",
+        "fc1",
+        "w1",
     )
 
     assert comp._is_followed_by_gelu("ffn.lin1")

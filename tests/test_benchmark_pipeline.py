@@ -69,6 +69,7 @@ def test_03_sqlite_ledger_wal_and_schema():
 
 def test_04_gguf_integrity_roundtrip():
     from neuralops.export.exporter import export_model
+
     with tempfile.TemporaryDirectory() as tmpdir:
         model = nn.Sequential(nn.Linear(8, 8))
         out_p = Path(tmpdir) / "model.gguf"

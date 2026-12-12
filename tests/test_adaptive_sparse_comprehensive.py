@@ -11,8 +11,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.adaptive_sparse_attention import (
-    AdaptiveSparseAttention, LoRALinear, inject_adaptive_sparse)
+from neuralops.attentions.adaptive_sparse_attention import AdaptiveSparseAttention, LoRALinear, inject_adaptive_sparse
 
 
 def test_adaptive_sparse_lora_config_independence():
@@ -29,6 +28,7 @@ def test_adaptive_sparse_lora_config_independence():
     p3 = AdaptiveSparseAttention(config=cfg)
     assert p3.lora_rank == 12
     assert p3.lora_alpha == 24.0
+
 
 def test_adaptive_sparse_rotary_fallback():
     class MockRotaryEmb(nn.Module):
@@ -54,6 +54,7 @@ def test_adaptive_sparse_rotary_fallback():
     assert out.shape == (2, 8, 64)
     assert torch.isfinite(out).all()
 
+
 def test_adaptive_sparse_bidirectional_and_causal_shapes():
     x = torch.randn(2, 10, 64)
     mask = torch.ones(2, 10)
@@ -69,6 +70,7 @@ def test_adaptive_sparse_bidirectional_and_causal_shapes():
     assert out_causal.shape == (2, 10, 64)
     assert torch.isfinite(out_causal).all()
 
+
 def test_adaptive_sparse_topk_masking():
     p = AdaptiveSparseAttention(d_model=64, num_heads=4, sparsity_ratio=0.5)
     p.eval()
@@ -80,6 +82,7 @@ def test_adaptive_sparse_topk_masking():
         suppressed_frac = (attn < 0.05).float().mean().item()
         assert suppressed_frac > 0.3
         assert torch.allclose(attn.sum(dim=-1), torch.ones_like(attn.sum(dim=-1)), atol=1e-5)
+
 
 def test_adaptive_sparse_frobenius_norm_verification():
     class ZeroAttn(nn.Module):
@@ -95,6 +98,7 @@ def test_adaptive_sparse_frobenius_norm_verification():
     with pytest.raises(RuntimeError, match="norm"):
         AdaptiveSparseAttention(d_model=64, num_heads=4, pretrained_attn=old)
 
+
 def test_adaptive_sparse_fallback_on_copy_weights_failure():
     class BrokenLayer(nn.Module):
         def __init__(self):
@@ -106,6 +110,7 @@ def test_adaptive_sparse_fallback_on_copy_weights_failure():
     res = inject_adaptive_sparse(layer=layer)
     assert res is None
 
+
 def test_adaptive_sparse_lora_adapters_freezing():
     class DummyAttn(nn.Module):
         def __init__(self):
@@ -114,6 +119,7 @@ def test_adaptive_sparse_lora_adapters_freezing():
             self.k_proj = nn.Linear(64, 64)
             self.v_proj = nn.Linear(64, 64)
             self.out_proj = nn.Linear(64, 64)
+
     old = DummyAttn()
     p = AdaptiveSparseAttention(d_model=64, num_heads=4, pretrained_attn=old, lora_rank=8)
     assert not p.q_proj.weight.requires_grad
@@ -122,6 +128,7 @@ def test_adaptive_sparse_lora_adapters_freezing():
     assert not p.out_proj.weight.requires_grad
     assert p.out_proj.lora_A.requires_grad
     assert p.out_proj.lora_B.requires_grad
+
 
 def test_adaptive_sparse_injection_all_4_architectures():
     class MockAttn(nn.Module):
@@ -142,6 +149,7 @@ def test_adaptive_sparse_injection_all_4_architectures():
             self.distilbert = nn.Module()
             self.distilbert.transformer = nn.Module()
             self.distilbert.transformer.layer = nn.ModuleList([layer])
+
     d_model = DistilBertClone()
     res_d = inject_adaptive_sparse(model=d_model, lora_rank=8)
     assert res_d is not None
@@ -156,6 +164,7 @@ def test_adaptive_sparse_injection_all_4_architectures():
             self.roberta = nn.Module()
             self.roberta.encoder = nn.Module()
             self.roberta.encoder.layer = nn.ModuleList([layer])
+
     r_model = RobertaClone()
     res_r = inject_adaptive_sparse(model=r_model, lora_rank=8)
     assert res_r is not None
@@ -168,6 +177,7 @@ def test_adaptive_sparse_injection_all_4_architectures():
             layer.attn = MockAttn()
             self.transformer = nn.Module()
             self.transformer.h = nn.ModuleList([layer])
+
     g_model = GPT2Clone()
     res_g = inject_adaptive_sparse(model=g_model, lora_rank=8)
     assert res_g is not None
@@ -180,10 +190,12 @@ def test_adaptive_sparse_injection_all_4_architectures():
             layer.self_attn = MockAttn()
             self.model = nn.Module()
             self.model.layers = nn.ModuleList([layer])
+
     q_model = QwenClone()
     res_q = inject_adaptive_sparse(model=q_model, lora_rank=8)
     assert res_q is not None
     assert isinstance(q_model.model.layers[0].self_attn, AdaptiveSparseAttention)
+
 
 def test_adaptive_sparse_differentiability():
     p = AdaptiveSparseAttention(d_model=64, num_heads=4, sparsity_ratio=0.5, lora_rank=8)
@@ -197,6 +209,7 @@ def test_adaptive_sparse_differentiability():
     assert p.sparsity_logits.grad is not None
     assert torch.isfinite(p.sparsity_logits.grad).all()
 
+
 def test_adaptive_sparse_cross_attention_bypass():
     p = AdaptiveSparseAttention(d_model=64, num_heads=4, sparsity_ratio=0.8)
     p.eval()
@@ -207,6 +220,7 @@ def test_adaptive_sparse_cross_attention_bypass():
     assert attn is not None
     assert (attn > 0.0).all()
 
+
 def test_adaptive_sparse_nested_encoder_outer_dense_wrap():
     class MockDense(nn.Module):
         def __init__(self):
@@ -215,6 +229,7 @@ def test_adaptive_sparse_nested_encoder_outer_dense_wrap():
             self.bias = nn.Parameter(torch.zeros(64))
             self.in_features = 64
             self.out_features = 64
+
         def forward(self, x):
             return x
 
@@ -239,6 +254,7 @@ def test_adaptive_sparse_nested_encoder_outer_dense_wrap():
     assert isinstance(lyr.attention.output.dense, LoRALinear)
     assert lyr.attention.output.dense.lora_A is not None
     assert lyr.attention.output.dense.lora_A.requires_grad
+
 
 def test_lora_linear_no_output_scale_double_application():
     layer = LoRALinear(64, 64, lora_rank=8)

@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for offline causal LM and VLM teacher representation caching."""
+
 from __future__ import annotations
 
 import contextlib
@@ -164,7 +165,9 @@ class _DummyCausalLM(nn.Module):
         if labels is not None:
             shift_logits = logits[:, :-1, :].contiguous()
             shift_labels = labels[:, 1:].contiguous()
-            loss = F.cross_entropy(shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1), ignore_index=-100)
+            loss = F.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1), ignore_index=-100
+            )
         return types.SimpleNamespace(
             logits=logits,
             loss=loss,
@@ -196,7 +199,9 @@ class _DummyVLM(nn.Module):
         use_cache: bool = False,
     ):
         if pixel_values is not None:
-            _ = self.multi_modal_projector(self.vision_tower(pixel_values.to(self.vision_tower.weight.dtype)).mean(dim=(-2, -1)))
+            _ = self.multi_modal_projector(
+                self.vision_tower(pixel_values.to(self.vision_tower.weight.dtype)).mean(dim=(-2, -1))
+            )
         return self.language_model(
             input_ids=input_ids,
             attention_mask=attention_mask,
@@ -241,7 +246,10 @@ def test_layer_selection_and_path_resolution(tmp_path: Path) -> None:
 
     assert resolve_teacher_cache_path("none", tmp_path, "Qwen/Qwen2.5-0.5B", "qwen_causal", 512, 256, 64) is None
     explicit = tmp_path / "custom.pt"
-    assert resolve_teacher_cache_path(str(explicit), tmp_path, "Qwen/Qwen2.5-0.5B", "qwen_causal", 512, 256, 64) == explicit
+    assert (
+        resolve_teacher_cache_path(str(explicit), tmp_path, "Qwen/Qwen2.5-0.5B", "qwen_causal", 512, 256, 64)
+        == explicit
+    )
     auto = resolve_teacher_cache_path("auto", tmp_path, "Qwen/Qwen2.5-0.5B", "qwen_causal", 512, 256, 64)
     assert auto is not None
     assert str(auto).endswith(".pt")
@@ -307,7 +315,9 @@ def test_causal_teacher_cache_roundtrip_and_zero_teacher_distillation(tmp_path: 
         batch_size=4,
     )
     assert reloaded["layer_indices"] == [3, 5]
-    assert try_load_causal_teacher_cache(cache_path, model_id="dummy/qwen", seq_len=12, num_samples=6, topk=8) is not None
+    assert (
+        try_load_causal_teacher_cache(cache_path, model_id="dummy/qwen", seq_len=12, num_samples=6, topk=8) is not None
+    )
 
     # Verify student distillation step using CachedCausalDataset + compute_topk_sparse_kd_loss_from_cache
     ds = CachedCausalDataset(reloaded)
@@ -316,15 +326,22 @@ def test_causal_teacher_cache_roundtrip_and_zero_teacher_distillation(tmp_path: 
     batch = next(iter(loader))
 
     student_probe = _DummyCausalLM(vocab_size=32, dim=16, num_layers=6)
-    s_out = student_probe(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"], output_hidden_states=True)
-    kd_loss = compute_topk_sparse_kd_loss_from_cache(s_out.logits, batch["teacher_topk_vals"], batch["teacher_topk_idx"])
+    s_out = student_probe(
+        input_ids=batch["input_ids"], attention_mask=batch["attention_mask"], output_hidden_states=True
+    )
+    kd_loss = compute_topk_sparse_kd_loss_from_cache(
+        s_out.logits, batch["teacher_topk_vals"], batch["teacher_topk_idx"]
+    )
     assert torch.isfinite(kd_loss) and kd_loss.item() >= 0.0
     kd_loss.backward()
     assert any(p.grad is not None and torch.isfinite(p.grad).all() for p in student_probe.parameters())
 
     # End-to-end train_single_qwen_attention with teacher_model=None and teacher_cache=reloaded
     out_dir = tmp_path / "qwen_student_out"
-    with patch("scripts.benchmarks.qwen_zoo_train_mix.AutoModelForCausalLM.from_pretrained", return_value=_DummyCausalLM(32, 16, 6)):
+    with patch(
+        "scripts.benchmarks.qwen_zoo_train_mix.AutoModelForCausalLM.from_pretrained",
+        return_value=_DummyCausalLM(32, 16, 6),
+    ):
         res = train_single_qwen_attention(
             attn_key="linear_attention",
             teacher_model=None,

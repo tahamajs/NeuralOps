@@ -12,12 +12,14 @@ import torch
 import torch.nn as nn
 from neuralops.attentions.cosformer import CosformerAttention, inject_cosformer
 
+
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.query = nn.Linear(dim, dim)
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
+
 
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
@@ -26,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -40,6 +44,7 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_cosformer_init_and_forward_basic():
     cfg = MockConfig()
     attn = CosformerAttention(config=cfg)
@@ -47,11 +52,13 @@ def test_cosformer_init_and_forward_basic():
     out, weights = attn(x, output_attentions=True)
     assert out.shape == (2, 8, 64)
 
+
 def test_cosformer_none_config():
     attn = CosformerAttention(config=None, hidden_size=64, num_attention_heads=4, lora_rank=4)
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_cosformer_distilbert_weight_copy():
     cfg = MockConfig()
@@ -62,6 +69,7 @@ def test_cosformer_distilbert_weight_copy():
     assert not attn.q_lin.weight.requires_grad
     assert attn.q_lin.lora_A.requires_grad
 
+
 def test_cosformer_roberta_weight_copy():
     cfg = MockConfig()
     old_attn = DummyRobertaAttention(64)
@@ -71,6 +79,7 @@ def test_cosformer_roberta_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_cosformer_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -83,8 +92,11 @@ def test_cosformer_gpt2_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_cosformer_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = CosformerAttention(config=cfg, old_attn=old_attn)
     assert attn.kv_repeat == 2
@@ -93,6 +105,7 @@ def test_cosformer_qwen_gqa_and_rope():
     sin = torch.randn(2, 1, 8, 16)
     out, _ = attn(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
+
 
 def test_cosformer_inject_safe():
     class DummyLayer(nn.Module):
@@ -108,6 +121,7 @@ def test_cosformer_inject_safe():
     out, _ = layer.attention(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_cosformer_num_kv_heads_and_head_dim_fallback():
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = CosformerAttention(config=None, old_attn=old_attn, hidden_size=64, num_heads=4)
@@ -115,11 +129,13 @@ def test_cosformer_num_kv_heads_and_head_dim_fallback():
     assert attn.head_dim == 16
     assert attn.kv_repeat == 2
 
+
 def test_cosformer_rope_fallback_probing():
     class DummyRotary(nn.Module):
         def __init__(self, d=16):
             super().__init__()
             self.d = d
+
         def forward(self, q, seq_len=None):
             assert q.shape[-1] == self.d
             cos = torch.ones(q.shape[0], 1, q.shape[2], self.d)

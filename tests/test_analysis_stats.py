@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for statistical correction and hypothesis testing utilities."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -108,12 +109,14 @@ class TestHypothesisTests:
         assert len(res) > 0
 
     def test_run_full_statistical_analysis(self):
-        scores = np.array([
-            [0.85, 0.82, 0.80],
-            [0.86, 0.83, 0.81],
-            [0.84, 0.81, 0.79],
-            [0.87, 0.84, 0.82],
-        ])
+        scores = np.array(
+            [
+                [0.85, 0.82, 0.80],
+                [0.86, 0.83, 0.81],
+                [0.84, 0.81, 0.79],
+                [0.87, 0.84, 0.82],
+            ]
+        )
         names = ["model_a", "model_b", "model_c"]
         res = run_full_statistical_analysis(scores, algorithm_names=names)
         assert res is not None

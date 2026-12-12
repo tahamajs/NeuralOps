@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Comprehensive tests for modular surgical delta IO, universal Hub loader, and zoo routing."""
+
 from __future__ import annotations
 
 import json
@@ -103,9 +104,7 @@ class _MockCausalLM(nn.Module):
         )
         self.model = nn.Module()
         self.model.embed_tokens = nn.Embedding(64, dim)
-        self.model.layers = nn.ModuleList(
-            [_MockDecoderLayer(dim, num_heads, num_kv_heads) for _ in range(num_layers)]
-        )
+        self.model.layers = nn.ModuleList([_MockDecoderLayer(dim, num_heads, num_kv_heads) for _ in range(num_layers)])
         self.lm_head = nn.Linear(dim, 64, bias=False)
 
     def forward(self, input_ids: torch.Tensor) -> SimpleNamespace:
@@ -442,7 +441,12 @@ def test_load_surgeried_model_bert_attention_and_compressed_lora(tmp_path: Path)
         attn_dir,
         base_model_id="google-bert/bert-base-uncased",
         surgeried_prefixes=["bert.encoder.layer.0.attention", "bert.encoder.layer.1.attention"],
-        trained_param_names=["classifier.weight", "classifier.bias", "bert.pooler.dense.weight", "bert.pooler.dense.bias"],
+        trained_param_names=[
+            "classifier.weight",
+            "classifier.bias",
+            "bert.pooler.dense.weight",
+            "bert.pooler.dense.bias",
+        ],
         operations=[{"component_type": "attention", "operator_key": "alibi", "pattern": "all"}],
         half_precision=False,
     )

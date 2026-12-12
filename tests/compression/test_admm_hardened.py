@@ -25,8 +25,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
-from neuralops.compression_engine.admm_compressor import (ADMMCompressor,
-                                                          admm_factory)
+from neuralops.compression_engine.admm_compressor import ADMMCompressor, admm_factory
 from neuralops.utils.compat import get_recovery_params
 
 
@@ -72,24 +71,27 @@ class ToyTransformer(nn.Module):
 
     def __init__(self):
         super().__init__()
-        self.attn = nn.ModuleDict({
-            "q_proj": nn.Linear(64, 64),
-            "k_proj": nn.Linear(64, 64),
-            "v_proj": MockLoRALinear(nn.Linear(64, 64), r=8),
-            "c_attn": MockLoRALinear(MockConv1D(64, 192), r=8),
-            "o_proj": MockConv1D(64, 64),
-        })
-        self.mlp = nn.ModuleDict({
-            "gate_proj": nn.Linear(64, 128),
-            "up_proj": nn.Linear(64, 128),
-            "down_proj": nn.Linear(128, 64),
-            "c_fc": MockConv1D(64, 128),
-        })
+        self.attn = nn.ModuleDict(
+            {
+                "q_proj": nn.Linear(64, 64),
+                "k_proj": nn.Linear(64, 64),
+                "v_proj": MockLoRALinear(nn.Linear(64, 64), r=8),
+                "c_attn": MockLoRALinear(MockConv1D(64, 192), r=8),
+                "o_proj": MockConv1D(64, 64),
+            }
+        )
+        self.mlp = nn.ModuleDict(
+            {
+                "gate_proj": nn.Linear(64, 128),
+                "up_proj": nn.Linear(64, 128),
+                "down_proj": nn.Linear(128, 64),
+                "c_fc": MockConv1D(64, 128),
+            }
+        )
         self.classifier = nn.Linear(64, 2)
 
 
 class TestADMMHardened(unittest.TestCase):
-
     def setUp(self):
         torch.manual_seed(42)
 
@@ -233,7 +235,9 @@ class TestADMMHardened(unittest.TestCase):
         for name in compressor.fallback_layers:
             mod = dict(compressed_model.named_modules())[name]
             for p in mod.parameters():
-                self.assertNotIn(id(p), recovery_param_ids, f"Parameter in fallback layer {name} was included in recovery!")
+                self.assertNotIn(
+                    id(p), recovery_param_ids, f"Parameter in fallback layer {name} was included in recovery!"
+                )
 
 
 if __name__ == "__main__":

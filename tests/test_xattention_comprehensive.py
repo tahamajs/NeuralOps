@@ -11,10 +11,13 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.xattention import (LoRALinear, XAttention,
-                                             _rotate_half,
-                                             apply_rotary_pos_emb,
-                                             inject_xattention)
+from neuralops.attentions.xattention import (
+    LoRALinear,
+    XAttention,
+    _rotate_half,
+    apply_rotary_pos_emb,
+    inject_xattention,
+)
 
 
 def make_config(hidden_size=64, num_heads=4, is_decoder=False, model_type="bert", block_size=4, sparsity=0.5):
@@ -59,7 +62,7 @@ def test_block_sparse_routing():
     assert attn_weights.shape == (B, 4, L, L)
     assert not torch.isnan(out).any()
 
-    zero_weights = (attn_weights < 1e-6)
+    zero_weights = attn_weights < 1e-6
     assert zero_weights.any(), "Block sparsity failed: no weights were masked to zero"
 
 

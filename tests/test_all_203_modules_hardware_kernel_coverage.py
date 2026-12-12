@@ -37,13 +37,9 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 ATTENTION_REGISTRY._load_all()
 COMPRESSOR_REGISTRY._load_all()
 
-ALL_131_ATTENTION_KEYS = sorted(
-    list(set(list(ATTENTION_REGISTRY.keys()) + list(ATTENTION_REGISTRY._dict.keys())))
-)
+ALL_131_ATTENTION_KEYS = sorted(list(set(list(ATTENTION_REGISTRY.keys()) + list(ATTENTION_REGISTRY._dict.keys()))))
 
-ALL_72_COMPRESSOR_KEYS = sorted(
-    list(set(list(COMPRESSOR_REGISTRY.keys()) + list(COMPRESSOR_REGISTRY._dict.keys())))
-)
+ALL_72_COMPRESSOR_KEYS = sorted(list(set(list(COMPRESSOR_REGISTRY.keys()) + list(COMPRESSOR_REGISTRY._dict.keys()))))
 
 
 class MockTransformerModel(nn.Module):
@@ -205,10 +201,17 @@ def test_attention_hardware_kernel_forward_and_gradient(attn_key: str):
         assert torch.isfinite(x.grad).all(), f"Attention {attn_key} produced NaN/Inf in input gradients."
 
 
-@pytest.mark.parametrize("attn_key", [
-    k for k in ALL_131_ATTENTION_KEYS
-    if any(tag in k for tag in ("linear", "gdn", "gla", "mamba", "ssm", "cosformer", "triton", "sparse", "hgrn2", "retnet"))
-])
+@pytest.mark.parametrize(
+    "attn_key",
+    [
+        k
+        for k in ALL_131_ATTENTION_KEYS
+        if any(
+            tag in k
+            for tag in ("linear", "gdn", "gla", "mamba", "ssm", "cosformer", "triton", "sparse", "hgrn2", "retnet")
+        )
+    ],
+)
 def test_attention_triton_hardware_parity(attn_key: str):
     """Verifies numerical parity between Triton JIT / CUDA C++ kernel and PyTorch fallback."""
     if not torch.cuda.is_available():

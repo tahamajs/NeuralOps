@@ -9,16 +9,19 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.fp8_compressor import fp8_compressor_compress
 
+
 def test_fp8_compressor_cpu_fallback():
     W = torch.randn(64, 64)
     out = fp8_compressor_compress(W)
     assert out.shape == W.shape
     assert not torch.isnan(out).any()
 
+
 def test_fp8_compressor_top_level_dispatch():
     W = torch.randn(32, 32)
     out = noc.fp8_compressor(W)
     assert out.shape == W.shape
+
 
 def test_fp8_compressor_compliance():
     base = Path("neuralops/ops/cuda/fp8_compressor")

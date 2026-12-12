@@ -51,6 +51,7 @@ def test_dataset_metadata_eval_size():
 
 def test_direct_svd_parameter_reduction():
     """Bug 3: Verify DirectSVD reduces parameter count and compresses layers."""
+
     class SimpleToyModel(nn.Module):
         def __init__(self):
             super().__init__()

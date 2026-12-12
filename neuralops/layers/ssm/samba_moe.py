@@ -83,9 +83,7 @@ class MinimalMoEFallback(nn.Module):
 
                     exp_outputs = [exp(x_c) for exp in self.experts]
                     stacked = torch.stack(exp_outputs, dim=-2)
-                    return fused_topk_sparse_route_and_combine_triton(
-                        stacked, l_c, top_k=min(2, self.n_experts)
-                    )
+                    return fused_topk_sparse_route_and_combine_triton(stacked, l_c, top_k=min(2, self.n_experts))
                 except Exception as e:
                     logger.debug("Triton samba_moe kernel failed, falling back: %s", e)
             out_c = torch.zeros_like(x_c)
@@ -314,9 +312,7 @@ class SambaMoEBlock(BaseAttention):
                 ).to(device=hidden_states.device, dtype=hidden_states.dtype)
 
             enc_mask = (
-                encoder_attention_mask
-                if encoder_attention_mask is not None
-                else kwargs.get("encoder_attention_mask")
+                encoder_attention_mask if encoder_attention_mask is not None else kwargs.get("encoder_attention_mask")
             )
             cross_out = self.cross_attn_bridge(
                 hidden_states,

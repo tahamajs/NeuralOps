@@ -476,7 +476,7 @@ class LinformerAttention(BaseAttention):
         missing_after = [k for k, (w, _) in extracted.items() if w is None and (k != "o" or not self.is_nested_encoder)]
         if missing_after:
             raise RuntimeError(
-                f"LinformerAttention.copy_weights: missing mandatory projections " f"{missing_after} from {cls_name}."
+                f"LinformerAttention.copy_weights: missing mandatory projections {missing_after} from {cls_name}."
             )
 
         def _orient(w, in_dim):

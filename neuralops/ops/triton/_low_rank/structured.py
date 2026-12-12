@@ -99,6 +99,7 @@ if HAS_TRITON and tl is not None:
 else:
     _int4_lut_dequant_gemm_kernel = None
 
+
 def fused_int4_lut_dequant_matmul_triton(
     x: torch.Tensor,
     qweight: torch.Tensor,
@@ -279,6 +280,7 @@ if HAS_TRITON and tl is not None:
 else:
     _roast_hashed_gemm_kernel = None
     _kronecker_fused_gemm_kernel = None
+
 
 def fused_roast_hashed_gather_gemm_pytorch(
     x: torch.Tensor,
@@ -705,7 +707,6 @@ if HAS_TRITON:
 
         out_ptrs = Out_ptr + (offs_m[:, None] * stride_out_m + offs_n[None, :] * stride_out_k)
         tl.store(out_ptrs, out_val, mask=w_mask)
-
 
 
 else:

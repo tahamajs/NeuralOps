@@ -54,7 +54,7 @@ def test_cosformer_long_seq_extreme_fp16():
     attn.eval()
 
     B, N, D = 1, 2048, 64
-    x = (torch.randn(B, N, D, device=device) * 5.0)
+    x = torch.randn(B, N, D, device=device) * 5.0
 
     if device_type == "cuda":
         x = x.half()

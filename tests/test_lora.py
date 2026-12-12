@@ -13,9 +13,13 @@ import tempfile
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.utils.lora import (LoRALinear, apply_lora,
-                                  get_lora_trainable_parameters,
-                                  load_lora_weights, save_lora_weights)
+from neuralops.utils.lora import (
+    LoRALinear,
+    apply_lora,
+    get_lora_trainable_parameters,
+    load_lora_weights,
+    save_lora_weights,
+)
 
 
 class TestLoRALinear:
@@ -170,6 +174,7 @@ class TestLoRACompressorIntegration:
                 super().__init__()
                 self.U = nn.Parameter(torch.randn(out_features, rank))
                 self.V = nn.Parameter(torch.randn(rank, in_features))
+
             def forward(self, x):
                 return x @ self.V.t() @ self.U.t()
 
@@ -190,6 +195,7 @@ class TestLoRACompressorIntegration:
 
     def test_recovery_parameter_selection_precision(self):
         """Verify targeted recovery parameter selection freezes backbone & norms while enabling LoRA & head."""
+
         class MockRecoverableModel(nn.Module):
             def __init__(self):
                 super().__init__()

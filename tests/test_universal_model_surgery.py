@@ -83,6 +83,7 @@ def test_arch1_bidirectional_encoder_bert():
     assert out.last_hidden_state.shape == (2, 16, 64)
 
     from neuralops.attentions.linear.cosformer import CosformerAttention
+
     cosformer = CosformerAttention(hidden_size=64, num_heads=4)
     bidir_cosformer = BiDirectionalScanWrapper(cosformer)
     x = torch.randn(2, 16, 64)
@@ -125,6 +126,7 @@ def test_arch3_modern_gqa_rope_decoder():
     Architecture 3: Modern GQA + RoPE causal decoder.
     Verifies that asymmetric GQA projections and external RoPE embeddings are handled smoothly.
     """
+
     class MockLlamaSelfAttention(nn.Module):
         def __init__(self, embed_dim=64, num_heads=4, num_kv_heads=2):
             super().__init__()
@@ -164,6 +166,7 @@ def test_arch3_modern_gqa_rope_decoder():
         def __init__(self, embed_dim=64, n_layers=2):
             super().__init__()
             from types import SimpleNamespace
+
             self.config = SimpleNamespace(
                 hidden_size=embed_dim,
                 num_attention_heads=4,
@@ -209,6 +212,7 @@ def test_arch4_vit_fused_qkv():
     Architecture 4: Vision Transformer (ViT / DiT) with fused QKV linear projections.
     Verifies that fused qkv parameter chunking, weight transfer, and forward passes run flawlessly.
     """
+
     class MockViTBlock(nn.Module):
         def __init__(self, embed_dim=64, num_heads=4):
             super().__init__()
@@ -253,6 +257,7 @@ def test_arch5_custom_cross_attention_and_shadow_twin():
     Architecture 5: Custom nn.Module with asymmetric Cross-Attention (T_q != T_kv)
     and Shadow Twin distillation lifecycle.
     """
+
     class MockCrossAttentionModule(nn.Module):
         def __init__(self, d=64):
             super().__init__()
@@ -267,7 +272,7 @@ def test_arch5_custom_cross_attention_and_shadow_twin():
             q = self.q_proj(q_x)
             k = self.k_proj(kv_x)
             v = self.v_proj(kv_x)
-            scores = torch.bmm(q, k.transpose(1, 2)) * (1.0 / (64 ** 0.5))
+            scores = torch.bmm(q, k.transpose(1, 2)) * (1.0 / (64**0.5))
             weights = torch.softmax(scores, dim=-1)
             context = torch.bmm(weights, v)
             return self.o_proj(context)
@@ -285,6 +290,7 @@ def test_arch5_custom_cross_attention_and_shadow_twin():
     spec = specs[0]
 
     from neuralops.attentions.linear.cosformer import CosformerAttention
+
     student_attn = CosformerAttention(hidden_size=64, num_heads=4)
 
     bridge = UniversalAttentionBridge(
@@ -314,23 +320,31 @@ def test_arch5_custom_cross_attention_and_shadow_twin():
 
 def test_replace_attention_in_moduledict():
     """Verify replace_attention works seamlessly when layers are inside an nn.ModuleDict container."""
+
     class ModelWithModuleDict(nn.Module):
         def __init__(self):
             super().__init__()
-            self.layers = nn.ModuleDict({
-                "layer_0": nn.ModuleDict({
-                    "self_attn": nn.MultiheadAttention(embed_dim=64, num_heads=4),
-                }),
-                "layer_1": nn.ModuleDict({
-                    "self_attn": nn.MultiheadAttention(embed_dim=64, num_heads=4),
-                }),
-            })
+            self.layers = nn.ModuleDict(
+                {
+                    "layer_0": nn.ModuleDict(
+                        {
+                            "self_attn": nn.MultiheadAttention(embed_dim=64, num_heads=4),
+                        }
+                    ),
+                    "layer_1": nn.ModuleDict(
+                        {
+                            "self_attn": nn.MultiheadAttention(embed_dim=64, num_heads=4),
+                        }
+                    ),
+                }
+            )
 
         def forward(self, x):
             return x
 
     model = ModelWithModuleDict()
     from neuralops.surgery.layer_replacement import _set_nested_module
+
     new_attn = nn.Linear(64, 64)
     # Test intermediate and leaf setting on ModuleDict
     _set_nested_module(model, "layers.layer_0.self_attn", new_attn)

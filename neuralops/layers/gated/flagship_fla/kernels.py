@@ -1,6 +1,7 @@
 import torch
 import torch.nn.functional as F
 
+
 def gdn2_recurrent_step(
     S: torch.Tensor,
     q_t: torch.Tensor,
@@ -25,6 +26,7 @@ def gdn2_recurrent_step(
     qt_norm = F.normalize(q_t, p=2, dim=-1, eps=1e-6)
     y_t = torch.matmul(qt_norm, S_next)
     return y_t, S_next
+
 
 def gdn2_chunk_scan(
     q: torch.Tensor,
@@ -115,6 +117,7 @@ def gdn2_chunk_scan(
         fmax = torch.finfo(dtype).max * 0.5
         y = y.clamp(min=-fmax, max=fmax)
     return y.to(dtype), S.to(dtype)
+
 
 def householder_reflection(
     v: torch.Tensor,

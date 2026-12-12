@@ -50,9 +50,9 @@ def test_pytest_markers_complete() -> None:
         assert any(m.startswith(em) for m in markers), f"Marker '{em}' missing from pyproject.toml markers: {markers}"
 
     # Verify slow threshold is 10s (winning value from pytest.ini)
-    assert any(
-        "10s" in m or "10 seconds" in m for m in markers if m.startswith("slow")
-    ), f"slow marker threshold is not 10s in pyproject.toml: {marker_str}"
+    assert any("10s" in m or "10 seconds" in m for m in markers if m.startswith("slow")), (
+        f"slow marker threshold is not 10s in pyproject.toml: {marker_str}"
+    )
 
     # Verify addopts
     addopts = pytest_opts.get("addopts", "")
@@ -97,9 +97,9 @@ def test_ci_runs_full_suite_or_documented_subset() -> None:
             if "pytest" in run_cmd:
                 test_commands.append(run_cmd)
 
-    assert any(
-        "pytest tests/" in cmd for cmd in test_commands
-    ), f"No CI job found running full suite or documented subset with 'pytest tests/': {test_commands}"
+    assert any("pytest tests/" in cmd for cmd in test_commands), (
+        f"No CI job found running full suite or documented subset with 'pytest tests/': {test_commands}"
+    )
 
 
 def test_pre_commit_config_exists_and_pins_tools() -> None:
@@ -154,9 +154,9 @@ def test_mypy_target_within_supported_range() -> None:
 
     # Minimum supported version is 3.10, CI maximum is 3.12
     valid_versions = {"3.10", "3.11", "3.12"}
-    assert (
-        mypy_version in valid_versions
-    ), f"mypy python_version '{mypy_version}' is outside supported range {valid_versions}"
+    assert mypy_version in valid_versions, (
+        f"mypy python_version '{mypy_version}' is outside supported range {valid_versions}"
+    )
 
 
 def test_gitignore_does_not_ignore_tracked_docs() -> None:
@@ -191,7 +191,6 @@ def test_gitignore_does_not_ignore_tracked_docs() -> None:
     assert res.returncode != 0, "docs/API_REFERENCE.md is incorrectly ignored by git"
 
 
-
 def test_ci_prevents_bytecode_accumulation() -> None:
     """Verify that CI workflow sets PYTHONDONTWRITEBYTECODE=1 to prevent bytecode pollution (F-16)."""
     ci_yaml_path = ROOT_DIR / ".github" / "workflows" / "ci.yml"
@@ -213,12 +212,8 @@ def test_no_hardcoded_user_paths_in_readme() -> None:
         # Exclude official github.com contributor URLs
         if "github.com" in line:
             continue
-        assert "/home/tahamajlesi" not in line, (
-            f"Hardcoded HPC path found in README.md line {idx}: {line}"
-        )
-        assert "/Users/tahamajs" not in line, (
-            f"Hardcoded macOS user path found in README.md line {idx}: {line}"
-        )
+        assert "/home/tahamajlesi" not in line, f"Hardcoded HPC path found in README.md line {idx}: {line}"
+        assert "/Users/tahamajs" not in line, f"Hardcoded macOS user path found in README.md line {idx}: {line}"
 
 
 def test_no_bare_except_pass_in_layers_compression() -> None:

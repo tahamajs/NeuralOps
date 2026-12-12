@@ -537,14 +537,20 @@ class EATBlock(BaseAttention):
                 if key in ("k", "v") and w.size(0) < target.weight.size(0) and target.weight.size(0) % w.size(0) == 0:
                     exp_factor = target.weight.size(0) // w.size(0)
                     w = w.repeat_interleave(exp_factor, dim=0)
-                    if b is not None and getattr(target, "bias", None) is not None and target.bias.numel() % b.numel() == 0:
+                    if (
+                        b is not None
+                        and getattr(target, "bias", None) is not None
+                        and target.bias.numel() % b.numel() == 0
+                    ):
                         b = b.repeat_interleave(target.bias.numel() // b.numel())
 
                 out_d = min(target.weight.size(0), w.size(0))
                 in_d = min(target.weight.size(1), w.size(1))
                 with torch.no_grad():
                     target.weight.data.zero_()
-                    target.weight.data[:out_d, :in_d].copy_(w[:out_d, :in_d].to(target.weight.device, target.weight.dtype))
+                    target.weight.data[:out_d, :in_d].copy_(
+                        w[:out_d, :in_d].to(target.weight.device, target.weight.dtype)
+                    )
 
                     if b is not None and target.bias is not None:
                         mb = min(target.bias.numel(), b.numel())
@@ -646,8 +652,10 @@ class EATBlock(BaseAttention):
                 k = repeat_kv(k, rep)[:, : q.shape[1], :, :]
                 v = repeat_kv(v, rep)[:, : q.shape[1], :, :]
 
-        eff_mask = encoder_attention_mask if is_cross else (
-            attention_mask if attention_mask is not None else kwargs.get("mask", kwargs.get("attention_mask"))
+        eff_mask = (
+            encoder_attention_mask
+            if is_cross
+            else (attention_mask if attention_mask is not None else kwargs.get("mask", kwargs.get("attention_mask")))
         )
         is_causal_mask = False
         if eff_mask is not None and eff_mask.dim() == 4 and eff_mask.shape[-1] > 1:

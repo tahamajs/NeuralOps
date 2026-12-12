@@ -14,6 +14,7 @@ PPL = exp(mean_cross_entropy_loss_over_all_tokens).
 Output JSON: {"ppl_vanilla_bert": float, "loss": float, "num_batches": int,
               "num_tokens": int, "timestamp": str, "model": str, "dataset": str}
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,8 +34,10 @@ from torch.utils.data import DataLoader
 # PyTorch 1.12 compatibility with modern HuggingFace Accelerate
 try:
     _orig_named_parameters = nn.Module.named_parameters
+
     def _compat_named_parameters(self, prefix="", recurse=True, remove_duplicate=True):
         return _orig_named_parameters(self, prefix=prefix, recurse=recurse)
+
     nn.Module.named_parameters = _compat_named_parameters
 except Exception:
     pass
@@ -81,11 +84,13 @@ def build_mlm_dataset(tokenizer, dataset_name: str, split: str, seq_len: int):
         def __getitem__(self, idx):
             ids = self.chunks[idx].clone()
             # Prepend CLS, append SEP (truncate to seq_len)
-            ids = torch.cat([
-                torch.tensor([self.cls_id]),
-                ids[: len(ids) - 2],
-                torch.tensor([self.sep_id]),
-            ])
+            ids = torch.cat(
+                [
+                    torch.tensor([self.cls_id]),
+                    ids[: len(ids) - 2],
+                    torch.tensor([self.sep_id]),
+                ]
+            )
             labels = ids.clone()
             # Deterministic 15% masking with per-index seed
             g = torch.Generator().manual_seed(self.seed + idx)
@@ -190,7 +195,9 @@ def main() -> None:
 
     logger.info("Building WikiText MLM dataset...")
     dataset = build_mlm_dataset(tokenizer, args.dataset, args.split, args.seq_len)
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=(device.type == "cuda"))
+    loader = DataLoader(
+        dataset, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=(device.type == "cuda")
+    )
     logger.info(f"Dataset: {len(dataset)} chunks of seq_len={args.seq_len}")
 
     logger.info("Computing PPL and Masked Accuracy...")

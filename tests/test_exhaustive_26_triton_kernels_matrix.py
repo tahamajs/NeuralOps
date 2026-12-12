@@ -242,8 +242,16 @@ def test_3_4_varlen_attention_cu_seqlens_zero_cross_leakage():
 
     out_batched = varlen_attention_pytorch(q, k, v, cu_seqlens, cu_seqlens)
 
-    q1, k1, v1 = q[:s1].transpose(0, 1).unsqueeze(0), k[:s1].transpose(0, 1).unsqueeze(0), v[:s1].transpose(0, 1).unsqueeze(0)
-    q2, k2, v2 = q[s1:].transpose(0, 1).unsqueeze(0), k[s1:].transpose(0, 1).unsqueeze(0), v[s1:].transpose(0, 1).unsqueeze(0)
+    q1, k1, v1 = (
+        q[:s1].transpose(0, 1).unsqueeze(0),
+        k[:s1].transpose(0, 1).unsqueeze(0),
+        v[:s1].transpose(0, 1).unsqueeze(0),
+    )
+    q2, k2, v2 = (
+        q[s1:].transpose(0, 1).unsqueeze(0),
+        k[s1:].transpose(0, 1).unsqueeze(0),
+        v[s1:].transpose(0, 1).unsqueeze(0),
+    )
 
     out1_ref = F.scaled_dot_product_attention(q1, k1, v1).squeeze(0).transpose(0, 1)
     out2_ref = F.scaled_dot_product_attention(q2, k2, v2).squeeze(0).transpose(0, 1)
@@ -277,7 +285,9 @@ def test_3_7_alibi_bias_triton_parity():
     )
 
     num_heads = 4
-    slopes = torch.tensor([2**(-8/num_heads * i) for i in range(1, num_heads + 1)], device=DEVICE, dtype=torch.float32)
+    slopes = torch.tensor(
+        [2 ** (-8 / num_heads * i) for i in range(1, num_heads + 1)], device=DEVICE, dtype=torch.float32
+    )
     for is_causal in (True, False):
         out_tri = fused_alibi_bias_triton(slopes, N_q=32, N_k=64, past_len=8, is_causal=is_causal)
         out_ref = fused_alibi_bias_pytorch(slopes, N_q=32, N_k=64, past_len=8, is_causal=is_causal)
@@ -444,6 +454,7 @@ def test_3_8_lsh_hash_and_bin_triton_parity():
         fused_lsh_hash_and_bin_triton,
         fused_lsh_hash_and_bin_pytorch,
     )
+
     B, H, N, d = 2, 4, 32, 64
     num_buckets = 16
     vectors = torch.randn(B, H, N, d, device=DEVICE, dtype=torch.float32)
@@ -459,6 +470,7 @@ def test_3_8_hamming_scores_triton_parity():
         fused_hamming_scores_triton,
         fused_hamming_scores_pytorch,
     )
+
     B, H, N, d = 2, 4, 16, 32
     Q = torch.randn(B, H, N, d, device=DEVICE, dtype=torch.float32)
     K = torch.randn(B, H, N, d, device=DEVICE, dtype=torch.float32)
@@ -476,6 +488,7 @@ def test_3_8_kmeans_centroid_assign_triton_parity():
         fused_kmeans_centroid_assign_triton,
         fused_kmeans_centroid_assign_pytorch,
     )
+
     B, H, L, D = 2, 2, 16, 32
     K_clusters = 4
     Q = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
@@ -492,6 +505,7 @@ def test_3_8_token_importance_topk_triton_parity():
         fused_token_importance_topk_triton,
         fused_token_importance_topk_pytorch,
     )
+
     B, L, D = 2, 16, 64
     H = 4
     x = torch.randn(B, L, D, device=DEVICE, dtype=torch.float32)
@@ -508,6 +522,7 @@ def test_3_8_moba_block_router_combine_triton_parity():
         fused_moba_block_router_combine_triton,
         fused_moba_block_router_combine_pytorch,
     )
+
     B, H, nb, bs, d = 2, 2, 4, 8, 16
     Qb = torch.randn(B, H, nb, bs, d, device=DEVICE, dtype=torch.float32)
     Kb = torch.randn(B, H, nb, bs, d, device=DEVICE, dtype=torch.float32)
@@ -525,6 +540,7 @@ def test_3_8_expert_choice_scatter_gather_triton_parity():
         fused_expert_choice_scatter_gather_triton,
         fused_expert_choice_scatter_gather_pytorch,
     )
+
     T, D, E = 32, 64, 4
     x = torch.randn(T, D, device=DEVICE, dtype=torch.float32)
     scores = F.softmax(torch.randn(T, E, device=DEVICE, dtype=torch.float32), dim=-1)
@@ -540,6 +556,7 @@ def test_3_8_rpc_sketch_attention_triton_parity():
         fused_rpc_sketch_attention_triton,
         fused_rpc_sketch_attention_pytorch,
     )
+
     B, H, L, d, r = 2, 2, 16, 16, 8
     q = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
@@ -556,6 +573,7 @@ def test_3_8_primal_dual_landmark_triton_parity():
         fused_primal_dual_landmark_triton,
         fused_primal_dual_landmark_pytorch,
     )
+
     B, H, N, m = 2, 2, 16, 4
     F1 = torch.randn(B, H, N, m, device=DEVICE, dtype=torch.float32)
     X = torch.randn(B, H, m, m, device=DEVICE, dtype=torch.float32)
@@ -571,6 +589,7 @@ def test_3_8_asymmetric_cross_attention_triton_parity():
         fused_asymmetric_cross_attention_triton,
         fused_asymmetric_cross_attention_pytorch,
     )
+
     B, H, N_q, N_k, d = 2, 2, 8, 16, 16
     q = torch.randn(B, H, N_q, d, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, N_k, d, device=DEVICE, dtype=torch.float32)
@@ -587,6 +606,7 @@ def test_3_8_unified_rope_offset_triton_parity():
         fused_unified_rope_offset_triton,
         fused_unified_rope_offset_pytorch,
     )
+
     B, H, L, d = 2, 2, 16, 32
     rotary_dim = 16
     x = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
@@ -603,6 +623,7 @@ def test_3_8_weighted_gqa_online_softmax_triton_parity():
         fused_weighted_gqa_online_softmax_triton,
         fused_weighted_gqa_online_softmax_pytorch,
     )
+
     B, H_Q, H_KV, N_Q, N_K, d = 2, 8, 2, 32, 64, 32
     q = torch.randn(B, H_Q, N_Q, d, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H_KV, N_K, d, device=DEVICE, dtype=torch.float32)
@@ -647,6 +668,7 @@ def test_3_10_tier2_svd_mamba_proj_parity():
         fused_svd_mamba_proj_triton,
         fused_svd_mamba_proj_pytorch,
     )
+
     B, L, in_d, r, out_d = 2, 32, 64, 8, 64
     x = torch.randn(B, L, in_d, device=DEVICE, dtype=torch.float32)
     U = torch.randn(out_d, r, device=DEVICE, dtype=torch.float32)
@@ -664,6 +686,7 @@ def test_3_11_tier2_vig_knn_graph_agg_parity():
         fused_vig_knn_graph_agg_triton,
         fused_vig_knn_graph_agg_pytorch,
     )
+
     B, H, L, d = 2, 4, 32, 32
     q = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
@@ -680,6 +703,7 @@ def test_3_12_tier2_nsa_hierarchical_sparse_parity():
         fused_nsa_hierarchical_sparse_triton,
         fused_nsa_hierarchical_sparse_pytorch,
     )
+
     B, H, L = 2, 4, 64
     scores = torch.randn(B, H, L, L, device=DEVICE, dtype=torch.float32)
     idx = torch.arange(L, device=DEVICE)
@@ -688,8 +712,12 @@ def test_3_12_tier2_nsa_hierarchical_sparse_parity():
     key_valid_4d = torch.ones(B, 1, 1, L, device=DEVICE, dtype=torch.bool)
 
     for is_causal in (True, False):
-        out_tri = fused_nsa_hierarchical_sparse_triton(scores, local_mask_4d, key_valid_4d, top_k=8, is_causal=is_causal)
-        out_ref = fused_nsa_hierarchical_sparse_pytorch(scores, local_mask_4d, key_valid_4d, top_k=8, is_causal=is_causal)
+        out_tri = fused_nsa_hierarchical_sparse_triton(
+            scores, local_mask_4d, key_valid_4d, top_k=8, is_causal=is_causal
+        )
+        out_ref = fused_nsa_hierarchical_sparse_pytorch(
+            scores, local_mask_4d, key_valid_4d, top_k=8, is_causal=is_causal
+        )
         assert torch.equal(out_tri, out_ref)
 
 
@@ -698,6 +726,7 @@ def test_3_13_tier2_reap_moe_router_parity():
         fused_reap_moe_router_triton,
         fused_reap_moe_router_pytorch,
     )
+
     B, L, E = 2, 32, 8
     logits = torch.randn(B, L, E, device=DEVICE, dtype=torch.float32)
 
@@ -712,6 +741,7 @@ def test_3_14_tier2_padre_polynomial_attn_parity():
         fused_padre_polynomial_attn_triton,
         fused_padre_polynomial_attn_pytorch,
     )
+
     B, H, L, d = 2, 4, 32, 32
     q = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
@@ -727,6 +757,7 @@ def test_3_15_tier2_nasc_spectral_linear_scan_parity():
         fused_nasc_spectral_linear_scan_triton,
         fused_nasc_spectral_linear_scan_pytorch,
     )
+
     B, H, L, d, F = 2, 4, 32, 32, 16
     q = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
@@ -744,6 +775,7 @@ def test_3_16_tier2_jamba_hybrid_gate_parity():
         fused_jamba_hybrid_ssm_attn_gate_triton,
         fused_jamba_hybrid_ssm_attn_gate_pytorch,
     )
+
     B, L, H, d = 2, 32, 4, 32
     attn_out = torch.randn(B, L, H * d, device=DEVICE, dtype=torch.float32)
     ssm_out = torch.randn(B, L, H * d, device=DEVICE, dtype=torch.float32)
@@ -759,6 +791,7 @@ def test_3_17_griffin_rglru_ssd_scan_parity():
         fused_rglru_ssd_scan_triton,
         fused_rglru_ssd_scan_pytorch,
     )
+
     B, H, L, d = 2, 4, 64, 32
     q = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, d, device=DEVICE, dtype=torch.float32)
@@ -775,6 +808,7 @@ def test_3_18_goldfinch_hopfield_lookup_parity():
         fused_goldfinch_hopfield_lookup_triton,
         fused_goldfinch_hopfield_lookup_pytorch,
     )
+
     B, L, D = 2, 64, 32
     g = torch.sigmoid(torch.randn(B, L, D, device=DEVICE, dtype=torch.float32))
     v = torch.tanh(torch.randn(B, L, D, device=DEVICE, dtype=torch.float32))
@@ -789,6 +823,7 @@ def test_3_19_hymba_meta_token_mix_parity():
         fused_hymba_meta_token_mix_triton,
         fused_hymba_meta_token_mix_pytorch,
     )
+
     B, L, D = 2, 32, 64
     attn_out = torch.randn(B, L, D, device=DEVICE, dtype=torch.float32)
     mamba_out = torch.randn(B, L, D, device=DEVICE, dtype=torch.float32)
@@ -804,6 +839,7 @@ def test_3_20_samba_sw_mamba_combine_parity():
         fused_samba_sw_mamba_combine_triton,
         fused_samba_sw_mamba_combine_pytorch,
     )
+
     B, L, D = 2, 32, 64
     attn_out = torch.randn(B, L, D, device=DEVICE, dtype=torch.float32)
     mamba_out = torch.randn(B, L, D, device=DEVICE, dtype=torch.float32)
@@ -819,6 +855,7 @@ def test_3_21_phantom_ghost_state_scan_parity():
         fused_phantom_ghost_state_scan_triton,
         fused_phantom_ghost_state_scan_pytorch,
     )
+
     B, H, L, D = 2, 4, 32, 32
     q = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
@@ -835,6 +872,7 @@ def test_3_22_lola_3way_decomposition_parity():
         fused_lola_3way_decomposition_triton,
         fused_lola_3way_decomposition_pytorch,
     )
+
     B, L, in_d, r, out_d = 2, 32, 64, 8, 64
     x = torch.randn(B, L, in_d, device=DEVICE, dtype=torch.float32)
     U = torch.randn(out_d, r, device=DEVICE, dtype=torch.float32)
@@ -852,6 +890,7 @@ def test_3_23_entropy_token_pruning_mask_parity():
         fused_entropy_token_pruning_mask_triton,
         fused_entropy_token_pruning_mask_pytorch,
     )
+
     B, L = 2, 32
     scores = torch.randn(B, L, device=DEVICE, dtype=torch.float32)
 
@@ -866,6 +905,7 @@ def test_3_24_bam_unified_qkv_moe_parity():
         fused_bam_unified_qkv_moe_triton,
         fused_bam_unified_qkv_moe_pytorch,
     )
+
     B, L, D, num_exp = 2, 32, 64, 4
     expert_outs = [torch.randn(B, L, D, device=DEVICE, dtype=torch.float32) for _ in range(num_exp)]
     logits = torch.randn(B, L, num_exp, device=DEVICE, dtype=torch.float32)
@@ -881,6 +921,7 @@ def test_3_25_aegis_multibranch_gate_norm_parity():
         fused_aegis_multibranch_gate_norm_triton,
         fused_aegis_multibranch_gate_norm_pytorch,
     )
+
     B, L, D, M = 2, 32, 64, 3
     branches = [torch.randn(B, L, D, device=DEVICE, dtype=torch.float32) for _ in range(M)]
     gate_logits = torch.randn(B, L, M, device=DEVICE, dtype=torch.float32)
@@ -895,6 +936,7 @@ def test_3_26_regla_refined_gate_scan_parity():
         fused_regla_refined_gate_scan_triton,
         fused_regla_refined_gate_scan_pytorch,
     )
+
     B, H, L, D = 2, 4, 32, 32
     q = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
@@ -911,6 +953,7 @@ def test_3_27_landmark_local_block_attn_parity():
         fused_landmark_local_block_attn_triton,
         fused_landmark_local_block_attn_pytorch,
     )
+
     B, H, L, D = 2, 4, 32, 32
     q = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
@@ -926,6 +969,7 @@ def test_3_28_split_head_hybrid_concat_norm_parity():
         fused_split_head_hybrid_concat_norm_triton,
         fused_split_head_hybrid_concat_norm_pytorch,
     )
+
     B, L, D = 2, 32, 32
     groups = [torch.randn(B, L, D, device=DEVICE, dtype=torch.float32) for _ in range(3)]
 
@@ -939,6 +983,7 @@ def test_3_29_int4_lut_dequant_matmul_parity():
         fused_int4_lut_dequant_matmul_triton,
         fused_int4_lut_dequant_matmul_pytorch,
     )
+
     B, L, in_d, out_d = 2, 16, 32, 64
     x = torch.randn(B, L, in_d, device=DEVICE, dtype=torch.float32)
     qweight = torch.randint(0, 16, (out_d, in_d), device=DEVICE, dtype=torch.long)
@@ -956,6 +1001,7 @@ def test_3_30_roast_hashed_gather_gemm_parity():
         fused_roast_hashed_gather_gemm_triton,
         fused_roast_hashed_gather_gemm_pytorch,
     )
+
     B, L, in_d, out_d = 2, 16, 32, 64
     x = torch.randn(B, L, in_d, device=DEVICE, dtype=torch.float32)
     weight_comp = torch.randn(128, device=DEVICE, dtype=torch.float32)
@@ -973,6 +1019,7 @@ def test_3_31_kronecker_batched_gemm_parity():
         fused_kronecker_batched_gemm_triton,
         fused_kronecker_batched_gemm_pytorch,
     )
+
     B, L = 2, 16
     p, q = 8, 8
     r, s = 8, 8
@@ -991,6 +1038,7 @@ def test_3_32_tt_core_contraction_parity():
         fused_tt_core_contraction_triton,
         fused_tt_core_contraction_pytorch,
     )
+
     x = torch.randn(4, 32, device=DEVICE, dtype=torch.float32)
     cores = [
         torch.randn(32, 16, device=DEVICE, dtype=torch.float32),
@@ -1008,6 +1056,7 @@ def test_3_33_salt_singular_mod_gemm_parity():
         fused_salt_singular_mod_gemm_triton,
         fused_salt_singular_mod_gemm_pytorch,
     )
+
     B, L, in_d, rank, out_d = 2, 16, 64, 8, 64
     x = torch.randn(B, L, in_d, device=DEVICE, dtype=torch.float32)
     U = torch.randn(out_d, rank, device=DEVICE, dtype=torch.float32)

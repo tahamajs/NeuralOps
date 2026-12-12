@@ -56,7 +56,7 @@ def test_partial_benchmarks():
     assert resp.status_code == 200
     content = resp.body.decode("utf-8")
     assert "data-table" in content
-    assert "hx-target=\"#benchmarks-table-container\"" in content
+    assert 'hx-target="#benchmarks-table-container"' in content
     assert "Page 1 of" in content
 
 

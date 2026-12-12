@@ -26,6 +26,7 @@ def test_surgery_op_serialization():
 
 def test_recipe_apply_and_rollback():
     try:
+
         @register_surgery(name="pipe_op1", category="attention")
         def pipe_op1(model, val=1):
             model["count"] += val
@@ -35,9 +36,11 @@ def test_recipe_apply_and_rollback():
         def pipe_op_fail(model):
             raise ValueError("Simulated failure")
 
-        recipe = SurgeryRecipe([
-            SurgeryOp(name="pipe_op1", params={"val": 5}),
-        ])
+        recipe = SurgeryRecipe(
+            [
+                SurgeryOp(name="pipe_op1", params={"val": 5}),
+            ]
+        )
 
         model = {"count": 10}
         new_model, report = recipe.apply(model)
@@ -46,10 +49,12 @@ def test_recipe_apply_and_rollback():
         assert "pipe_op1" in report.applied_ops
 
         # Test failure with rollback
-        fail_recipe = SurgeryRecipe([
-            SurgeryOp(name="pipe_op1", params={"val": 5}),
-            SurgeryOp(name="pipe_op_fail", params={}),
-        ])
+        fail_recipe = SurgeryRecipe(
+            [
+                SurgeryOp(name="pipe_op1", params={"val": 5}),
+                SurgeryOp(name="pipe_op_fail", params={}),
+            ]
+        )
 
         orig_model = {"count": 100}
         res_model, fail_report = fail_recipe.apply(orig_model, rollback_on_failure=True)

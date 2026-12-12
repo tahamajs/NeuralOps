@@ -75,8 +75,10 @@ def _execute_notebook_cells(nb_path: Path):
     # Ensure headless matplotlib backend to avoid GUI warnings in CI
     try:
         import matplotlib
+
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+
         plt.show = lambda *args, **kwargs: None
     except ImportError:
         pass
@@ -113,6 +115,7 @@ def _execute_notebook_cells(nb_path: Path):
 # Tier 1 (a): Structure and AST Syntax Validation across ALL 94 Notebooks
 # =========================================================================
 
+
 @pytest.mark.parametrize("nb_name", ALL_NOTEBOOKS)
 def test_notebook_structure_and_syntax(nb_name: str):
     """Verify that every notebook has valid JSON schema and all code cells parse with Python AST."""
@@ -148,6 +151,7 @@ def test_notebook_structure_and_syntax(nb_name: str):
 # Tier 1 (b): Fast CPU Smoke Execution of Core Representative Notebooks
 # =========================================================================
 
+
 def test_notebook_smoke_01_quickstart_surgery_and_healing():
     """Verify end-to-end CPU smoke execution of Notebook 01."""
     nb_path = NOTEBOOKS_DIR / "01_quickstart_surgery_and_healing.ipynb"
@@ -174,12 +178,15 @@ def test_notebook_smoke_03_custom_plugins_and_extensibility():
             unregister_custom_module("my_research_attn")
         if "custom_spectral_probe_attn" in ATTENTION_REGISTRY:
             unregister_custom_module("custom_spectral_probe_attn")
-        assert len(ATTENTION_REGISTRY) == initial_count, f"Expected {initial_count} attentions, got {len(ATTENTION_REGISTRY)}"
+        assert len(ATTENTION_REGISTRY) == initial_count, (
+            f"Expected {initial_count} attentions, got {len(ATTENTION_REGISTRY)}"
+        )
 
 
 # =========================================================================
 # Tier 3 / 5: Full GPU Execution of 29 Evaluated Notebooks (Sharif HPC)
 # =========================================================================
+
 
 @pytest.mark.gpu
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="Full execution requires CUDA GPU on HPC cluster")

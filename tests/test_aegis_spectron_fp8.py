@@ -6,13 +6,14 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Hardening test suite for aegis_spectron_fp8.py (AegisSpectronFP8Attention)."""
+
 from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.aegis_spectron_fp8 import (AegisSpectronFP8Attention,
-                                                     inject_aegis_spectron_fp8)
+from neuralops.attentions.aegis_spectron_fp8 import AegisSpectronFP8Attention, inject_aegis_spectron_fp8
 from neuralops.core.registry import ATTENTION_REGISTRY
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -21,6 +22,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -28,11 +30,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -42,14 +46,17 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 class DummyEmptyAttention(nn.Module):
     def __init__(self):
         super().__init__()
         self.foo = nn.Linear(64, 64)
 
+
 def test_registry():
     assert ATTENTION_REGISTRY.get("aegis_spectron_fp8") is not None
     assert ATTENTION_REGISTRY.get("aegis_spectron_fp8_attn") is not None
+
 
 def test_config_none():
     attn = AegisSpectronFP8Attention(config=None, hidden_size=64, num_heads=4, rank=16, lora_rank=8)
@@ -57,6 +64,7 @@ def test_config_none():
     out, _ = attn(x)
     assert out.shape == (1, 8, 64)
     assert torch.isfinite(out).all()
+
 
 def test_rope_even_head_dim():
     attn = AegisSpectronFP8Attention(config=MockConfig())
@@ -67,6 +75,7 @@ def test_rope_even_head_dim():
     assert out.shape == (1, 8, 64)
     assert torch.isfinite(out).all()
 
+
 def test_rope_odd_head_dim():
     cfg = MockConfig(hidden_size=68, num_attention_heads=4, head_dim=17)
     attn = AegisSpectronFP8Attention(config=cfg)
@@ -76,6 +85,7 @@ def test_rope_odd_head_dim():
     out, _ = attn(x, position_embeddings=(cos, sin))
     assert out.shape == (1, 4, 68)
     assert torch.isfinite(out).all()
+
 
 def test_distilbert_copy():
     cfg = MockConfig()
@@ -88,6 +98,7 @@ def test_distilbert_copy():
     out, _ = attn(torch.randn(1, 8, 64))
     assert out.shape == (1, 8, 64)
 
+
 def test_roberta_copy():
     cfg = MockConfig()
     old_attn = DummyRobertaAttention(64)
@@ -95,6 +106,7 @@ def test_roberta_copy():
     assert attn.is_nested_encoder
     out, _ = attn(torch.randn(1, 8, 64))
     assert out.shape == (1, 8, 64)
+
 
 def test_gpt2_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -104,25 +116,32 @@ def test_gpt2_copy():
     out, _ = attn(torch.randn(1, 8, 64))
     assert out.shape == (1, 8, 64)
 
+
 def test_qwen_gqa():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = AegisSpectronFP8Attention(config=cfg, pretrained_attn=old_attn)
     assert attn.kv_repeat == 2
     out, _ = attn(torch.randn(1, 8, 64))
     assert out.shape == (1, 8, 64)
 
+
 def test_fail_loud():
     attn = AegisSpectronFP8Attention(config=MockConfig())
     with pytest.raises(RuntimeError, match="(mandatory projections|missing)"):
         attn.copy_weights(DummyEmptyAttention())
+
 
 def test_inject_none_on_failure():
     class DummyLayer(nn.Module):
         def __init__(self):
             super().__init__()
             self.attention = DummyEmptyAttention()
+
     assert inject_aegis_spectron_fp8(layer=DummyLayer(), model_config=MockConfig()) is None
+
 
 def test_decoder():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -131,11 +150,13 @@ def test_decoder():
     assert out.shape == (1, 8, 64)
     assert torch.isfinite(out).all()
 
+
 def test_inject_distilbert():
     class DummyLayer(nn.Module):
         def __init__(self):
             super().__init__()
             self.attention = DummyDistilBertAttention(64)
+
     layer = DummyLayer()
     res = inject_aegis_spectron_fp8(layer=layer, model_config=MockConfig())
     assert res is not None
@@ -143,8 +164,10 @@ def test_inject_distilbert():
     out, _ = layer.attention(torch.randn(1, 8, 64))
     assert out.shape == (1, 8, 64)
 
+
 def test_inject_none():
     assert inject_aegis_spectron_fp8(layer=None, model=None) is None
+
 
 def test_forward_stable():
     attn = AegisSpectronFP8Attention(config=MockConfig())

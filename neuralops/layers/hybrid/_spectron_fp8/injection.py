@@ -17,6 +17,7 @@ from neuralops.layers.hybrid._spectron_fp8.kernels import AegisSpectronFP8Config
 
 logger = logging.getLogger(__name__)
 
+
 def inject_aegis_spectron_fp8(
     layer: Any = None,
     model: Any = None,
@@ -185,4 +186,3 @@ def inject_aegis_spectron_fp8(
     except Exception as e:
         logger.exception("Failed to inject AEGIS-Spectron-FP8: %s", e)
         return None
-

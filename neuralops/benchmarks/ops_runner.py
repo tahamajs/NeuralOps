@@ -500,7 +500,12 @@ def run_registered_ops(
                 check=True,
             )
             vram = float(query.stdout.strip().splitlines()[0]) * 1024**2
-        except (OSError, subprocess.SubprocessError, ValueError, IndexError):  # allowed-swallow: nvidia-smi unavailable on host or non-NVIDIA environment
+        except (
+            OSError,
+            subprocess.SubprocessError,
+            ValueError,
+            IndexError,
+        ):  # allowed-swallow: nvidia-smi unavailable on host or non-NVIDIA environment
             pass
         return int(ram), vram
 
@@ -690,7 +695,9 @@ def _run_registered_op_worker(
                     else (
                         "PASS_HIGH_DIFF"
                         if config.category == "attention" and 1e-2 < diff < 0.25
-                        else "PASS_FAST" if ratio >= 1.05 else "PASS_SLOW"
+                        else "PASS_FAST"
+                        if ratio >= 1.05
+                        else "PASS_SLOW"
                     )
                 ),
                 error_reason=(config.tensor_specs.get("fallback_reason") if fallback_only else None),
@@ -700,5 +707,5 @@ def _run_registered_op_worker(
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    main()
+    #
+    _legacy_main()

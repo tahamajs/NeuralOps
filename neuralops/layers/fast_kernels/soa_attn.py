@@ -543,9 +543,7 @@ class SOAAttention(BaseAttention):
             if w_o is None and not self.is_nested_encoder:
                 missing.append("Out")
             if missing:
-                raise RuntimeError(
-                    f"SOAAttention: Failed to extract weights {missing} " f"from {type(old_attn).__name__}"
-                )
+                raise RuntimeError(f"SOAAttention: Failed to extract weights {missing} from {type(old_attn).__name__}")
 
             def _factorize_svd(
                 W: torch.Tensor,

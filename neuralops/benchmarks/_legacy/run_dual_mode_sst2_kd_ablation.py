@@ -433,7 +433,9 @@ def main() -> None:
     logger.info("\n" + "=" * 95)
     logger.info(f"DUAL-MODE ABLATION SUMMARY ON SST-2 (Teacher Baseline: {base_acc:.2f}%)")
     logger.info("=" * 95)
-    logger.info(f"{'Module':<25} | {'Mode':<18} | {'Accuracy':<10} | {'Retention %':<12} | {'Val Loss':<10} | {'Status'}")
+    logger.info(
+        f"{'Module':<25} | {'Mode':<18} | {'Accuracy':<10} | {'Retention %':<12} | {'Val Loss':<10} | {'Status'}"
+    )
     logger.info("-" * 95)
     for r in all_ablation_results:
         mod = r.get("module", "")[:23]

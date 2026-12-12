@@ -10,15 +10,14 @@ Comprehensive Test Suite for Vectorized Huffman Coder & Huffman Compressor.
 Tests roundtrip correctness, compression metrics, fallback LoRA freezing,
 and cross-architecture integration.
 """
+
 import math
 import time
 import unittest
 
 import torch
 import torch.nn as nn
-from neuralops.compression_engine.huffman_coder import (HuffmanCoder,
-                                                        HuffmanCompressor,
-                                                        _freeze_base_only)
+from neuralops.compression_engine.huffman_coder import HuffmanCoder, HuffmanCompressor, _freeze_base_only
 
 
 class DummyLoRAModule(nn.Module):
@@ -33,15 +32,19 @@ class DummyTransformerModel(nn.Module):
     def __init__(self, d_model=64, num_layers=2):
         super().__init__()
         self.word_embeddings = nn.Embedding(100, d_model)
-        self.layers = nn.ModuleList([
-            nn.ModuleDict({
-                "q_proj": nn.Linear(d_model, d_model),
-                "k_proj": nn.Linear(d_model, d_model),
-                "v_proj": nn.Linear(d_model, d_model),
-                "out_proj": nn.Linear(d_model, d_model),
-            })
-            for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [
+                nn.ModuleDict(
+                    {
+                        "q_proj": nn.Linear(d_model, d_model),
+                        "k_proj": nn.Linear(d_model, d_model),
+                        "v_proj": nn.Linear(d_model, d_model),
+                        "out_proj": nn.Linear(d_model, d_model),
+                    }
+                )
+                for _ in range(num_layers)
+            ]
+        )
         self.classifier = nn.Linear(d_model, 2)
 
     def forward(self, input_ids=None, attention_mask=None, **kwargs):
@@ -57,7 +60,6 @@ class DummyTransformerModel(nn.Module):
 
 
 class TestHuffmanCoder(unittest.TestCase):
-
     def test_roundtrip_small_tensor(self):
         x = torch.randn(1000)
         packed, table, meta = HuffmanCoder.encode(x, quantize_bits=8)

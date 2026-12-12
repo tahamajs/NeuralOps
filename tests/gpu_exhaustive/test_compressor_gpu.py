@@ -56,9 +56,7 @@ def test_distilbert_hnc_svd_parameter_reduction():
 
     orig_total_params = sum(p.numel() for p in model.parameters())
     # Count compressible linear parameters
-    orig_linear_params = sum(
-        p.numel() for m in model.modules() if isinstance(m, nn.Linear) for p in m.parameters()
-    )
+    orig_linear_params = sum(p.numel() for m in model.modules() if isinstance(m, nn.Linear) for p in m.parameters())
 
     compressor_cls = COMPRESSOR_REGISTRY.get("hnc_svd")
     assert compressor_cls is not None, "hnc_svd compressor must be registered in COMPRESSOR_REGISTRY"
@@ -78,7 +76,9 @@ def test_distilbert_hnc_svd_parameter_reduction():
 
     linear_reduction = (orig_linear_params - comp_linear_params) / orig_linear_params
     print(f"\n[DistilBERT SVD] Orig Total: {orig_total_params:,} | Comp Total: {comp_total_params:,}")
-    print(f"[DistilBERT SVD] Orig Linear: {orig_linear_params:,} | Comp Linear: {comp_linear_params:,} | Linear Reduction: {linear_reduction * 100:.2f}%")
+    print(
+        f"[DistilBERT SVD] Orig Linear: {orig_linear_params:,} | Comp Linear: {comp_linear_params:,} | Linear Reduction: {linear_reduction * 100:.2f}%"
+    )
 
     # Assert linear layers reduced by ~50% (between 40% and 60%)
     assert 0.40 <= linear_reduction <= 0.60, (
@@ -107,7 +107,7 @@ def test_qwen_7b_hnc_svd_compression_and_forward():
         pytest.skip(f"Qwen 7B model not found in local cache: {model_path}")
 
     device = "cuda:0"
-    vram_free = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+    vram_free = torch.cuda.get_device_properties(0).total_memory / (1024**3)
     print(f"\n[Qwen 7B Test] Target GPU: {torch.cuda.get_device_name(0)}, Total VRAM: {vram_free:.2f} GB")
 
     OOM_EXCEPTIONS = (torch.cuda.OutOfMemoryError,) if hasattr(torch.cuda, "OutOfMemoryError") else ()

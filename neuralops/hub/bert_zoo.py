@@ -11,6 +11,7 @@ Pretrained BERT Attention Zoo API.
 Allows users to load, list, and fine-tune any of the distilled BERT attention
 models hosted on the Hugging Face Hub (org: Hooshaai).
 """
+
 from __future__ import annotations
 
 import json
@@ -47,8 +48,18 @@ def generate_bert_model_card_markdown(
     weights_fmt = metrics.get("weights_format", "attention_only_fp16")
     weights_badge = "Attention--Only_FP16" if weights_fmt == "attention_only_fp16" else "BERT_Checkpoint"
 
-    perf_badge_color = "brightgreen" if post_kd_acc >= 90.0 else ("blue" if post_kd_acc >= 80.0 else ("yellow" if post_kd_acc >= 65.0 else "orange"))
-    perf_status = "Excellent (>=90%)" if post_kd_acc >= 90.0 else ("Strong (>=80%)" if post_kd_acc >= 80.0 else ("Calibrated" if post_kd_acc >= 65.0 else "Subquadratic Probe"))
+    perf_badge_color = (
+        "brightgreen"
+        if post_kd_acc >= 90.0
+        else ("blue" if post_kd_acc >= 80.0 else ("yellow" if post_kd_acc >= 65.0 else "orange"))
+    )
+    perf_status = (
+        "Excellent (>=90%)"
+        if post_kd_acc >= 90.0
+        else (
+            "Strong (>=80%)" if post_kd_acc >= 80.0 else ("Calibrated" if post_kd_acc >= 65.0 else "Subquadratic Probe")
+        )
+    )
 
     ppl_row = ""
     yaml_ppl_metric = ""
@@ -214,13 +225,16 @@ def list_pretrained_bert_models(
     else:
         try:
             from neuralops.core.registry import ATTENTION_REGISTRY
+
             for k in sorted(ATTENTION_REGISTRY.keys()):
                 slug = k.replace("_", "-")
-                models.append({
-                    "attn_key": k,
-                    "repo_id": f"{hf_org}/bert-{slug}-sst2",
-                    "status": "REGISTERED",
-                })
+                models.append(
+                    {
+                        "attn_key": k,
+                        "repo_id": f"{hf_org}/bert-{slug}-sst2",
+                        "status": "REGISTERED",
+                    }
+                )
         except Exception:
             pass
 

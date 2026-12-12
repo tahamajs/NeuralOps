@@ -73,8 +73,13 @@ class TestFileStructureAndCompilation:
         for filename in overlap:
             p1 = (neuralops_root / "attentions" / filename).read_text(encoding="utf-8")
             p2 = (neuralops_root / "compression_engine" / filename).read_text(encoding="utf-8")
-            is_reexport = ("Canonical home:" in p1 or "Canonical home:" in p2 or
-                           "Re-exports" in p1 or "Re-exports" in p2 or
-                           "import *" in p1 or "import *" in p2 or
-                           "ResSVDLinear" in p1)
+            is_reexport = (
+                "Canonical home:" in p1
+                or "Canonical home:" in p2
+                or "Re-exports" in p1
+                or "Re-exports" in p2
+                or "import *" in p1
+                or "import *" in p2
+                or "ResSVDLinear" in p1
+            )
             assert is_reexport, f"{filename} is duplicated without canonical re-export linkage"

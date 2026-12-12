@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.dynamic_conv1d import dynamic_conv1d
 
+
 def test_dynamic_conv1d_cpu_fallback():
     v = torch.randn(2, 16, 32)
     w = torch.randn(32, 4)
@@ -16,11 +17,13 @@ def test_dynamic_conv1d_cpu_fallback():
     assert out.shape == (2, 32, 32)
     assert not torch.isnan(out).any()
 
+
 def test_dynamic_conv1d_top_level_dispatch():
     v = torch.randn(1, 8, 16)
     w = torch.randn(16, 4)
     out = noc.dynamic_conv1d(v, w)
     assert out.shape == (1, 16, 16)
+
 
 def test_dynamic_conv1d_compliance():
     base = Path("neuralops/ops/cuda/dynamic_conv1d")

@@ -56,8 +56,10 @@ def test_custom_loop_trainer_train_step():
     class DictDataset:
         def __init__(self, ds):
             self.ds = ds
+
         def __len__(self):
             return len(self.ds)
+
         def __getitem__(self, idx):
             x_i, y_i = self.ds[idx]
             return {"input_ids": x_i, "labels": y_i}
@@ -143,7 +145,7 @@ def test_riemannian_adam_optimizer():
     p = nn.Parameter(torch.linalg.qr(torch.randn(16, 8))[0])
     opt = RiemannianAdam([p], lr=1e-3)
 
-    loss = (p ** 2).sum()
+    loss = (p**2).sum()
     loss.backward()
     opt.step()
     opt.zero_grad()

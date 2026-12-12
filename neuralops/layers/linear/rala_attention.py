@@ -472,7 +472,9 @@ class RALALinearAttention(BaseAttention):
                 num_inter = torch.matmul(q_blk, S_prefix)
                 den_inter = (q_blk * Z_prefix.unsqueeze(-2)).sum(dim=-1, keepdim=True)
 
-                causal_c = torch.tril(torch.ones((chunk_size, chunk_size), device=hidden_states.device, dtype=torch.bool))
+                causal_c = torch.tril(
+                    torch.ones((chunk_size, chunk_size), device=hidden_states.device, dtype=torch.bool)
+                )
                 scores_intra = torch.matmul(q_blk, k_blk.transpose(-1, -2)).masked_fill(~causal_c, 0.0)
                 num_intra = torch.matmul(scores_intra, v_blk)
                 den_intra = scores_intra.sum(dim=-1, keepdim=True)

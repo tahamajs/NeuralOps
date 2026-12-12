@@ -16,6 +16,7 @@ Verifies:
 6. Factory works with comp_config=None and records effective_compression_rate and theoretical_vram_saving.
 7. STE autograd backpropagation across heterogeneous bits.
 """
+
 from __future__ import annotations
 
 import unittest
@@ -23,8 +24,12 @@ import unittest
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.astro_quantizer import (
-    AstroLinear, AstroQuantizer, allocate_fisher_bits, astro_factory,
-    quantize_dequantize_tensor)
+    AstroLinear,
+    AstroQuantizer,
+    allocate_fisher_bits,
+    astro_factory,
+    quantize_dequantize_tensor,
+)
 from transformers.pytorch_utils import Conv1D
 
 
@@ -97,15 +102,11 @@ class TestAstroHardened(unittest.TestCase):
         W = torch.randn(8, 16)
         channel_bits = torch.tensor([2, 3, 4, 5, 6, 7, 8, 4])
 
-        W_q_sym = quantize_dequantize_tensor(
-            W, per_channel=True, per_channel_bits=channel_bits, symmetric=True
-        )
+        W_q_sym = quantize_dequantize_tensor(W, per_channel=True, per_channel_bits=channel_bits, symmetric=True)
         self.assertEqual(W_q_sym.shape, W.shape)
         self.assertTrue(torch.isfinite(W_q_sym).all())
 
-        W_q_asym = quantize_dequantize_tensor(
-            W, per_channel=True, per_channel_bits=channel_bits, symmetric=False
-        )
+        W_q_asym = quantize_dequantize_tensor(W, per_channel=True, per_channel_bits=channel_bits, symmetric=False)
         self.assertEqual(W_q_asym.shape, W.shape)
         self.assertTrue(torch.isfinite(W_q_asym).all())
 
@@ -113,9 +114,7 @@ class TestAstroHardened(unittest.TestCase):
         """Verify STE backpropagation flows gradients across heterogeneous per-channel bit allocations."""
         linear = nn.Linear(16, 8)
         channel_bits = torch.tensor([2, 4, 6, 8, 4, 6, 2, 8])
-        astro_layer = AstroLinear.from_linear(
-            linear, per_channel=True, per_channel_bits=channel_bits
-        )
+        astro_layer = AstroLinear.from_linear(linear, per_channel=True, per_channel_bits=channel_bits)
         astro_layer.train()
 
         x = torch.randn(4, 16, requires_grad=True)

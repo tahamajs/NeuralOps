@@ -18,6 +18,7 @@ from neuralops.core.common import _cfg_get
 
 logger = logging.getLogger(__name__)
 
+
 def inject_xattention(
     layer: Any = None,
     model: Any = None,
@@ -200,4 +201,3 @@ def inject_xattention(
     except Exception as e:
         logger.exception("inject_xattention failed at layer %d: %s", layer_idx, e)
         return None
-

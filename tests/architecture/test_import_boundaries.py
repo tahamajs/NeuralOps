@@ -106,12 +106,8 @@ def test_canonical_catalog_counts():
     attentions = catalog.get("attentions", [])
     compressors = catalog.get("compressors", [])
 
-    assert len(attentions) == 131, (
-        f"Expected exactly 131 canonical attentions, found {len(attentions)}"
-    )
-    assert len(compressors) == 72, (
-        f"Expected exactly 72 canonical compressors, found {len(compressors)}"
-    )
+    assert len(attentions) == 131, f"Expected exactly 131 canonical attentions, found {len(attentions)}"
+    assert len(compressors) == 72, f"Expected exactly 72 canonical compressors, found {len(compressors)}"
 
 
 CANONICAL_TRITON_KERNEL_FILES = [
@@ -149,9 +145,7 @@ def test_triton_kernel_modules_count():
     triton_dir = REPO_ROOT / "neuralops" / "core" / "triton_kernels"
     assert triton_dir.is_dir(), f"Triton kernels dir not found at {triton_dir}"
 
-    existing_canonical = [
-        f for f in CANONICAL_TRITON_KERNEL_FILES if (triton_dir / f).is_file()
-    ]
+    existing_canonical = [f for f in CANONICAL_TRITON_KERNEL_FILES if (triton_dir / f).is_file()]
     assert len(CANONICAL_TRITON_KERNEL_FILES) == 26
     assert len(existing_canonical) == 26, (
         f"Expected all 26 canonical Triton modules in neuralops/core/triton_kernels, "

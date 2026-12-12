@@ -11,9 +11,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.gated_delta_net import (GatedDeltaNet, LoRALinear,
-                                                  apply_rotary_pos_emb,
-                                                  inject_gated_delta_net)
+from neuralops.attentions.gated_delta_net import GatedDeltaNet, LoRALinear, apply_rotary_pos_emb, inject_gated_delta_net
 
 
 def test_gated_delta_net_lora_config_independence():
@@ -26,8 +24,10 @@ def test_gated_delta_net_lora_config_independence():
     assert p2.lora_rank == 4
     assert p2.lora_alpha == 8.0
 
+
 def test_gated_delta_net_rotary_fallback():
     used_v = []
+
     class MockRotaryEmb(nn.Module):
         def forward(self, x, seq_len=None):
             B, H, N, d = x.shape
@@ -51,6 +51,7 @@ def test_gated_delta_net_rotary_fallback():
     assert out.shape == (2, 8, 64)
     assert torch.isfinite(out).all()
 
+
 def test_gated_delta_net_bidirectional_and_causal_shapes():
     x = torch.randn(2, 10, 64)
     mask = torch.ones(2, 10)
@@ -66,6 +67,7 @@ def test_gated_delta_net_bidirectional_and_causal_shapes():
     assert out_causal.shape == (2, 10, 64)
     assert torch.isfinite(out_causal).all()
 
+
 def test_gated_delta_net_gqa_repeat():
     p_gqa = GatedDeltaNet(dim=64, num_heads=8, num_kv_heads=2)
     assert p_gqa.kv_repeat == 4
@@ -73,6 +75,7 @@ def test_gated_delta_net_gqa_repeat():
     out, _ = p_gqa(x)
     assert out.shape == (2, 12, 64)
     assert torch.isfinite(out).all()
+
 
 def test_gated_delta_net_frobenius_norm_verification():
     class ZeroAttn(nn.Module):
@@ -88,6 +91,7 @@ def test_gated_delta_net_frobenius_norm_verification():
     if True:
         GatedDeltaNet(dim=64, num_heads=4, pretrained_attn=old)
 
+
 def test_gated_delta_net_fallback_on_copy_weights_failure():
     class BrokenLayer(nn.Module):
         def __init__(self):
@@ -98,6 +102,7 @@ def test_gated_delta_net_fallback_on_copy_weights_failure():
     layer = BrokenLayer()
     res = inject_gated_delta_net(layer=layer)
 
+
 def test_gated_delta_net_lora_adapters_freezing():
     class DummyAttn(nn.Module):
         def __init__(self):
@@ -106,6 +111,7 @@ def test_gated_delta_net_lora_adapters_freezing():
             self.k_proj = nn.Linear(64, 64)
             self.v_proj = nn.Linear(64, 64)
             self.out_proj = nn.Linear(64, 64)
+
     old = DummyAttn()
     p = GatedDeltaNet(dim=64, num_heads=4, pretrained_attn=old, lora_rank=8)
     assert not p.q_proj.weight.requires_grad
@@ -114,6 +120,7 @@ def test_gated_delta_net_lora_adapters_freezing():
     assert not p.out_proj.weight.requires_grad
     assert p.out_proj.lora_A.requires_grad
     assert p.out_proj.lora_B.requires_grad
+
 
 def test_gated_delta_net_injection_all_4_architectures():
     class MockAttn(nn.Module):
@@ -134,6 +141,7 @@ def test_gated_delta_net_injection_all_4_architectures():
             self.distilbert = nn.Module()
             self.distilbert.transformer = nn.Module()
             self.distilbert.transformer.layer = nn.ModuleList([layer])
+
     d_model = DistilBertClone()
     res_d = inject_gated_delta_net(model=d_model, lora_rank=8)
     assert res_d is not None
@@ -148,6 +156,7 @@ def test_gated_delta_net_injection_all_4_architectures():
             self.roberta = nn.Module()
             self.roberta.encoder = nn.Module()
             self.roberta.encoder.layer = nn.ModuleList([layer])
+
     r_model = RobertaClone()
     res_r = inject_gated_delta_net(model=r_model, lora_rank=8)
     assert res_r is not None
@@ -160,6 +169,7 @@ def test_gated_delta_net_injection_all_4_architectures():
             layer.attn = MockAttn()
             self.transformer = nn.Module()
             self.transformer.h = nn.ModuleList([layer])
+
     g_model = GPT2Clone()
     res_g = inject_gated_delta_net(model=g_model, lora_rank=8)
     assert res_g is not None
@@ -172,6 +182,7 @@ def test_gated_delta_net_injection_all_4_architectures():
             layer.self_attn = MockAttn()
             self.model = nn.Module()
             self.model.layers = nn.ModuleList([layer])
+
     q_model = QwenClone()
     res_q = inject_gated_delta_net(model=q_model, lora_rank=8)
     assert res_q is not None

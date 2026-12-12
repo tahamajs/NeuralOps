@@ -20,6 +20,7 @@ _logger = _logging.getLogger(__name__)
 if "pkg_resources" not in _sys.modules:
     try:
         import warnings as _warnings
+
         with _warnings.catch_warnings():
             _warnings.filterwarnings("ignore", category=UserWarning, message=".*pkg_resources is deprecated.*")
             import pkg_resources as _pkg_resources  # noqa: F401

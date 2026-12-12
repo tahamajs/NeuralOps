@@ -106,7 +106,9 @@ def main() -> None:
     """Execute main routine."""
     parser = argparse.ArgumentParser(description="NeuralOps Roofline Interactive Plotter")
     parser.add_argument("--out", type=str, default="docs/roofline_interactive.html", help="Output HTML path")
-    parser.add_argument("--device", type=str, default="NVIDIA GeForce RTX 4070 (Ada Lovelace, AD104)", help="Device name")
+    parser.add_argument(
+        "--device", type=str, default="NVIDIA GeForce RTX 4070 (Ada Lovelace, AD104)", help="Device name"
+    )
     parser.add_argument("--tflops", type=float, default=160.2, help="Peak TFLOPS")
     parser.add_argument("--bandwidth", type=float, default=504.0, help="Peak Bandwidth GB/s")
     args = parser.parse_args()

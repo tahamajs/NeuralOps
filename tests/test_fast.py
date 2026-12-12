@@ -15,6 +15,7 @@ from neuralops.inference.paged_cache import PagedKVCache
 from neuralops.inference.speculative_decoding import SelfSpeculativeDecoder
 from neuralops.models.paged_state import PagedStateTable, RadixPrefixStateCache
 
+
 def test_fast_inference():
     cache = PagedKVCache(num_blocks=64, block_size=16, num_heads=2, head_dim=16, device="cpu")
     for s in range(35):
@@ -42,10 +43,12 @@ def test_fast_inference():
             super().__init__()
             self.emb = nn.Embedding(20, 8)
             self.head = nn.Linear(8, 20)
+
         def forward(self, ids):
             class Out:
                 def __init__(self, l):
                     self.logits = l
+
             return Out(self.head(self.emb(ids)))
 
     model = ToyModel()

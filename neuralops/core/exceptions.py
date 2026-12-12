@@ -243,6 +243,5 @@ __all__ = [
 ]
 
 
-
 class InvariantViolationError(SurgeryTransactionError):
     """Raised when a surgical transformation violates an architectural or mathematical invariant."""

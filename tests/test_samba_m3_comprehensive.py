@@ -11,8 +11,7 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.samba_m3 import (LoRALinear, SAMBAM3Block, apply_rotary_pos_emb,
-                                           inject_samba_m3)
+from neuralops.attentions.samba_m3 import LoRALinear, SAMBAM3Block, apply_rotary_pos_emb, inject_samba_m3
 from neuralops.core.utils.rope import _rotate_half
 
 
@@ -159,8 +158,10 @@ def test_samba_m3_past_state_propagation_to_mamba():
     attn = SAMBAM3Block(cfg, d_model=64, n_heads=4, is_decoder=True)
 
     mock_state = torch.randn(2, 16)
+
     def mock_mamba_fwd(h, **kwargs):
         return h, mock_state
+
     attn.mamba.forward = mock_mamba_fwd
 
     x = torch.randn(2, 4, 64)
@@ -195,6 +196,7 @@ def test_samba_m3_3d_4d_mask_chunking_past_len():
 def test_samba_m3_spectral_mamba_2d_and_3d():
     """Verify SpectralMamba handles both 2D and 3D shapes without broadcasting issues."""
     from neuralops.attentions.samba_m3 import SpectralMamba
+
     sm = SpectralMamba(d_model=64)
 
     x_2d = torch.randn(2, 64)

@@ -201,12 +201,14 @@ def main() -> int:
     kv("Sparsity Ratio", f"{sparsity * 100:.1f}%")
     kv("Zero Elements Count", f"{(w_sparse == 0).sum().item():,} / {w_sparse.numel():,}")
 
-    summary_rows.append({
-        "Technique": "NVIDIA 2:4 Structured Sparsity",
-        "Target": f"Weight Matrix ({m}x{n})",
-        "Metric": "50.0% Sparsity (2 of 4 zero)",
-        "Status": "PASS" if p_sparsity_ok else "FAIL",
-    })
+    summary_rows.append(
+        {
+            "Technique": "NVIDIA 2:4 Structured Sparsity",
+            "Target": f"Weight Matrix ({m}x{n})",
+            "Metric": "50.0% Sparsity (2 of 4 zero)",
+            "Status": "PASS" if p_sparsity_ok else "FAIL",
+        }
+    )
 
     # =========================================================================
     # Part 2: Structured MLP Channel Pruning
@@ -243,12 +245,14 @@ def main() -> int:
     kv("Pruned MLP Parameters", f"{p_new:,} ({param_reduction:.1f}% reduction)")
     kv("Intermediate Width", f"{d_mid} -> {new_lin1.out_features}")
 
-    summary_rows.append({
-        "Technique": "Structured Channel Pruning",
-        "Target": f"MLP Intermediate ({d_mid} -> {new_lin1.out_features})",
-        "Metric": f"{param_reduction:.1f}% Param Reduction",
-        "Status": "PASS" if p_prune_ok else "FAIL",
-    })
+    summary_rows.append(
+        {
+            "Technique": "Structured Channel Pruning",
+            "Target": f"MLP Intermediate ({d_mid} -> {new_lin1.out_features})",
+            "Metric": f"{param_reduction:.1f}% Param Reduction",
+            "Status": "PASS" if p_prune_ok else "FAIL",
+        }
+    )
 
     # =========================================================================
     # Part 3: Dynamic Token Shedding
@@ -282,12 +286,14 @@ def main() -> int:
     kv("Shedded Sequence Length", shortened.size(1))
     kv("Sequence Reduction", f"{red_pct:.1f}%")
 
-    summary_rows.append({
-        "Technique": "Attention Token Shedding",
-        "Target": f"Sequence (L={seq_len} -> {shortened.size(1)})",
-        "Metric": f"{red_pct:.1f}% Token Reduction",
-        "Status": "PASS" if p_shed_ok else "FAIL",
-    })
+    summary_rows.append(
+        {
+            "Technique": "Attention Token Shedding",
+            "Target": f"Sequence (L={seq_len} -> {shortened.size(1)})",
+            "Metric": f"{red_pct:.1f}% Token Reduction",
+            "Status": "PASS" if p_shed_ok else "FAIL",
+        }
+    )
 
     # =========================================================================
     # Summary Table

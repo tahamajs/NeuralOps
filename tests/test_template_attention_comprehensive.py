@@ -11,10 +11,12 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.template_attention import (LoRALinear,
-                                                     YourCustomAttention,
-                                                     apply_rotary_pos_emb,
-                                                     inject_custom_attn)
+from neuralops.attentions.template_attention import (
+    LoRALinear,
+    YourCustomAttention,
+    apply_rotary_pos_emb,
+    inject_custom_attn,
+)
 from neuralops.core.utils.rope import _rotate_half
 
 

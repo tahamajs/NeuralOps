@@ -397,7 +397,7 @@ class SwiftSVDCompressor(BaseCompressor):
 
                 if svd_layer.in_features != expected_in or svd_layer.out_features != expected_out:
                     logger.error(
-                        "SwiftSVD: skipping %s due to shape mismatch " "(expected in=%d, out=%d; got in=%d, out=%d)",
+                        "SwiftSVD: skipping %s due to shape mismatch (expected in=%d, out=%d; got in=%d, out=%d)",
                         name,
                         expected_in,
                         expected_out,
@@ -502,4 +502,3 @@ __all__ = [
     "swift_svd_factory",
     "inject_swift_svd",
 ]
-

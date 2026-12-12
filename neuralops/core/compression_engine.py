@@ -14,7 +14,7 @@ Backward-compatibility redirection interface routing legacy imports to the unifi
 import warnings
 
 warnings.warn(
-    "neuralops.core.compression_engine has moved to " "neuralops.core.compression_pipeline. Update your imports.",
+    "neuralops.core.compression_engine has moved to neuralops.core.compression_pipeline. Update your imports.",
     DeprecationWarning,
     stacklevel=2,
 )

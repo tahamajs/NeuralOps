@@ -66,6 +66,7 @@ def test_finetune_classification_calls_set_seed(monkeypatch):
         seeded.append(s)
 
     import neuralops.core.utils.general as core_gen
+
     monkeypatch.setattr(core_gen, "set_seed", mock_set_seed)
 
     model = nn.Linear(4, 2)

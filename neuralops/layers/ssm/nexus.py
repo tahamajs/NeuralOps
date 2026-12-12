@@ -146,7 +146,15 @@ class NEXUSAttention(BaseAttention):
             )
 
         self.is_nested_encoder: bool = bool(kwargs.get("is_nested_encoder", False))
-        self.freeze_base: bool = bool(kwargs.get("freeze_base", bool(getattr(model_config, "freeze_base", False) or (self.lora_rank > 0 and getattr(model_config, "lora_rank", None) is not None))))
+        self.freeze_base: bool = bool(
+            kwargs.get(
+                "freeze_base",
+                bool(
+                    getattr(model_config, "freeze_base", False)
+                    or (self.lora_rank > 0 and getattr(model_config, "lora_rank", None) is not None)
+                ),
+            )
+        )
 
         src_p = next(pretrained_attn.parameters(), None) if pretrained_attn is not None else None
         target_dtype = kwargs.get("dtype", src_p.dtype if src_p is not None else torch.float32)
@@ -303,7 +311,6 @@ class NEXUSAttention(BaseAttention):
             return v.any(dim=-2).squeeze(1).to(device)
         return torch.ones(B, N, device=device, dtype=torch.bool)
 
-
     _chunked_causal_nexus = _chunked_causal_nexus
     copy_weights = copy_weights
 
@@ -449,7 +456,11 @@ class NEXUSAttention(BaseAttention):
             output = context
         else:
             ctx_in = self.dropout(context)
-            if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and ctx_in.dtype != self.out_proj.weight.dtype:
+            if (
+                not torch.is_autocast_enabled()
+                and hasattr(self.out_proj, "weight")
+                and ctx_in.dtype != self.out_proj.weight.dtype
+            ):
                 ctx_in = ctx_in.to(self.out_proj.weight.dtype)
             output = self.out_proj(ctx_in)
 
@@ -475,7 +486,11 @@ class NEXUSAttention(BaseAttention):
         step_idx = state.get("step_idx", 0)
 
         x_in = x
-        if not torch.is_autocast_enabled() and hasattr(self.q_proj, "weight") and x_in.dtype != self.q_proj.weight.dtype:
+        if (
+            not torch.is_autocast_enabled()
+            and hasattr(self.q_proj, "weight")
+            and x_in.dtype != self.q_proj.weight.dtype
+        ):
             x_in = x_in.to(self.q_proj.weight.dtype)
 
         Q = self.q_proj(x_in).view(B, 1, H, D).transpose(1, 2)
@@ -517,7 +532,11 @@ class NEXUSAttention(BaseAttention):
         if self.is_nested_encoder:
             out = context
         else:
-            if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and context.dtype != self.out_proj.weight.dtype:
+            if (
+                not torch.is_autocast_enabled()
+                and hasattr(self.out_proj, "weight")
+                and context.dtype != self.out_proj.weight.dtype
+            ):
                 context = context.to(self.out_proj.weight.dtype)
             out = self.out_proj(context)
 
@@ -534,8 +553,6 @@ class NEXUSAttention(BaseAttention):
                 diff = torch.matmul(W, W.t()) - torch.eye(W.size(0), device=W.device, dtype=W.dtype)
                 loss = loss + torch.norm(diff, p="fro") / (W.size(0) ** 2)
         return loss
-
-
 
 
 def softpick(scores: torch.Tensor, dim: int = -1, tau: float = 1.0) -> torch.Tensor:

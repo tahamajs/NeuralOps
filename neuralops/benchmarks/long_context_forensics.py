@@ -17,6 +17,7 @@ as an artificial speedup.
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -170,5 +171,5 @@ def _legacy_main() -> None:
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    main()
+    #
+    _legacy_main()

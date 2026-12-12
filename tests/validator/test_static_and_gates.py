@@ -175,4 +175,3 @@ def test_numerical_guardrails_bounds_and_symplectic():
     guard = SymplecticNumericalGuard()
     out = guard(extreme_logits)
     assert torch.isfinite(out).all()
-

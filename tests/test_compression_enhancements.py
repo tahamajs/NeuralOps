@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for compression engine enhancements (GPTQ, AWQ, SmoothQuant, Wanda, LoRA/QLoRA/DoRA)."""
+
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.quantization.gptq import GPTQQuantizer

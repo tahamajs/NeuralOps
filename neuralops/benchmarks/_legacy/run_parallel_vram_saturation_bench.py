@@ -1,5 +1,5 @@
-
 import logging
+
 logger = logging.getLogger(__name__)
 #!/usr/bin/env python3
 # Copyright (c) 2024-2026, Taha Majlesi
@@ -119,7 +119,7 @@ def run_niah_needle_task(seq_len, needle_depth, device, stream):
             del key, haystack, needle, scores
             return {
                 "benchmark_type": "niah_retrieval",
-                "target": f"niah_seq{seq_len}_depth{int(needle_depth*100)}",
+                "target": f"niah_seq{seq_len}_depth{int(needle_depth * 100)}",
                 "batch_size": 1,
                 "seq_len": seq_len,
                 "latency_ms": round(lat_ms, 3),
@@ -129,7 +129,7 @@ def run_niah_needle_task(seq_len, needle_depth, device, stream):
         except Exception as e:
             return {
                 "benchmark_type": "niah_retrieval",
-                "target": f"niah_seq{seq_len}_depth{int(needle_depth*100)}",
+                "target": f"niah_seq{seq_len}_depth{int(needle_depth * 100)}",
                 "batch_size": 1,
                 "seq_len": seq_len,
                 "latency_ms": -1.0,

@@ -9,14 +9,18 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import torch
 import torch.nn as nn
 
 from .nexus_components import NEXUSConfig
 
+if TYPE_CHECKING:
+    from .nexus import NEXUSAttention
+
 logger = logging.getLogger(__name__)
+
 
 def inject_nexus(
     model: nn.Module | None = None,
@@ -30,6 +34,7 @@ def inject_nexus(
     **kwargs: Any,
 ) -> NEXUSAttention | nn.Module | None:
     from .nexus import NEXUSAttention
+
     if _depth > 8:
         logger.warning("inject_nexus: max recursion depth exceeded.")
         return None
@@ -159,7 +164,6 @@ def inject_nexus(
 
 inject_nexus_attention = inject_nexus
 inject_nexus_into_distilbert = inject_nexus
-
 
 
 inject_nexus_attention = inject_nexus

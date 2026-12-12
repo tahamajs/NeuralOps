@@ -12,11 +12,17 @@ import pytest
 import torch
 import torch.nn as nn
 from neuralops.attentions.token_compressed_attention import (
-    LoRALinear, TokenCompressedAttention, _rotate_half, apply_rotary_pos_emb,
-    inject_token_compressed_attn)
+    LoRALinear,
+    TokenCompressedAttention,
+    _rotate_half,
+    apply_rotary_pos_emb,
+    inject_token_compressed_attn,
+)
 
 
-def make_config(hidden_size=64, num_heads=4, num_kv_heads=2, is_decoder=False, model_type="bert", lora_rank=16, lora_alpha=32.0):
+def make_config(
+    hidden_size=64, num_heads=4, num_kv_heads=2, is_decoder=False, model_type="bert", lora_rank=16, lora_alpha=32.0
+):
     return types.SimpleNamespace(
         hidden_size=hidden_size,
         num_attention_heads=num_heads,
@@ -212,10 +218,7 @@ def test_token_compressed_gpt2_conv1d_and_lora_wrapper():
             self.lora_scaling = 2.0
 
     wrapped_attn = types.SimpleNamespace(
-        c_attn=LoRAWrapper(gpt2_attn.c_attn),
-        c_proj=gpt2_attn.c_proj,
-        num_heads=4,
-        is_decoder=True
+        c_attn=LoRAWrapper(gpt2_attn.c_attn), c_proj=gpt2_attn.c_proj, num_heads=4, is_decoder=True
     )
 
     attn = TokenCompressedAttention(config=None, pretrained_attn=wrapped_attn, hidden_size=64, num_heads=4, lora_rank=4)
@@ -265,6 +268,8 @@ def test_token_compressed_inject_safe():
     bad_layer.attention.q_proj.weight.data.zero_()
     orig_attn = bad_layer.attention
 
-    result = inject_token_compressed_attn(bad_layer, model_config=cfg, comp_config=comp_cfg, old_attn=bad_layer.attention)
+    result = inject_token_compressed_attn(
+        bad_layer, model_config=cfg, comp_config=comp_cfg, old_attn=bad_layer.attention
+    )
     assert result is None
     assert bad_layer.attention is orig_attn

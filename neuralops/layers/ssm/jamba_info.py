@@ -712,7 +712,11 @@ class JambaInfoBlock(BaseAttention):
                             if attention_mask.shape[1] == 1
                             else attention_mask[:, start:end, :k_end]
                         )
-                        m3 = (~am3).unsqueeze(1).float() * -1e4 if attention_mask.dtype == torch.bool else am3.unsqueeze(1).float()
+                        m3 = (
+                            (~am3).unsqueeze(1).float() * -1e4
+                            if attention_mask.dtype == torch.bool
+                            else am3.unsqueeze(1).float()
+                        )
                         s1_c = s1_c + m3
                         s2_c = s2_c + m3
                     elif attention_mask.dim() == 4:

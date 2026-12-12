@@ -22,6 +22,7 @@ from neuralops.layers.hybrid._gated_hybrid.config import _clamp_to_dtype
 
 logger = logging.getLogger(__name__)
 
+
 class FactorisedLinear(nn.Module):
     """
     SVD-factorized linear layer + LoRA adapters.
@@ -304,4 +305,3 @@ class ContextFusionGate(nn.Module):
         h_exp = self.hidden_proj(hidden_states) if self.hidden_proj is not None else hidden_states
         h_per_head = h_exp.view(B, N, h, d).permute(0, 2, 1, 3)
         return torch.sigmoid(self.lora_proj(torch.cat([h_per_head, local_out, global_out], dim=-1)))
-

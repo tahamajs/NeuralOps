@@ -131,16 +131,16 @@ class TestFullAnalysis:
     """Test full multi-algorithm comparative statistical analysis pipeline."""
 
     def test_run_full_statistical_analysis(self):
-        scores_matrix = np.array([
-            [0.85, 0.80, 0.75],
-            [0.86, 0.82, 0.77],
-            [0.84, 0.81, 0.76],
-            [0.87, 0.83, 0.78],
-            [0.85, 0.80, 0.75],
-        ])
-        output = run_full_statistical_analysis(
-            scores_matrix, algorithm_names=["baseline", "mod_a", "mod_b"]
+        scores_matrix = np.array(
+            [
+                [0.85, 0.80, 0.75],
+                [0.86, 0.82, 0.77],
+                [0.84, 0.81, 0.76],
+                [0.87, 0.83, 0.78],
+                [0.85, 0.80, 0.75],
+            ]
         )
+        output = run_full_statistical_analysis(scores_matrix, algorithm_names=["baseline", "mod_a", "mod_b"])
         assert "friedman" in output
         assert "quade" in output
         assert output["best_algorithm"] == "baseline"

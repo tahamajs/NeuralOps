@@ -110,9 +110,7 @@ class LSCPrunedLoRALinear(nn.Module):
         target_device = (
             device if device is not None else (ref_tensor.device if ref_tensor is not None else torch.device("cpu"))
         )
-        target_dtype = (
-            dtype if dtype is not None else (ref_tensor.dtype if ref_tensor is not None else torch.float32)
-        )
+        target_dtype = dtype if dtype is not None else (ref_tensor.dtype if ref_tensor is not None else torch.float32)
 
         if U is not None and V is not None:
             eff_rank = U.shape[1]
@@ -722,7 +720,7 @@ class LSCCompressor(BaseCompressor):
             self.max_error,
         )
         logger.info(
-            "LSC: %d compressed, %d fallback, %d skipped. " "Avg err %.4f, effective_param_ratio %.2fx.",
+            "LSC: %d compressed, %d fallback, %d skipped. Avg err %.4f, effective_param_ratio %.2fx.",
             len(self.compressed_layers),
             len(self.fallback_layers),
             len(self.skipped_layers),

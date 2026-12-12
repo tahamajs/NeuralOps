@@ -87,6 +87,8 @@ def test_readme_cli_examples_parse() -> None:
                 parser.parse_args(tokens)
                 tested_count += 1
             except SystemExit as exc:
-                pytest.fail(f"Failed to parse CLI example from {doc_path.name}: '{cmd}' (tokens: {tokens}). Error code: {exc.code}")
+                pytest.fail(
+                    f"Failed to parse CLI example from {doc_path.name}: '{cmd}' (tokens: {tokens}). Error code: {exc.code}"
+                )
 
     assert tested_count > 0, "No CLI commands were extracted for verification"

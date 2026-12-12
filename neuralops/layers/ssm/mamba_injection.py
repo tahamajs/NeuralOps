@@ -17,6 +17,7 @@ from neuralops.core.common import _detect_return_format, _infer_d_model
 
 logger = logging.getLogger(__name__)
 
+
 def inject_mamba(
     layer: Any = None,
     model: Any = None,
@@ -29,6 +30,7 @@ def inject_mamba(
     **kwargs: Any,
 ) -> nn.Module | Any | None:
     from .mamba_block import MambaBlock
+
     if _depth > 8:
         logger.warning("inject_mamba: max recursion depth exceeded.")
         return None

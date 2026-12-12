@@ -71,7 +71,7 @@ def test_differential_attention_forward_and_backward():
     k1 = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE, requires_grad=True)
     q2 = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE, requires_grad=True)
     k2 = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE, requires_grad=True)
-    v  = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE, requires_grad=True)
+    v = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE, requires_grad=True)
 
     out_triton = triton_differential_attention(q1, k1, q2, k2, v, lambda_val=lambda_val)
     out_ref = triton_differential_attention_pytorch_ref(q1, k1, q2, k2, v, lambda_val=lambda_val)
@@ -246,7 +246,9 @@ def run_all_benchmarks():
         return []
 
     print("\n" + "=" * 95)
-    print(f"| {'Kernel Name':<30} | {'Triton':<10} | {'PyTorch':<10} | {'Speedup':<8} | {'CosSim':<7} | {'RelErr':<9} |")
+    print(
+        f"| {'Kernel Name':<30} | {'Triton':<10} | {'PyTorch':<10} | {'Speedup':<8} | {'CosSim':<7} | {'RelErr':<9} |"
+    )
     print("=" * 95)
 
     bench_results = []
@@ -256,37 +258,43 @@ def run_all_benchmarks():
     k1 = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
     q2 = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
     k2 = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
-    v  = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
-    bench_results.append(benchmark_kernel(
-        "triton_differential_attention",
-        triton_differential_attention,
-        triton_differential_attention_pytorch_ref,
-        (q1, k1, q2, k2, v),
-        {"lambda_val": 0.8},
-    ))
+    v = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
+    bench_results.append(
+        benchmark_kernel(
+            "triton_differential_attention",
+            triton_differential_attention,
+            triton_differential_attention_pytorch_ref,
+            (q1, k1, q2, k2, v),
+            {"lambda_val": 0.8},
+        )
+    )
 
     B, H, L, D = 4, 8, 1024, 64
     q = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
     k = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
     v = torch.randn(B, H, L, D, device=DEVICE, dtype=DTYPE)
-    bench_results.append(benchmark_kernel(
-        "triton_hydra_attention",
-        triton_hydra_attention,
-        triton_hydra_attention_pytorch_ref,
-        (q, k, v),
-    ))
+    bench_results.append(
+        benchmark_kernel(
+            "triton_hydra_attention",
+            triton_hydra_attention,
+            triton_hydra_attention_pytorch_ref,
+            (q, k, v),
+        )
+    )
 
     B, H, L, D = 2, 4, 128, 64
     gammas = (1.0 - 2.0 ** (-5.0 - torch.arange(H, device=DEVICE).float())).contiguous()
     q = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
     v = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
-    bench_results.append(benchmark_kernel(
-        "triton_multi_scale_retention",
-        triton_multi_scale_retention,
-        triton_multi_scale_retention_pytorch_ref,
-        (q, k, v, gammas),
-    ))
+    bench_results.append(
+        benchmark_kernel(
+            "triton_multi_scale_retention",
+            triton_multi_scale_retention,
+            triton_multi_scale_retention_pytorch_ref,
+            (q, k, v, gammas),
+        )
+    )
 
     B, H, L, D = 2, 4, 256, 64
     block_size = 32
@@ -295,13 +303,15 @@ def run_all_benchmarks():
     q = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
     k = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
     v = torch.randn(B, H, L, D, device=DEVICE, dtype=torch.float32)
-    bench_results.append(benchmark_kernel(
-        "triton_dynamic_sparse_attention",
-        triton_dynamic_sparse_attention,
-        triton_dynamic_sparse_attention_pytorch_ref,
-        (q, k, v, active_blocks),
-        {"block_size": block_size},
-    ))
+    bench_results.append(
+        benchmark_kernel(
+            "triton_dynamic_sparse_attention",
+            triton_dynamic_sparse_attention,
+            triton_dynamic_sparse_attention_pytorch_ref,
+            (q, k, v, active_blocks),
+            {"block_size": block_size},
+        )
+    )
 
     M, K, r, N = 1024, 2048, 64, 2048
     x = torch.randn(M, K, device=DEVICE, dtype=DTYPE)
@@ -309,13 +319,15 @@ def run_all_benchmarks():
     U = torch.randn(r, r, device=DEVICE, dtype=DTYPE)
     C = torch.randn(N, r, device=DEVICE, dtype=DTYPE)
     bias = torch.randn(N, device=DEVICE, dtype=DTYPE)
-    bench_results.append(benchmark_kernel(
-        "triton_cur_linear",
-        triton_cur_linear,
-        triton_cur_linear_pytorch_ref,
-        (x, R, U, C),
-        {"bias": bias},
-    ))
+    bench_results.append(
+        benchmark_kernel(
+            "triton_cur_linear",
+            triton_cur_linear,
+            triton_cur_linear_pytorch_ref,
+            (x, R, U, C),
+            {"bias": bias},
+        )
+    )
 
     print("=" * 95 + "\n")
     return bench_results

@@ -16,6 +16,7 @@ import torch.nn as nn
 
 logger = logging.getLogger(__name__)
 
+
 def copy_weights(self, old_attn: Any) -> None:
     if old_attn is None:
         return
@@ -133,6 +134,8 @@ def copy_weights(self, old_attn: Any) -> None:
     missing = [k for k, (w, _) in extracted.items() if w is None and (k != "o" or not self.is_nested_encoder)]
     if missing:
         try:
+            from neuralops.core.adapters import UniversalAdapter
+
             adapter = UniversalAdapter()
             for k in missing:
                 w, b = adapter.get_weight_bias(old_attn, k)
@@ -196,6 +199,7 @@ def copy_weights(self, old_attn: Any) -> None:
     if self.freeze_base:
         self.freeze_base_weights()
 
+
 def _init_ssm_from_attention(
     self,
     w_k: torch.Tensor | None,
@@ -247,4 +251,3 @@ def _init_ssm_from_attention(
 
     except Exception as e:
         logger.debug("SSM weight init from attention failed: %s", e)
-

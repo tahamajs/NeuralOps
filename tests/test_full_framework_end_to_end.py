@@ -40,15 +40,16 @@ import torch
 import torch.nn as nn
 from neuralops.config.experiment_config import DatasetConfig, ExperimentConfig
 from neuralops.core.adapters import UniversalAdapter
-from neuralops.core.attention_mask import (apply_attention_mask,
-                                           create_band_mask,
-                                           create_causal_mask,
-                                           get_token_valid_mask)
+from neuralops.core.attention_mask import (
+    apply_attention_mask,
+    create_band_mask,
+    create_causal_mask,
+    get_token_valid_mask,
+)
 from neuralops.core.registry import ATTENTION_REGISTRY, COMPRESSOR_REGISTRY
 from neuralops.trainer.metrics import compute_accuracy, compute_f1
 from neuralops.utils.profiler import ModelProfiler
-from neuralops.utils.replace_attention import (UniversalAttentionWrapper,
-                                               replace_attention)
+from neuralops.utils.replace_attention import UniversalAttentionWrapper, replace_attention
 from transformers import AutoConfig, DistilBertConfig
 
 
@@ -91,9 +92,9 @@ class ToyClassifierModel(nn.Module):
         self.hidden_size = hidden_size
         self.num_layers = num_layers
         self.embeddings = nn.Embedding(100, hidden_size)
-        self.transformer = nn.ModuleDict({
-            "layer": nn.ModuleList([ToyEncoderBlock(hidden_size=hidden_size) for _ in range(num_layers)])
-        })
+        self.transformer = nn.ModuleDict(
+            {"layer": nn.ModuleList([ToyEncoderBlock(hidden_size=hidden_size) for _ in range(num_layers)])}
+        )
         self.classifier = nn.Linear(hidden_size, num_classes)
 
     def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor = None) -> Any:
@@ -107,6 +108,7 @@ class ToyClassifierModel(nn.Module):
             def __init__(self, logits, hidden_states):
                 self.logits = logits
                 self.hidden_states = hidden_states
+
         return Output(logits=logits, hidden_states=x)
 
 
@@ -210,6 +212,7 @@ class TestFullFrameworkEndToEnd(unittest.TestCase):
 
     def test_05_attention_injection_pipeline(self) -> None:
         """Verify dynamic injection of custom attention modules into transformer backbones."""
+
         class DummyConfig:
             num_attention_heads = 4
             hidden_size = 64

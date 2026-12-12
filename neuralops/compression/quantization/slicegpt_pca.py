@@ -753,7 +753,7 @@ class SliceGPTPCACompressor(BaseCompressor):
         self.stats = stats
 
         logger.info(
-            "SliceGPTPCA (real): %d layers factorized, avg recon error %.4f, " "params %d -> %d (%.2fx compression)",
+            "SliceGPTPCA (real): %d layers factorized, avg recon error %.4f, params %d -> %d (%.2fx compression)",
             sliced_layers_count,
             avg_err,
             total_params_before,

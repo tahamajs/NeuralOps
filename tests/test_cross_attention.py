@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for CrossAttention."""
+
 import torch
 import pytest
 from neuralops.attentions.modern.cross_attention import CrossAttention

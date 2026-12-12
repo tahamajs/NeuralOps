@@ -35,10 +35,29 @@ def test_crash_does_not_kill_sweep(tmp_path):
     """Simulate a worker SIGSEGV / hard abort (os._exit or os.abort) and assert the sweep continues."""
     events_file = tmp_path / "events.jsonl"
 
-    with patch("neuralops.benchmarks.executor.discover_modules", return_value={
-        "crash_module": MagicMock(type="attention", family="dense", supports_causal=True, supports_gqa=True, supports_rope=True, requires_cuda=False, timeout_s=15),
-        "normal_module": MagicMock(type="attention", family="dense", supports_causal=True, supports_gqa=True, supports_rope=True, requires_cuda=False, timeout_s=15),
-    }):
+    with patch(
+        "neuralops.benchmarks.executor.discover_modules",
+        return_value={
+            "crash_module": MagicMock(
+                type="attention",
+                family="dense",
+                supports_causal=True,
+                supports_gqa=True,
+                supports_rope=True,
+                requires_cuda=False,
+                timeout_s=15,
+            ),
+            "normal_module": MagicMock(
+                type="attention",
+                family="dense",
+                supports_causal=True,
+                supports_gqa=True,
+                supports_rope=True,
+                requires_cuda=False,
+                timeout_s=15,
+            ),
+        },
+    ):
         # Run crash module with simulated crash
         res_crash = execute_single(
             module="crash_module",
@@ -70,9 +89,20 @@ def test_timeout_records_timeout(tmp_path):
     """A worker that sleeps past its timeout is terminated and recorded as TIMEOUT."""
     events_file = tmp_path / "events.jsonl"
 
-    with patch("neuralops.benchmarks.executor.discover_modules", return_value={
-        "sleep_module": MagicMock(type="attention", family="dense", supports_causal=True, supports_gqa=True, supports_rope=True, requires_cuda=False, timeout_s=1),
-    }):
+    with patch(
+        "neuralops.benchmarks.executor.discover_modules",
+        return_value={
+            "sleep_module": MagicMock(
+                type="attention",
+                family="dense",
+                supports_causal=True,
+                supports_gqa=True,
+                supports_rope=True,
+                requires_cuda=False,
+                timeout_s=1,
+            ),
+        },
+    ):
         # Short timeout of 1 second with sleeping behavior
         res = execute_single(
             module="sleep_module",
@@ -94,9 +124,20 @@ def test_traceback_recorded(tmp_path):
     """Ensure that an unhandled Python exception in a worker has its traceback written to events.jsonl."""
     events_file = tmp_path / "events.jsonl"
 
-    with patch("neuralops.benchmarks.executor.discover_modules", return_value={
-        "fail_module": MagicMock(type="attention", family="dense", supports_causal=True, supports_gqa=True, supports_rope=True, requires_cuda=False, timeout_s=15),
-    }):
+    with patch(
+        "neuralops.benchmarks.executor.discover_modules",
+        return_value={
+            "fail_module": MagicMock(
+                type="attention",
+                family="dense",
+                supports_causal=True,
+                supports_gqa=True,
+                supports_rope=True,
+                requires_cuda=False,
+                timeout_s=15,
+            ),
+        },
+    ):
         res = execute_single(
             module="fail_module",
             output_dir=str(tmp_path),

@@ -62,7 +62,7 @@ def _cp_decompose_qk(
     head_dim = rank_a * rank_b
 
     if rank_a * rank_b != W_f.shape[0] // H:
-        raise ValueError(f"rank_a * rank_b ({rank_a} * {rank_b}) must equal head_dim " f"({W_f.shape[0] // H})")
+        raise ValueError(f"rank_a * rank_b ({rank_a} * {rank_b}) must equal head_dim ({W_f.shape[0] // H})")
 
     W_r = W_f.view(H, rank_a, rank_b, in_dim)
 
@@ -241,7 +241,7 @@ class TPAttention(BaseAttention):
             else:
                 self._use_tensor_product = False
                 logger.warning(
-                    "Cannot find (rank_a, rank_b) with rank_a*rank_b=%d. " "Falling back to standard projection.",
+                    "Cannot find (rank_a, rank_b) with rank_a*rank_b=%d. Falling back to standard projection.",
                     self.head_dim,
                 )
         else:

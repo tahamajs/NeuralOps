@@ -56,10 +56,12 @@ def test_full_recipe_on_transformer():
     model = MockGPT2LM()
     input_ids = torch.randint(0, 50, (1, 8))
 
-    recipe = SurgeryRecipe([
-        SurgeryOp(name="replace_attention", params={"attention": "chunk_gla"}),
-        SurgeryOp(name="prune_layers", params={"drop_count": 1}),
-    ])
+    recipe = SurgeryRecipe(
+        [
+            SurgeryOp(name="replace_attention", params={"attention": "chunk_gla"}),
+            SurgeryOp(name="prune_layers", params={"drop_count": 1}),
+        ]
+    )
 
     report = recipe.validate(model)
     assert report.is_safe

@@ -26,24 +26,21 @@ import pytest
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from neuralops.attentions.fused_svd_kernel import (FusedSVDLinear,
-                                                   fused_svd_linear)
+from neuralops.attentions.fused_svd_kernel import FusedSVDLinear, fused_svd_linear
 from neuralops.attentions.svd_linear_attention import SVDLinearAttention
 from neuralops.compression_engine.aa_svd_compressor import AASVDCompressor
-from neuralops.compression_engine.dynamic_rank import \
-    DynamicEntropySVDCompressor
+from neuralops.compression_engine.dynamic_rank import DynamicEntropySVDCompressor
 from neuralops.compression_engine.res_svd import ResSVDCompressor
-from neuralops.core.attention_utils import (slice_fused_qkv,
-                                            split_and_set_qkv_weights)
-from neuralops.data.benchmark_datasets import (BenchmarkDatasetRegistry,
-                                               load_benchmark_dataset)
+from neuralops.core.attention_utils import slice_fused_qkv, split_and_set_qkv_weights
+from neuralops.data.benchmark_datasets import BenchmarkDatasetRegistry, load_benchmark_dataset
 from neuralops.data.glue import load_glue_dataset
-from neuralops.data.glue_loader import (get_num_labels_and_is_regression,
-                                        load_glue_local)
+from neuralops.data.glue_loader import get_num_labels_and_is_regression, load_glue_local
 from neuralops.data.multi_choice import MultiChoiceDataset
-from neuralops.data.synthetic_generator import (SyntheticClassificationDataset,
-                                                SyntheticPerplexityDataset,
-                                                generate_zipfian_tokens)
+from neuralops.data.synthetic_generator import (
+    SyntheticClassificationDataset,
+    SyntheticPerplexityDataset,
+    generate_zipfian_tokens,
+)
 from neuralops.trainer.optimizers import RiemannianStiefelOptimizer
 from neuralops.trainer.utils import clip_grad_norm_factorized
 from torch.utils.data import DataLoader
@@ -61,15 +58,13 @@ class CompactBertSelfAttention(nn.Module):
         self.value = nn.Linear(hidden_size, hidden_size)
         self.dense = nn.Linear(hidden_size, hidden_size)
 
-    def forward(
-        self, hidden_states: torch.Tensor, attention_mask: torch.Tensor | None = None
-    ) -> torch.Tensor:
+    def forward(self, hidden_states: torch.Tensor, attention_mask: torch.Tensor | None = None) -> torch.Tensor:
         B, N, D = hidden_states.shape
         q = self.query(hidden_states).view(B, N, self.num_heads, self.head_dim).permute(0, 2, 1, 3)
         k = self.key(hidden_states).view(B, N, self.num_heads, self.head_dim).permute(0, 2, 1, 3)
         v = self.value(hidden_states).view(B, N, self.num_heads, self.head_dim).permute(0, 2, 1, 3)
 
-        scores = torch.matmul(q, k.transpose(-1, -2)) / (self.head_dim ** 0.5)
+        scores = torch.matmul(q, k.transpose(-1, -2)) / (self.head_dim**0.5)
         if attention_mask is not None:
             if attention_mask.dim() == 2:
                 scores = scores + (1.0 - attention_mask[:, None, None, :]) * -1e4
@@ -89,9 +84,7 @@ class CompactBertLayer(nn.Module):
         self.output = nn.Linear(hidden_size * 2, hidden_size)
         self.norm2 = nn.LayerNorm(hidden_size)
 
-    def forward(
-        self, x: torch.Tensor, attention_mask: torch.Tensor | None = None
-    ) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, attention_mask: torch.Tensor | None = None) -> torch.Tensor:
         attn_out = self.attention(self.norm1(x), attention_mask)
         x = x + attn_out
         mlp_out = self.output(F.gelu(self.intermediate(self.norm2(x))))
@@ -111,9 +104,7 @@ class CompactBertForClassification(nn.Module):
     ) -> None:
         super().__init__()
         self.embeddings = nn.Embedding(vocab_size, hidden_size)
-        self.layers = nn.ModuleList(
-            [CompactBertLayer(hidden_size, num_heads) for _ in range(num_layers)]
-        )
+        self.layers = nn.ModuleList([CompactBertLayer(hidden_size, num_heads) for _ in range(num_layers)])
         self.pooler = nn.Linear(hidden_size, hidden_size)
         self.classifier = nn.Linear(hidden_size, num_labels)
 
@@ -161,10 +152,7 @@ class CompactGPT2ForCausalLM(nn.Module):
             use_fused_kernel=True,
         )
         self.h = nn.ModuleList(
-            [
-                SVDLinearAttention(config, rank=16, mode="decay", use_decay_gating=True)
-                for _ in range(num_layers)
-            ]
+            [SVDLinearAttention(config, rank=16, mode="decay", use_decay_gating=True) for _ in range(num_layers)]
         )
         self.ln_f = nn.LayerNorm(hidden_size)
         self.lm_head = nn.Linear(hidden_size, vocab_size, bias=False)
@@ -187,9 +175,7 @@ class CompactGPT2ForCausalLM(nn.Module):
         if labels is not None:
             shift_logits = logits[:, :-1, :].contiguous()
             shift_labels = labels[:, 1:].contiguous()
-            loss = F.cross_entropy(
-                shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1)
-            )
+            loss = F.cross_entropy(shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1))
 
         return {"logits": logits, "loss": loss if loss is not None else torch.tensor(0.0)}
 
@@ -263,9 +249,7 @@ class TestModelsAndDatasetsMatrix:
         model = CompactGPT2ForCausalLM(vocab_size=500, hidden_size=64, num_layers=2, num_heads=4)
         optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
 
-        w2_samples = load_benchmark_dataset(
-            "wikitext2", use_synthetic=True, max_samples=8, return_dataloader=False
-        )
+        w2_samples = load_benchmark_dataset("wikitext2", use_synthetic=True, max_samples=8, return_dataloader=False)
         assert len(w2_samples) == 8
 
         tokens = generate_zipfian_tokens(num_samples=4, seq_len=32, vocab_size=500)
@@ -292,9 +276,7 @@ class TestModelsAndDatasetsMatrix:
         res_model, stats = compressor.compress()
         assert len(stats["replaced_layers"]) > 0
 
-        optimizer = torch.optim.AdamW(
-            [p for p in res_model.parameters() if p.requires_grad], lr=1e-3
-        )
+        optimizer = torch.optim.AdamW([p for p in res_model.parameters() if p.requires_grad], lr=1e-3)
         input_ids = torch.randint(1, 500, (4, 16))
         labels = torch.tensor([0, 1, 0, 1])
 
@@ -306,6 +288,7 @@ class TestModelsAndDatasetsMatrix:
     def test_multi_choice_dataset_pipeline(self) -> None:
         """Verify MultiChoiceDataset loading and tensor shaping for ARC/MMLU/HellaSwag tasks."""
         import pandas as pd
+
         torch.manual_seed(42)
 
         data = {
@@ -352,9 +335,7 @@ class TestModelsAndDatasetsMatrix:
         assert qkv_mha["v"][0].shape == (hidden_size, hidden_size)
 
         fused_w_gqa = torch.randn(4 * head_dim + 2 * head_dim + 2 * head_dim, hidden_size)
-        qkv_gqa = slice_fused_qkv(
-            fused_w_gqa, None, num_heads=4, num_kv_heads=2, head_dim=head_dim
-        )
+        qkv_gqa = slice_fused_qkv(fused_w_gqa, None, num_heads=4, num_kv_heads=2, head_dim=head_dim)
         assert qkv_gqa["q"][0].shape == (64, hidden_size)
         assert qkv_gqa["k"][0].shape == (32, hidden_size)
         assert qkv_gqa["v"][0].shape == (32, hidden_size)

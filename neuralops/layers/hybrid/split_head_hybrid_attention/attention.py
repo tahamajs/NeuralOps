@@ -3,6 +3,7 @@ import torch
 import torch.nn.functional as F
 from neuralops.core.common import temperature_softmax
 
+
 def local_window_attention(
     Q: torch.Tensor,
     K: torch.Tensor,

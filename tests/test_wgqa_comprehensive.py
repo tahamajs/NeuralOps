@@ -11,10 +11,12 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.wgqa_attention import (LoRALinear,
-                                                 WeightedGroupedQueryAttention,
-                                                 apply_rotary_pos_emb,
-                                                 inject_wgqa)
+from neuralops.attentions.wgqa_attention import (
+    LoRALinear,
+    WeightedGroupedQueryAttention,
+    apply_rotary_pos_emb,
+    inject_wgqa,
+)
 from neuralops.core.utils.rope import _rotate_half
 
 

@@ -717,11 +717,21 @@ class AdaptiveSparseAttention(BaseAttention):
                 if is_decoder:
                     block_mask = torch.tril(block_mask)
                 context_triton = triton_dispatch(
-                    "sparse_attn", Q.contiguous(), K.contiguous(), V.contiguous(), block_mask=block_mask, block_size=64, is_causal=bool(is_decoder)
+                    "sparse_attn",
+                    Q.contiguous(),
+                    K.contiguous(),
+                    V.contiguous(),
+                    block_mask=block_mask,
+                    block_size=64,
+                    is_causal=bool(is_decoder),
                 )
                 ctx_triton = context_triton.transpose(1, 2).contiguous().view(B, N_q, self.all_head_size)
                 if not self.is_nested_encoder:
-                    if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and ctx_triton.dtype != self.out_proj.weight.dtype:
+                    if (
+                        not torch.is_autocast_enabled()
+                        and hasattr(self.out_proj, "weight")
+                        and ctx_triton.dtype != self.out_proj.weight.dtype
+                    ):
                         ctx_triton = ctx_triton.to(self.out_proj.weight.dtype)
                     out = self.out_proj(ctx_triton)
                 else:
@@ -735,7 +745,7 @@ class AdaptiveSparseAttention(BaseAttention):
             if t.size(2) == 1:
                 return t
             if q_s < t.size(2):
-                return t[:, :, q_s:min(q_e, t.size(2)), :]
+                return t[:, :, q_s : min(q_e, t.size(2)), :]
             return t[:, :, :1, :]
 
         context_chunks = []
@@ -789,7 +799,9 @@ class AdaptiveSparseAttention(BaseAttention):
                 if not is_cross_attention:
                     if is_decoder:
                         valid_counts = (q_idx + 1).clamp(min=1, max=N_k).float()
-                        eff_k = torch.clamp((1.0 - sp_f.view(1, H, 1, 1)) * valid_counts, min=1.0, max=min(16.0, float(N_k)))
+                        eff_k = torch.clamp(
+                            (1.0 - sp_f.view(1, H, 1, 1)) * valid_counts, min=1.0, max=min(16.0, float(N_k))
+                        )
                         eff_k_floor = (eff_k.floor().long() - 1).clamp(min=0, max=N_k - 1)
                         eff_k_ceil = (eff_k_floor + 1).clamp(min=0, max=N_k - 1)
                         eff_alpha = eff_k - eff_k.floor()
@@ -835,7 +847,11 @@ class AdaptiveSparseAttention(BaseAttention):
         if self.is_nested_encoder:
             output = context
         else:
-            if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and context.dtype != self.out_proj.weight.dtype:
+            if (
+                not torch.is_autocast_enabled()
+                and hasattr(self.out_proj, "weight")
+                and context.dtype != self.out_proj.weight.dtype
+            ):
                 context = context.to(self.out_proj.weight.dtype)
             output = self.out_proj(context)
 

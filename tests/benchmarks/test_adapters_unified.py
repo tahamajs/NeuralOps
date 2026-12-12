@@ -140,6 +140,7 @@ def test_compressor_distortion_real_batch():
 
 def test_attention_adapter_gradient_check(monkeypatch):
     """Assert AttentionBenchmarkAdapter executes autograd gradient check and certifies non-zero gradients."""
+
     class ToyAttention(nn.Module):
         def __init__(self, *args, **kwargs):
             super().__init__()

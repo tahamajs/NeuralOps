@@ -47,6 +47,7 @@ if not torch.cuda.is_available():
 import torch.nn.functional as F
 
 from neuralops.core.cuda_kernels import force_kernel_backend
+
 try:
     from .conftest import (
         assert_numerical_parity,
@@ -56,6 +57,7 @@ try:
 except ImportError:
     import sys
     from pathlib import Path
+
     sys.path.insert(0, str(Path(__file__).parent.parent.parent))
     from .conftest import (
         assert_numerical_parity,

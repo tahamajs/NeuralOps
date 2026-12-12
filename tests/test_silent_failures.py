@@ -49,8 +49,7 @@ def test_zero_bare_except_in_owned_files():
         content = path.read_text(encoding="utf-8")
         matches = list(pattern.finditer(content))
         assert len(matches) == 0, (
-            f"Found {len(matches)} bare except-pass blocks in {path}: "
-            f"{[m.group(0) for m in matches]}"
+            f"Found {len(matches)} bare except-pass blocks in {path}: {[m.group(0) for m in matches]}"
         )
 
 
@@ -64,9 +63,7 @@ def test_grep_gate_zero_results():
         for idx, line in enumerate(lines):
             if pattern.search(line):
                 next_line = lines[idx + 1] if idx + 1 < len(lines) else ""
-                assert not pass_pattern.search(next_line), (
-                    f"Found bare except-pass pattern at {path}:{idx+1}"
-                )
+                assert not pass_pattern.search(next_line), f"Found bare except-pass pattern at {path}:{idx + 1}"
 
 
 class SimpleModel(nn.Module):
@@ -146,8 +143,7 @@ def test_onnx_export_warns_when_onnxruntime_missing(tmp_path: Path, monkeypatch,
         )
         assert exported_path.exists()
         assert any(
-            "onnxruntime is not installed; skipping ONNX runtime verification" in rec.message
-            for rec in caplog.records
+            "onnxruntime is not installed; skipping ONNX runtime verification" in rec.message for rec in caplog.records
         )
 
 
@@ -155,4 +151,5 @@ def test_spectron_fp8_attention_shim():
     """Verify backward-compatibility shim redirects cleanly to layers/hybrid."""
     from neuralops.attentions.hybrid.spectron_fp8_attention import AegisSpectronFP8Attention as OldAttn
     from neuralops.layers.hybrid.spectron_fp8_attention import AegisSpectronFP8Attention as NewAttn
+
     assert OldAttn is NewAttn

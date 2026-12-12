@@ -14,6 +14,7 @@ and sparsity, heals distortion via 2-stage Knowledge Distillation (Top-K Sparse
 Logit KD + Causal CE + Layerwise Hidden-State MSE) from offline RAM caches, and
 exports compact compressor_only_fp16 safetensors + Hugging Face Model Cards.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -71,6 +72,7 @@ from neuralops.benchmarks.kd.teacher_cache import (
 
 def _normalize_base_model_id(model_name: str) -> str:
     return normalize_base_model_id(model_name, zoo_type="qwen_compressor")
+
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("qwen_compressor_zoo_train")
@@ -152,12 +154,15 @@ def _save_compressed_weights(
         has_kw = any(term in k_lower for term in _DELTA_KEYWORDS)
         is_trained = k in trained_set
         if in_compressed or has_kw or is_trained:
-            comp_state[k] = (v.detach().cpu().half() if v.is_floating_point() else v.detach().cpu()).clone().contiguous()
+            comp_state[k] = (
+                (v.detach().cpu().half() if v.is_floating_point() else v.detach().cpu()).clone().contiguous()
+            )
             if "." in k:
                 saved_prefixes.add(k.rsplit(".", 1)[0])
 
     sorted_prefixes = sorted(saved_prefixes)
     from safetensors.torch import save_file
+
     save_file(comp_state, str(out_dir / "attention_weights.safetensors"))
     manifest = extract_surgical_manifest(student)
     manifest.update(
@@ -324,7 +329,11 @@ def train_single_qwen_compressor(
     sparsity_pct = _compute_sparsity_pct(student)
     logger.info(
         "[%s] Params: %d -> %d (Ratio=%.3fx | Sparsity=%.2f%%)",
-        comp_key, orig_params, comp_params, param_reduction, sparsity_pct,
+        comp_key,
+        orig_params,
+        comp_params,
+        param_reduction,
+        sparsity_pct,
     )
 
     pre_ppl = evaluate_causal_ppl(student, val_loader, device)
@@ -343,7 +352,10 @@ def train_single_qwen_compressor(
     trainable_s1 = []
     trained_param_names: set[str] = set()
     for name, p in student.named_parameters():
-        is_target = any(k in name.lower() for k in ("compress", "svd", "factor", "lora", "u_proj", "v_proj", "self_attn", "layernorm"))
+        is_target = any(
+            k in name.lower()
+            for k in ("compress", "svd", "factor", "lora", "u_proj", "v_proj", "self_attn", "layernorm")
+        )
         p.requires_grad = bool(is_target and p.is_floating_point())
         if p.requires_grad:
             trainable_s1.append(p)
@@ -375,7 +387,9 @@ def train_single_qwen_compressor(
                 else:
                     assert teacher_model is not None
                     with torch.no_grad():
-                        t_out = teacher_model(input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False)
+                        t_out = teacher_model(
+                            input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False
+                        )
                     s_h = s_out.hidden_states[1:]
                     t_h = t_out.hidden_states[1:]
                 loss_mse = torch.stack([F.mse_loss(sh.float(), th.float()) for sh, th in zip(s_h, t_h)]).mean()
@@ -403,7 +417,9 @@ def train_single_qwen_compressor(
     trainable_s2 = []
     for name, p in student.named_parameters():
         in_compressed = any(name.startswith(pref) for pref in compressed_prefixes)
-        is_decoder_target = (".self_attn." in name or ".mlp." in name or "layernorm" in name.lower()) and not name.startswith(("model.embed_tokens.", "lm_head."))
+        is_decoder_target = (
+            ".self_attn." in name or ".mlp." in name or "layernorm" in name.lower()
+        ) and not name.startswith(("model.embed_tokens.", "lm_head."))
         should_train = p.is_floating_point() and (in_compressed or is_decoder_target)
         p.requires_grad = bool(should_train)
         if p.requires_grad:
@@ -532,7 +548,14 @@ def train_single_qwen_compressor(
             modified_prefixes=saved_prefixes,
         )
         _atomic_write_text(out_dir / "README.md", readme_text)
-        logger.info("[%s] Saved %d compressed tensors + README to %s (PPL: %s -> %s)", comp_key, num_tensors, out_dir, pre_val, post_val)
+        logger.info(
+            "[%s] Saved %d compressed tensors + README to %s (PPL: %s -> %s)",
+            comp_key,
+            num_tensors,
+            out_dir,
+            pre_val,
+            post_val,
+        )
 
     del student
     if device.type == "cuda":
@@ -554,7 +577,9 @@ def main() -> None:
     parser.add_argument("--topk", type=int, default=64)
     parser.add_argument("--rank", type=int, default=128)
     parser.add_argument("--out_dir", default="/home/tahamajlesi.ut/NeuralOps/results/qwen_compressor_zoo")
-    parser.add_argument("--metrics_log", default="/home/tahamajlesi.ut/NeuralOps/results/qwen_compressor_zoo/metrics.jsonl")
+    parser.add_argument(
+        "--metrics_log", default="/home/tahamajlesi.ut/NeuralOps/results/qwen_compressor_zoo/metrics.jsonl"
+    )
     parser.add_argument("--hf_org", default="Hooshaai")
     parser.add_argument("--hf_upload", type=int, default=0)
     parser.add_argument("--keep_local_weights", type=int, default=0)
@@ -611,8 +636,7 @@ def main() -> None:
                     pass
 
     pending_keys = [
-        k for k in comp_keys
-        if k not in done_passed and not (out_base / k / "training_metrics.json").exists()
+        k for k in comp_keys if k not in done_passed and not (out_base / k / "training_metrics.json").exists()
     ]
     if not pending_keys:
         logger.info("All requested Qwen compressor keys already completed. Exiting cleanly.")

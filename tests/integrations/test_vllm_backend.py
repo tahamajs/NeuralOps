@@ -106,10 +106,13 @@ def test_standalone_paged_attention_dispatch_and_execution():
 
     # Sequence lengths: Seq 0 has 20 tokens (requires 2 blocks: 0, 1)
     #                   Seq 1 has 10 tokens (requires 1 block: 2)
-    block_tables = torch.tensor([
-        [0, 1, -1, -1],
-        [2, -1, -1, -1],
-    ], dtype=torch.long)
+    block_tables = torch.tensor(
+        [
+            [0, 1, -1, -1],
+            [2, -1, -1, -1],
+        ],
+        dtype=torch.long,
+    )
     seq_lens = torch.tensor([20, 10], dtype=torch.long)
 
     # Decode query: 1 token per sequence [B, 1, H*D]
@@ -148,11 +151,14 @@ def test_block_table_allocation_and_dereferencing(block_size: int):
     # Seq 1: length = block_size * 2 -> 2 blocks (blocks 2, 3)
     # Seq 2: length = 7             -> 1 block  (block 4)
     seq_lens = torch.tensor([block_size + 5, block_size * 2, 7], dtype=torch.long)
-    block_tables = torch.tensor([
-        [0, 1, -1],
-        [2, 3, -1],
-        [4, -1, -1],
-    ], dtype=torch.long)
+    block_tables = torch.tensor(
+        [
+            [0, 1, -1],
+            [2, 3, -1],
+            [4, -1, -1],
+        ],
+        dtype=torch.long,
+    )
 
     k_seqs, v_seqs = dereference_paged_kv_cache(k_pool, v_pool, block_tables, seq_lens)
 

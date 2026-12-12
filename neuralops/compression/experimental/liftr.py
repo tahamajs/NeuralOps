@@ -567,9 +567,7 @@ class LIFTRCompressor(BaseCompressor):
 
                         dev = m1.weight.device
                         dt = m1.weight.dtype
-                        col_linear = nn.Linear(
-                            w1.shape[1], w2.shape[0], bias=(b_col is not None), device=dev, dtype=dt
-                        )
+                        col_linear = nn.Linear(w1.shape[1], w2.shape[0], bias=(b_col is not None), device=dev, dtype=dt)
                         col_linear.weight.data.copy_(w_col.to(device=dev, dtype=dt))
                         if b_col is not None:
                             col_linear.bias.data.copy_(b_col.to(device=dev, dtype=dt))

@@ -162,7 +162,8 @@ def test_trt_plugin_referenced_in_build() -> None:
     pkg_data = data.get("tool", {}).get("setuptools", {}).get("package-data", {})
 
     plugins_included = any(
-        "trt_linear_attention_plugin.cpp" in entries or "*.cpp" in entries
-        for entries in pkg_data.values()
+        "trt_linear_attention_plugin.cpp" in entries or "*.cpp" in entries for entries in pkg_data.values()
     )
-    assert plugins_included, f"trt_linear_attention_plugin.cpp not referenced in pyproject.cuda.toml package-data: {pkg_data}"
+    assert plugins_included, (
+        f"trt_linear_attention_plugin.cpp not referenced in pyproject.cuda.toml package-data: {pkg_data}"
+    )

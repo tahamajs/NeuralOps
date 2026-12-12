@@ -18,7 +18,6 @@ from neuralops.recipe.schema import Recipe
 
 
 class BenchmarkToyModel(nn.Module):
-
     def __init__(self) -> None:
         super().__init__()
         self.mlp = nn.Sequential(

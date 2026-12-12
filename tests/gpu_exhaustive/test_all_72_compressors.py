@@ -130,8 +130,7 @@ def _instantiate_and_compress(
 
     if comp_instance is None:
         raise RuntimeError(
-            f"Fail-Closed: Compressor '{name}' failed to instantiate. "
-            f"Errors: {' | '.join(instantiation_errors)}"
+            f"Fail-Closed: Compressor '{name}' failed to instantiate. Errors: {' | '.join(instantiation_errors)}"
         )
 
     # Perform compression
@@ -175,8 +174,7 @@ def _instantiate_and_compress(
 
     if not isinstance(compressed_model, nn.Module):
         raise RuntimeError(
-            f"Fail-Closed: Compressor '{name}' did not return a valid nn.Module. "
-            f"Got: {type(compressed_model).__name__}"
+            f"Fail-Closed: Compressor '{name}' did not return a valid nn.Module. Got: {type(compressed_model).__name__}"
         )
 
     return compressed_model
@@ -204,10 +202,7 @@ def test_compressor_parameter_reduction_and_reconstruction_gpu(name: str):
 
     # 1. Parameter Reduction Guarantee
     is_identity = (
-        "identity" in name.lower()
-        or "baseline" in name.lower()
-        or "none" in name.lower()
-        or "full" in name.lower()
+        "identity" in name.lower() or "baseline" in name.lower() or "none" in name.lower() or "full" in name.lower()
     )
     if not is_identity:
         trainable_params = sum(p.numel() for p in compressed_mod.parameters() if p.requires_grad)
@@ -220,10 +215,33 @@ def test_compressor_parameter_reduction_and_reconstruction_gpu(name: str):
         )
 
         compression_keywords = (
-            "quant", "prun", "sparse", "coder", "lora", "kv", "moe", "cache",
-            "hash", "admm", "flap", "gfws", "pca", "slice", "rank", "decomp",
-            "oats", "lsc", "slim", "liftr", "kronecker", "enlighten", "cr",
-            "optimal_subspace", "prox", "tomoe", "cur"
+            "quant",
+            "prun",
+            "sparse",
+            "coder",
+            "lora",
+            "kv",
+            "moe",
+            "cache",
+            "hash",
+            "admm",
+            "flap",
+            "gfws",
+            "pca",
+            "slice",
+            "rank",
+            "decomp",
+            "oats",
+            "lsc",
+            "slim",
+            "liftr",
+            "kronecker",
+            "enlighten",
+            "cr",
+            "optimal_subspace",
+            "prox",
+            "tomoe",
+            "cur",
         )
 
         is_reduced = (

@@ -761,7 +761,7 @@ def inject_dynamic_conv(
 
         if not spliced:
             logger.error(
-                "inject_dynamic_conv: no writable attention attribute on %s. " "Available modules: %s",
+                "inject_dynamic_conv: no writable attention attribute on %s. Available modules: %s",
                 type(target).__name__,
                 [n for n, _ in target.named_children()],
             )
@@ -830,7 +830,11 @@ class SlidingWindowAttention(BaseAttention):
         resolved_heads = (
             kwargs.get("num_heads")
             or kwargs.get("num_attention_heads")
-            or (getattr(config, "num_attention_heads", getattr(config, "num_heads", None)) if config is not None else None)
+            or (
+                getattr(config, "num_attention_heads", getattr(config, "num_heads", None))
+                if config is not None
+                else None
+            )
             or num_heads
         )
         self.num_heads = int(resolved_heads)

@@ -81,6 +81,7 @@ class WandaFunction(Function):
         if W.is_cuda and (act_norm is None or act_norm.is_cuda):
             try:
                 from neuralops.ops.triton.prune_wanda import wanda_compress as _triton_compress
+
                 out = _triton_compress(W, sparsity=float(sparsity), act_norm=act_norm)
                 _fallback.set_last_dispatch_backend("wanda", "triton")
                 return out

@@ -9,11 +9,15 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import torch.nn as nn
 
+if TYPE_CHECKING:
+    from .orion import ORIONAttention
+
 logger = logging.getLogger(__name__)
+
 
 def inject_orion(
     layer: Any = None,
@@ -27,6 +31,7 @@ def inject_orion(
     **kwargs: Any,
 ) -> ORIONAttention | nn.Module | None:
     from .orion import ORIONAttention
+
     """Safe injection hook for ORIONAttention across diverse transformer architectures."""
     if _depth > 8:
         logger.warning("inject_orion: max recursion depth exceeded, aborting.")

@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.favor_plus import favor_plus
 
+
 def test_favor_plus_cpu_fallback():
     proj = torch.randn(64, 32)
     diag_sq = torch.randn(64)
@@ -16,11 +17,13 @@ def test_favor_plus_cpu_fallback():
     assert out.shape == proj.shape
     assert not torch.isnan(out).any()
 
+
 def test_favor_plus_top_level_dispatch():
     proj = torch.randn(32, 16)
     diag_sq = torch.randn(32)
     out = noc.favor_plus(proj, diag_sq, norm_factor=1.0)
     assert out.shape == proj.shape
+
 
 def test_favor_plus_compliance():
     base = Path("neuralops/ops/cuda/favor_plus")

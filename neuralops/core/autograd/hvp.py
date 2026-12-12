@@ -58,11 +58,7 @@ def compute_hvp(
         allow_unused=True,
     )
 
-    grad_dot_v = sum(
-        (g * vi).sum()
-        for g, vi in zip(grads, v_list)
-        if g is not None
-    )
+    grad_dot_v = sum((g * vi).sum() for g, vi in zip(grads, v_list) if g is not None)
 
     # Second backward pass to compute HVP
     hvps = torch.autograd.grad(

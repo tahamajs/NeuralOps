@@ -9,6 +9,7 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.fp8_gemm import fp8_gemm
 
+
 def test_fp8_gemm_cpu_fallback():
     x = torch.randn(2, 32)
     w = torch.randn(32, 16)
@@ -16,11 +17,13 @@ def test_fp8_gemm_cpu_fallback():
     assert out.shape == (2, 16)
     assert not torch.isnan(out).any()
 
+
 def test_fp8_gemm_top_level_dispatch():
     x = torch.randn(1, 16)
     w = torch.randn(16, 8)
     out = noc.fp8_gemm(x, w)
     assert out.shape == (1, 8)
+
 
 def test_fp8_gemm_compliance():
     base = Path("neuralops/ops/cuda/fp8_gemm")

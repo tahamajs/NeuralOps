@@ -130,12 +130,15 @@ def run_demonstration(
 
     # Verify attention node replacement (e.g. fast_linear_attention_replacement is in the graph)
     replaced_nodes = [
-        node for node in rewritten_gm.graph.nodes
+        node
+        for node in rewritten_gm.graph.nodes
         if "fast_linear_attention_replacement" in str(getattr(node, "target", ""))
         or "cosformer" in str(getattr(node, "target", ""))
     ]
     graph_rewritten = len(replaced_nodes) > 0 and node_count > 0
-    pass_fail("FX Attention Node Replacement", graph_rewritten, f"Found {len(replaced_nodes)} linear attention kernel nodes")
+    pass_fail(
+        "FX Attention Node Replacement", graph_rewritten, f"Found {len(replaced_nodes)} linear attention kernel nodes"
+    )
 
     # 4. Execute forward pass through rewritten GraphModule
     with torch.no_grad():
@@ -209,7 +212,9 @@ def main() -> int:
     )
 
     print()
-    details = "FX Graph Rewriter transformed model successfully" if success else "FX Graph Rewriting or verification failed"
+    details = (
+        "FX Graph Rewriter transformed model successfully" if success else "FX Graph Rewriting or verification failed"
+    )
     pass_fail("Overall Example 25 Status", success, details)
     return 0 if success else 1
 

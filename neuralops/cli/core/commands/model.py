@@ -264,7 +264,7 @@ def handle_generate(args: argparse.Namespace) -> int:
     else:
         print(f"\n{gen_text}\n")
         reporter.log(
-            f"Generated {len(out_ids[0])} tokens in {elapsed:.2f}s ({len(out_ids[0])/max(elapsed, 1e-6):.1f} tok/s)"
+            f"Generated {len(out_ids[0])} tokens in {elapsed:.2f}s ({len(out_ids[0]) / max(elapsed, 1e-6):.1f} tok/s)"
         )
 
     return int(ExitCode.SUCCESS)

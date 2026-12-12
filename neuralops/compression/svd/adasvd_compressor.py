@@ -1195,7 +1195,7 @@ class AdaSVDCompressor(BaseCompressor):
 
             if svd_layer is None or err > self.max_error:
                 logger.warning(
-                    "AdaSVD: %s reconstruction error %.4f > max_error %.4f; " "falling back to original.",
+                    "AdaSVD: %s reconstruction error %.4f > max_error %.4f; falling back to original.",
                     name,
                     err,
                     self.max_error,

@@ -10,14 +10,14 @@ Exhaustive test suite for chunked recurrent scans and low-accuracy module fixes.
 Validates chunked associative scan accuracy against token-level loops, causal masking,
 bidirectional encoders, padding handling, RoPE, and GQA across CPU and GPU.
 """
+
 import math
 import unittest
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from neuralops.attentions.gated_delta_net import (GatedDeltaNet,
-                                                  chunked_delta_rule_scan)
+from neuralops.attentions.gated_delta_net import GatedDeltaNet, chunked_delta_rule_scan
 from neuralops.attentions.gated_deltanet_block import GatedDeltaNetBlock
 from neuralops.attentions.hgrn2_gated_deltanet import HGRN2GatedDeltaNet
 from neuralops.attentions.hgrn2_gated_layer import HGRN2Layer

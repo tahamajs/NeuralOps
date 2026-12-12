@@ -1072,6 +1072,7 @@ def test_phase_011_bidirectional_linear_graph_builder_memory_scaling() -> None:
 # ---------------------------------------------------------------------------
 def test_phase_012_output_projection_rewiring_and_contiguity() -> None:
     """Phase 012: Wire multi-head output (B, H, T, D_h) to contiguous (B, T, D_model) before W_O."""
+
     class DummyProjectionModel(nn.Module):
         def __init__(self, d_model: int = 64) -> None:
             super().__init__()
@@ -1208,9 +1209,7 @@ def test_phase_016_torchdynamo_ir_export_and_custom_compiler() -> None:
     assert callable(custom_backend)
 
     # Compile with compile_linear_surgery
-    compiled_model = compile_linear_surgery(
-        model, backend="linear_surgery", head_dim=16, is_causal=True
-    )
+    compiled_model = compile_linear_surgery(model, backend="linear_surgery", head_dim=16, is_causal=True)
     assert isinstance(compiled_model, nn.Module)
 
     # DoD Gate: Zero graph breaks certified by TorchDynamo profiler
@@ -1250,9 +1249,7 @@ def test_phase_017_torchinductor_loop_fusion_engine() -> None:
     k = spill_graph.placeholder("k")
     v = spill_graph.placeholder("v")
     spill_q = spill_graph.call_function(torch.clone, args=(q,))
-    lin_node = spill_graph.call_function(
-        fast_linear_attention_replacement, args=(spill_q, k, v)
-    )
+    lin_node = spill_graph.call_function(fast_linear_attention_replacement, args=(spill_q, k, v))
     spill_graph.output(lin_node)
     spill_gm = torch.fx.GraphModule(nn.Module(), spill_graph)
 
@@ -1294,14 +1291,8 @@ def test_phase_018_aot_autograd_backward_subgraph_analytical_jacobian() -> None:
     assert not torch.isnan(dv).any()
 
     # 4. DoD Gate: Gradient numerical difference <= 1e-4 against analytical Jacobian
-    assert (
-        verify_aot_autograd_backward_gradients(q, k, v, is_causal=True, atol=1e-4)
-        is True
-    )
-    assert (
-        verify_aot_autograd_backward_gradients(q, k, v, is_causal=False, atol=1e-4)
-        is True
-    )
+    assert verify_aot_autograd_backward_gradients(q, k, v, is_causal=True, atol=1e-4) is True
+    assert verify_aot_autograd_backward_gradients(q, k, v, is_causal=False, atol=1e-4) is True
 
 
 # ---------------------------------------------------------------------------
@@ -1313,9 +1304,7 @@ def test_phase_019_fx_surgery_model_surgery_transplant() -> None:
     surgery = ModelSurgery(model)
 
     # Call ModelSurgery.transplant(method="linear", engine="fx")
-    surgeried = surgery.transplant(
-        method="linear", engine="fx", target_attention="cosformer", head_dim=16
-    )
+    surgeried = surgery.transplant(method="linear", engine="fx", target_attention="cosformer", head_dim=16)
 
     # DoD Gate: Returns functional SurgicalModel containing rewritten FX graph
     assert isinstance(surgeried, SurgicalModel)
@@ -1331,9 +1320,7 @@ def test_phase_019_fx_surgery_model_surgery_transplant() -> None:
     # Test ModelSurgery.apply_surgery(engine="fx") alias
     model2 = MultiLayerTransformerModel(d_model=32, num_heads=2, num_layers=2)
     surgery2 = ModelSurgery(model2)
-    surgeried2 = surgery2.apply_surgery(
-        engine="fx", target_attention="cosformer", head_dim=16
-    )
+    surgeried2 = surgery2.apply_surgery(engine="fx", target_attention="cosformer", head_dim=16)
     assert isinstance(surgeried2, SurgicalModel)
     assert surgeried2.get_surgical_manifest()["engine"] == "fx"
 
@@ -1351,9 +1338,7 @@ def test_phase_020_full_regression_and_recipe_pipeline() -> None:
     """Phase 020: Full unit test suite regression coverage for Domain 1 FX surgery pipeline."""
     # 1. Pipeline execution with wrap_surgical_model=True
     model = ToySDPAAttentionBlock(d_model=32, num_heads=2)
-    wrapped = apply_fx_attention_surgery(
-        model, target_attention="cosformer", head_dim=16, wrap_surgical_model=True
-    )
+    wrapped = apply_fx_attention_surgery(model, target_attention="cosformer", head_dim=16, wrap_surgical_model=True)
     assert isinstance(wrapped, SurgicalModel)
     assert wrapped.get_surgical_manifest()["engine"] == "fx"
 
@@ -1366,9 +1351,7 @@ def test_phase_020_full_regression_and_recipe_pipeline() -> None:
 
     # 3. ModelSurgery compile_linear_surgery method
     surgery = ModelSurgery(model)
-    compiled = surgery.compile_linear_surgery(
-        backend="linear_surgery", target_attention="cosformer", head_dim=16
-    )
+    compiled = surgery.compile_linear_surgery(backend="linear_surgery", target_attention="cosformer", head_dim=16)
     assert isinstance(compiled, nn.Module)
 
     # 4. End-to-end recipe verification
@@ -1441,4 +1424,3 @@ def test_phase_021_cross_subsystem_interoperability() -> None:
     out_dir = certified_director_model(x)
     assert out_dir.shape == (2, 8, 32)
     assert not torch.isnan(out_dir).any()
-

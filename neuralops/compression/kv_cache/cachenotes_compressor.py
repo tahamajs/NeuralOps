@@ -462,7 +462,9 @@ class CacheNotesCompressor(BaseCompressor):
             )
         )
         keep_ratio = float(_cfg_get(cfg, "cachenotes_keep_ratio", _cfg_get(cfg, "keep_ratio", keep_ratio)))
-        max_error = float(kwargs.get("max_error", _cfg_get(cfg, "cachenotes_max_error", _cfg_get(cfg, "max_error", max_error))))
+        max_error = float(
+            kwargs.get("max_error", _cfg_get(cfg, "cachenotes_max_error", _cfg_get(cfg, "max_error", max_error)))
+        )
         fallback_to_original = bool(
             kwargs.get(
                 "fallback_to_original",
@@ -851,6 +853,7 @@ class CacheNotesCompressor(BaseCompressor):
                     continue
 
             from neuralops.core.low_rank.svd_linear import SVDLinear
+
             svd_layer = SVDLinear(
                 in_features=in_f,
                 out_features=out_f,
@@ -866,7 +869,11 @@ class CacheNotesCompressor(BaseCompressor):
                 U_fac.to(device=device, dtype=dtype),
                 V_fac.to(device=device, dtype=dtype),
             )
-            if getattr(target_mod, "bias", None) is not None and svd_layer.bias is not None and target_mod.bias is not None:
+            if (
+                getattr(target_mod, "bias", None) is not None
+                and svd_layer.bias is not None
+                and target_mod.bias is not None
+            ):
                 svd_layer.bias.data.copy_(target_mod.bias.data)
             if hasattr(module, "base_layer"):
                 module.base_layer = svd_layer

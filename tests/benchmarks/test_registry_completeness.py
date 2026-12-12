@@ -43,9 +43,7 @@ def test_registry_matches_disk():
     # 1. Audit on-disk CUDA packages
     cuda_dir = repo_root / "neuralops" / "ops" / "cuda"
     on_disk_cuda_dirs = {
-        d.name
-        for d in cuda_dir.iterdir()
-        if d.is_dir() and not d.name.startswith(("_", ".")) and d.name != "plugins"
+        d.name for d in cuda_dir.iterdir() if d.is_dir() and not d.name.startswith(("_", ".")) and d.name != "plugins"
     }
     registered_cuda = {
         spec.target_name

@@ -607,9 +607,7 @@ class OptimalSubspaceProjectionCompressor(BaseCompressor):
                 spectrum = S.tolist() if "S" in locals() and isinstance(S, torch.Tensor) else []
                 logger.error("OSP: SVD/decomposition failed on %s: %s; singular spectrum: %s", name, e, spectrum)
                 if not self.fallback_to_original:
-                    raise SingularValueDecompositionError(
-                        f"OSP SVD/decomposition failed on {name}: {e}"
-                    ) from e
+                    raise SingularValueDecompositionError(f"OSP SVD/decomposition failed on {name}: {e}") from e
                 self.fallback_layers.append(name)
                 self.layer_errors[name] = 1.0
                 total_comp_params += base_param_count
@@ -626,7 +624,9 @@ class OptimalSubspaceProjectionCompressor(BaseCompressor):
             with torch.no_grad():
                 dev = next(self.model.parameters(), torch.tensor(0.0)).device
                 if hasattr(self.model, "config") and hasattr(self.model.config, "vocab_size"):
-                    dummy = torch.randint(0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long)
+                    dummy = torch.randint(
+                        0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long
+                    )
                     try:
                         self.model(input_ids=dummy)
                     except Exception:

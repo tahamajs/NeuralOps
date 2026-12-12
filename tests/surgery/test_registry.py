@@ -22,6 +22,7 @@ from neuralops.surgery.registry import (
 
 def test_surgery_registration_and_retrieval():
     try:
+
         @register_surgery(
             name="test_dummy_surgery",
             category="custom_test_cat",
@@ -51,6 +52,7 @@ def test_surgery_registration_and_retrieval():
 
 def test_experimental_surgery_warning():
     try:
+
         @register_surgery(
             name="test_exp_op",
             category="mlp",

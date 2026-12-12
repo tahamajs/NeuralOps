@@ -51,4 +51,4 @@ def test_05_no_hardcoded_pass():
     content = EXAMPLE_PATH.read_text(encoding="utf-8")
     for line in content.splitlines():
         if 'pass_fail("Overall' in line:
-            assert 'True,' not in line, f"Hardcoded pass detected: {line}"
+            assert "True," not in line, f"Hardcoded pass detected: {line}"

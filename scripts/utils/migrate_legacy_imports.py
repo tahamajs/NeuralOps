@@ -47,7 +47,7 @@ class ImportMigrator(ast.NodeTransformer):
                 return new_prefix
             if mod_name.startswith(old_prefix + "."):
                 self.modified = True
-                return new_prefix + mod_name[len(old_prefix):]
+                return new_prefix + mod_name[len(old_prefix) :]
         return mod_name
 
     def visit_Import(self, node: ast.Import) -> ast.Import:

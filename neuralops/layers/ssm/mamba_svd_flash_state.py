@@ -12,6 +12,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+
 class SVDS6StateSpace(nn.Module):
     """
     Per-token low-rank SVD state transition.
@@ -71,7 +72,6 @@ class SVDS6StateSpace(nn.Module):
         V = F.normalize(V.float(), p=2, dim=-2, eps=1e-6).to(x.dtype)
 
         return U, sigma, V, B_seq, C_seq
-
 
 
 __all__ = ["SVDS6StateSpace"]

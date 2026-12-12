@@ -207,7 +207,7 @@ def inject_svd_linear_decay(
 
     if src_attn is None:
         logger.warning(
-            "inject_svd_linear_decay: no source attention found on %s " "(checked: attn, attention, self_attn, self)",
+            "inject_svd_linear_decay: no source attention found on %s (checked: attn, attention, self_attn, self)",
             type(layer).__name__,
         )
         return None

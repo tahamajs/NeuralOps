@@ -16,6 +16,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from neuralops.core.common import softpick
+
+
 @dataclass
 class NEXUSConfig:
     block_size: int = 16
@@ -205,7 +208,9 @@ class DualStageStripeAttention(nn.Module):
             scores = scores.masked_fill(~expanded_inter_mask, -10000.0)
 
             if seer_mask is not None:
-                expanded_seer = seer_mask.float().repeat_interleave(bs, dim=2).repeat_interleave(bs, dim=3)[:, :, :N, :N]
+                expanded_seer = (
+                    seer_mask.float().repeat_interleave(bs, dim=2).repeat_interleave(bs, dim=3)[:, :, :N, :N]
+                )
                 beta_factor = torch.tanh(self.seer_beta.float()).to(scores.dtype) if self.seer_beta is not None else 1.0
                 scores = scores + beta_factor * (expanded_seer - 1.0) * 10000.0
 

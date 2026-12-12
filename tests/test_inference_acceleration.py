@@ -30,7 +30,9 @@ def test_merge_for_inference_svd_linear():
     compressor = DirectSVDCompressor(model, rank=16, fallback_to_original=False)
     comp_model, stats = compressor.compress()
 
-    has_svd = any(child.__class__.__name__ in ("SVDLinear", "SVDLinearLayer") for _, child in comp_model.named_modules())
+    has_svd = any(
+        child.__class__.__name__ in ("SVDLinear", "SVDLinearLayer") for _, child in comp_model.named_modules()
+    )
     assert has_svd
 
     x = torch.randn(2, 64)
@@ -39,7 +41,9 @@ def test_merge_for_inference_svd_linear():
 
     merged_model = merge_for_inference(comp_model, rank_threshold=None)
 
-    has_svd_after = any(child.__class__.__name__ in ("SVDLinear", "SVDLinearLayer") for _, child in merged_model.named_modules())
+    has_svd_after = any(
+        child.__class__.__name__ in ("SVDLinear", "SVDLinearLayer") for _, child in merged_model.named_modules()
+    )
     assert not has_svd_after
 
     with torch.no_grad():

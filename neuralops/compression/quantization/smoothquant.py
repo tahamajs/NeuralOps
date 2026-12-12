@@ -309,4 +309,3 @@ def smoothquant_factory(
     if ret_stats:
         return compressed_model, stats
     return compressed_model
-

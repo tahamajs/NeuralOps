@@ -6,6 +6,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+
 def _copy_attention_weights(module: nn.Module, src: Any) -> bool:
     """Copies pretrained weights and biases into module and detects nested encoder."""
     if src is None:
@@ -14,7 +15,8 @@ def _copy_attention_weights(module: nn.Module, src: Any) -> bool:
     has_out = any(hasattr(src, a) for a in ("dense", "out_proj", "out_lin", "c_proj", "o_proj"))
     is_nested = False
     if (
-        cls_name in (
+        cls_name
+        in (
             "BertSelfAttention",
             "RobertaSelfAttention",
             "XLMRobertaSelfAttention",

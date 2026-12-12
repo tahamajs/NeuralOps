@@ -166,7 +166,7 @@ class HGRN2Layer(BaseAttention):
 
         if not self.is_decoder:
             logger.warning(
-                "HGRN2: is_decoder=False — bidirectional mode. " "Future token leak risk for GPT-family models."
+                "HGRN2: is_decoder=False — bidirectional mode. Future token leak risk for GPT-family models."
             )
 
         self.is_nested_encoder: bool = False
@@ -424,7 +424,13 @@ class HGRN2Layer(BaseAttention):
         """
         # Triton _hgrn2_bwd_kernel requires power-of-2 hidden dims (e.g. D=896 in Qwen2.5-0.5B segfaults)
         D_dim = iv.shape[-1]
-        if HAS_TRITON_HGRN2 and hgrn2_scan_triton is not None and f.is_cuda and D_dim > 0 and (D_dim & (D_dim - 1)) == 0:
+        if (
+            HAS_TRITON_HGRN2
+            and hgrn2_scan_triton is not None
+            and f.is_cuda
+            and D_dim > 0
+            and (D_dim & (D_dim - 1)) == 0
+        ):
             try:
                 out = hgrn2_scan_triton(
                     f.contiguous(),
@@ -540,9 +546,7 @@ class HGRN2Layer(BaseAttention):
                         iv_4d = iv.unsqueeze(1).contiguous()
                         fused_out = hgrn2_scan_cuda(iv_4d, f_4d).squeeze(1)
                         return fused_out, None, fused_out[:, -1]
-                    logger.warning(
-                        "HGRN2Layer: CUDA hgrn2_scan module unavailable; falling back to chunked scan."
-                    )
+                    logger.warning("HGRN2Layer: CUDA hgrn2_scan module unavailable; falling back to chunked scan.")
                 except Exception as exc:
                     logger.warning("HGRN2Layer: CUDA fused bidirectional scan failed (%s); falling back.", exc)
 
@@ -588,9 +592,7 @@ class HGRN2Layer(BaseAttention):
             if self.window_size >= L:
                 try:
                     drop_p = getattr(self.dropout, "p", 0.0) if (self.training and hasattr(self, "dropout")) else 0.0
-                    out = F.scaled_dot_product_attention(
-                        q, k, v, is_causal=self.is_decoder, dropout_p=drop_p
-                    )
+                    out = F.scaled_dot_product_attention(q, k, v, is_causal=self.is_decoder, dropout_p=drop_p)
                     out = out.transpose(1, 2).contiguous().view(B, L, D)
                 except Exception as exc:
                     logger.warning("HGRN2Layer: SDPA failed (%s); falling back to chunked local attention.", exc)
@@ -600,7 +602,11 @@ class HGRN2Layer(BaseAttention):
                     from neuralops.ops.triton.sliding_window import sliding_window_attention_kernel
 
                     out_win = sliding_window_attention_kernel(
-                        q.contiguous(), k.contiguous(), v.contiguous(), window_size=self.window_size, is_causal=self.is_decoder
+                        q.contiguous(),
+                        k.contiguous(),
+                        v.contiguous(),
+                        window_size=self.window_size,
+                        is_causal=self.is_decoder,
                     )
                     out = out_win.transpose(1, 2).contiguous().view(B, L, D)
                 except Exception as exc:
@@ -632,7 +638,11 @@ class HGRN2Layer(BaseAttention):
                     q_c = q[:, :, qs:qe, :]
                     q_pos_c = (past_len + torch.arange(qs, qe, device=hidden_states.device)).unsqueeze(1)
                     k_start = max(0, past_len + qs - self.window_size)
-                    k_end = N_kv if self.is_decoder and past_len + qe - 1 >= N_kv else min(N_kv, past_len + qe + self.window_size)
+                    k_end = (
+                        N_kv
+                        if self.is_decoder and past_len + qe - 1 >= N_kv
+                        else min(N_kv, past_len + qe + self.window_size)
+                    )
                     k_c = k[:, :, k_start:k_end, :]
                     v_c = v[:, :, k_start:k_end, :]
                     k_pos_c = k_pos_all[k_start:k_end].unsqueeze(0)

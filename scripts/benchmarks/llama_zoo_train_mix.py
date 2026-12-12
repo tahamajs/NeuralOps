@@ -16,6 +16,7 @@ Target Architecture:
 Reuses canonical NeuralOps surgery (`QwenAttentionAdapter`), chunked causal PPL
 evaluator, WikiText-2 offline corpus builder, and model card generator cleanly.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -129,6 +130,7 @@ def train_single_llama_attention(
         student = copy.deepcopy(teacher_model).float()
     else:
         from transformers import AutoModelForCausalLM
+
         student = AutoModelForCausalLM.from_pretrained(
             model_name,
             torch_dtype=torch.float32,
@@ -184,7 +186,9 @@ def train_single_llama_attention(
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
             with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16):
-                s_out = student.model(input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False)
+                s_out = student.model(
+                    input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False
+                )
                 if "teacher_hidden_states" in batch and layer_indices is not None:
                     t_h_b = batch["teacher_hidden_states"].to(device, non_blocking=True)
                     s_h = [s_out.hidden_states[idx + 1] for idx in layer_indices]
@@ -192,10 +196,14 @@ def train_single_llama_attention(
                 else:
                     assert teacher_model is not None
                     with torch.no_grad():
-                        t_out = teacher_model.model(input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False)
+                        t_out = teacher_model.model(
+                            input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False
+                        )
                     s_h, t_h = s_out.hidden_states[1:], t_out.hidden_states[1:]
                 loss_mse = torch.stack([F.mse_loss(s, t) for s, t in zip(s_h, t_h)]).mean()
-                loss_cos = torch.stack([1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]).mean()
+                loss_cos = torch.stack(
+                    [1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]
+                ).mean()
                 loss = (loss_mse + 0.25 * loss_cos) / grad_accum
             scaler1.scale(loss).backward()
             step_s1 += 1
@@ -206,7 +214,11 @@ def train_single_llama_attention(
                 scaler1.update()
                 opt1.zero_grad(set_to_none=True)
             if (time.time() - t_b0) > 20.0:
-                logger.warning("[%s] Step took %.1fs (>20s). Slow Python layer detected, early exit stage 1.", attn_key, time.time() - t_b0)
+                logger.warning(
+                    "[%s] Step took %.1fs (>20s). Slow Python layer detected, early exit stage 1.",
+                    attn_key,
+                    time.time() - t_b0,
+                )
                 slow_layer_detected = True
                 break
 
@@ -234,7 +246,9 @@ def train_single_llama_attention(
             in_ids = batch["input_ids"].to(device, non_blocking=True)
             att_m = batch["attention_mask"].to(device, non_blocking=True)
             with torch.cuda.amp.autocast(enabled=(device.type == "cuda"), dtype=torch.float16):
-                s_out = student.model(input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False)
+                s_out = student.model(
+                    input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False
+                )
                 if "teacher_hidden_states" in batch and layer_indices is not None:
                     t_h_b = batch["teacher_hidden_states"].to(device, non_blocking=True)
                     s_h = [s_out.hidden_states[idx + 1] for idx in layer_indices]
@@ -242,10 +256,14 @@ def train_single_llama_attention(
                 else:
                     assert teacher_model is not None
                     with torch.no_grad():
-                        t_out = teacher_model.model(input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False)
+                        t_out = teacher_model.model(
+                            input_ids=in_ids, attention_mask=att_m, output_hidden_states=True, use_cache=False
+                        )
                     s_h, t_h = s_out.hidden_states[1:], t_out.hidden_states[1:]
                 loss_mse = torch.stack([F.mse_loss(s, t) for s, t in zip(s_h, t_h)]).mean()
-                loss_cos = torch.stack([1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]).mean()
+                loss_cos = torch.stack(
+                    [1.0 - F.cosine_similarity(s, t, dim=-1).mean() for s, t in zip(s_h, t_h)]
+                ).mean()
                 logits_shift = student.lm_head(s_out.hidden_states[-1][:, :-1, :]).contiguous()
                 labels_shift = in_ids[:, 1:].contiguous()
                 ce_loss = F.cross_entropy(logits_shift.view(-1, logits_shift.size(-1)), labels_shift.view(-1))
@@ -260,7 +278,11 @@ def train_single_llama_attention(
                 scaler2.update()
                 opt2.zero_grad(set_to_none=True)
             if (time.time() - t_b0) > 20.0:
-                logger.warning("[%s] Step took %.1fs (>20s). Slow Python layer detected, early exit stage 2.", attn_key, time.time() - t_b0)
+                logger.warning(
+                    "[%s] Step took %.1fs (>20s). Slow Python layer detected, early exit stage 2.",
+                    attn_key,
+                    time.time() - t_b0,
+                )
                 slow_layer_detected = True
                 break
 
@@ -306,6 +328,7 @@ def train_single_llama_attention(
     saved_via_helper = False
     try:
         from neuralops.models.surgical_io import save_surgical_delta
+
         delta_info = save_surgical_delta(
             student,
             out_dir,
@@ -350,6 +373,7 @@ def train_single_llama_attention(
             )
         }
         from safetensors.torch import save_file
+
         save_file(attn_state, str(out_dir / "attention_weights.safetensors"))
         saved_tensor_count = len(attn_state)
         manifest = {
@@ -413,7 +437,9 @@ def main() -> None:
     parser.add_argument("--train_secs", type=float, default=150.0)
     parser.add_argument("--topk", type=int, default=64)
     parser.add_argument("--out_dir", default="/home/tahamajlesi.ut/NeuralOps/results/tinyllama_1.1b_zoo")
-    parser.add_argument("--metrics_log", default="/home/tahamajlesi.ut/NeuralOps/results/tinyllama_1.1b_zoo/metrics.jsonl")
+    parser.add_argument(
+        "--metrics_log", default="/home/tahamajlesi.ut/NeuralOps/results/tinyllama_1.1b_zoo/metrics.jsonl"
+    )
     parser.add_argument("--hf_org", default="Hooshaai")
     parser.add_argument(
         "--gradient_checkpointing",
@@ -469,9 +495,15 @@ def main() -> None:
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    tok_cache = "/dev/shm/wikitext_tinyllama_seq512.pt" if args.seq_len == 512 else f"/dev/shm/wikitext_tinyllama_seq{args.seq_len}.pt"
+    tok_cache = (
+        "/dev/shm/wikitext_tinyllama_seq512.pt"
+        if args.seq_len == 512
+        else f"/dev/shm/wikitext_tinyllama_seq{args.seq_len}.pt"
+    )
     train_chunks, val_chunks = _build_cache_wikitext(tokenizer, seq_len=args.seq_len, cache_path=tok_cache)
-    val_loader = DataLoader(CausalTextDataset(val_chunks), batch_size=4, shuffle=False, pin_memory=(device.type == "cuda"))
+    val_loader = DataLoader(
+        CausalTextDataset(val_chunks), batch_size=4, shuffle=False, pin_memory=(device.type == "cuda")
+    )
 
     cache_path = resolve_teacher_cache_path(
         args.teacher_cache_path,
@@ -603,9 +635,19 @@ def main() -> None:
 
             if is_oom:
                 logger.error("[%s] OOM retry exhausted at bs=%d: %s", key, curr_bs, err_msg)
-                res = {"attn_key": key, "status": "SKIPPED_OOM", "error": err_msg, "timestamp": datetime.datetime.utcnow().isoformat() + "Z"}
+                res = {
+                    "attn_key": key,
+                    "status": "SKIPPED_OOM",
+                    "error": err_msg,
+                    "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                }
             else:
-                res = {"attn_key": key, "status": "FAIL_TRAINING", "error": err_msg, "timestamp": datetime.datetime.utcnow().isoformat() + "Z"}
+                res = {
+                    "attn_key": key,
+                    "status": "FAIL_TRAINING",
+                    "error": err_msg,
+                    "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                }
             break
 
         append_ledger_record_atomic(ledger, res)

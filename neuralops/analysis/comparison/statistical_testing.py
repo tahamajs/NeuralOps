@@ -469,7 +469,11 @@ def vargha_delaney_a12(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
     magnitude = (
         "negligible"
         if effect_strength < 0.56
-        else "small" if effect_strength < 0.64 else "medium" if effect_strength < 0.71 else "large"
+        else "small"
+        if effect_strength < 0.64
+        else "medium"
+        if effect_strength < 0.71
+        else "large"
     )
     return {"vargha_delaney_A12": round(a12, 4), "magnitude": magnitude}
 

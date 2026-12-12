@@ -119,9 +119,9 @@ class ExpertChoiceMoE(nn.Module):
                     continue
                 # Sum slot weights per unique token so duplicate top-k slot assignments
                 # cannot cause token_indices vs matched_vals length mismatches.
-                matched_vals = torch.where(
-                    expert_mask, topk_vals, torch.zeros_like(topk_vals)
-                ).sum(dim=-1)[token_indices]
+                matched_vals = torch.where(expert_mask, topk_vals, torch.zeros_like(topk_vals)).sum(dim=-1)[
+                    token_indices
+                ]
 
             selected_x = x_flat[token_indices]
 

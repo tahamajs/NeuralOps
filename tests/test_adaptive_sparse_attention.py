@@ -12,8 +12,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.adaptive_sparse_attention import (
-    AdaptiveSparseAttention, LoRALinear, inject_adaptive_sparse)
+from neuralops.attentions.adaptive_sparse_attention import AdaptiveSparseAttention, LoRALinear, inject_adaptive_sparse
 
 
 def test_default_sparsity_per_family():
@@ -108,7 +107,9 @@ def test_weight_copy_all_four_architectures():
             self.o_proj = nn.Linear(num_heads * head_dim, hidden_size)
 
     q_src = MockQwenAttn()
-    cfg_qwen = SimpleNamespace(model_type="qwen2", num_attention_heads=num_heads, num_key_value_heads=2, hidden_size=hidden_size)
+    cfg_qwen = SimpleNamespace(
+        model_type="qwen2", num_attention_heads=num_heads, num_key_value_heads=2, hidden_size=hidden_size
+    )
     q_block = AdaptiveSparseAttention(config=cfg_qwen, pretrained_attn=q_src)
     assert q_block.num_kv_heads == 2
     assert q_block.kv_repeat == 2
@@ -172,7 +173,9 @@ def test_causal_mask_before_topk():
     assert attn is not None
     for i in range(L):
         for j in range(i + 1, L):
-            assert torch.all(attn[:, :, i, j] == 0.0), f"Future position ({i}, {j}) has non-zero attention {attn[:, :, i, j]}"
+            assert torch.all(attn[:, :, i, j] == 0.0), (
+                f"Future position ({i}, {j}) has non-zero attention {attn[:, :, i, j]}"
+            )
 
 
 def test_topk_threshold_correctness():

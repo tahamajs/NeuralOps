@@ -204,7 +204,11 @@ def test_group1_compression_and_forward_bert(key: str):
     dummy_mask = torch.ones((2, 16), dtype=torch.long)
     with torch.no_grad():
         out = compressed(input_ids=dummy_ids, attention_mask=dummy_mask)
-    lhs = out.last_hidden_state if hasattr(out, "last_hidden_state") else (out[0] if isinstance(out, (tuple, list)) else out)
+    lhs = (
+        out.last_hidden_state
+        if hasattr(out, "last_hidden_state")
+        else (out[0] if isinstance(out, (tuple, list)) else out)
+    )
     assert torch.isfinite(lhs).all(), f"BERT output contains NaNs/Infs for {key}"
 
 
@@ -268,4 +272,3 @@ def test_group1_monotonic_pareto(key: str):
 
         prev_params = curr_params
         prev_ratio = curr_ratio
-

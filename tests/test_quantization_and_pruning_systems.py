@@ -273,4 +273,3 @@ def test_wanda_binary_mask_attachment():
     assert mod.pruning_mask.dtype == torch.bool
     assert torch.equal(mod.pruning_mask, mask)
     assert int((mod.weight.data != 0).sum().item()) == int(mod.pruning_mask.sum().item())
-

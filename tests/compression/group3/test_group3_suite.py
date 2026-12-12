@@ -10,6 +10,7 @@ Integration test suite verifying all 17 Group 3 Compressors (Keys 35-51).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 
@@ -230,4 +231,3 @@ def test_group3_monotonic_pareto(key: str):
 
         prev_params = curr_params
         prev_ratio = curr_ratio
-

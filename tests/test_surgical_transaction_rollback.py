@@ -61,6 +61,7 @@ def test_compute_attention_weights_fp32_headroom_def026():
 
 def test_snapshot_device_and_dtype_preservation_def025(tmp_path):
     """DEF-025: Verify snapshot restore preserves exact parameter/buffer dtypes without unintended casts."""
+
     class MultiDtypeModule(nn.Module):
         def __init__(self):
             super().__init__()

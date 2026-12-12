@@ -88,9 +88,7 @@ def test_sequential_nested_attention_replacement():
     # Execute recursive replacement
     replaced_model = replace_attention_recursive(
         model,
-        new_attention_cls=lambda old_module=None, **kwargs: ReplacementLinearAttention(
-            dim=32, old_module=old_module
-        ),
+        new_attention_cls=lambda old_module=None, **kwargs: ReplacementLinearAttention(dim=32, old_module=old_module),
     )
 
     # Verify both nested targets were replaced

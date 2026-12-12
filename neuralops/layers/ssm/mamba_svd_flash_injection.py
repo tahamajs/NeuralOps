@@ -9,12 +9,16 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import torch
 import torch.nn as nn
 
+if TYPE_CHECKING:
+    from .mamba_svd_flash import MambaSVDFlash
+
 logger = logging.getLogger(__name__)
+
 
 def inject_mamba_svd_flash(
     layer: Any = None,
@@ -28,6 +32,7 @@ def inject_mamba_svd_flash(
     **kwargs: Any,
 ) -> MambaSVDFlash | nn.Module | None:
     from .mamba_svd_flash import MambaSVDFlash
+
     if _depth > 8:
         logger.warning("inject_mamba_svd_flash: max recursion depth exceeded.")
         return None
@@ -175,7 +180,6 @@ def inject_mamba_svd_flash(
             return None
 
     return new_block
-
 
 
 __all__ = ["inject_mamba_svd_flash"]

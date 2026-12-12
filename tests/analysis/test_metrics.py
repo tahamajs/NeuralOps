@@ -74,9 +74,7 @@ class TestMetricsTracker:
         assert len(df) == 2
         assert list(df["step"]) == [1, 2]
 
-    def test_tracker_supports_filename_without_parent_directory(
-        self, tmp_path, monkeypatch
-    ):
+    def test_tracker_supports_filename_without_parent_directory(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         tracker = MetricsTracker("metrics.jsonl")
         tracker.log({"loss": 0.25}, flush=True)

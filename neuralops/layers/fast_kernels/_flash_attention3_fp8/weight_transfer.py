@@ -230,4 +230,3 @@ class FlashAttention3FP8WeightTransferMixin:
 
                 if self.freeze_base:
                     target_mod.freeze_base_weights()
-

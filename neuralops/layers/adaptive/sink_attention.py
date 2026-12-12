@@ -415,7 +415,7 @@ class SinkAttention(BaseAttention):
         missing_after = [k for k, (w, _) in extracted.items() if w is None and (k != "o" or not self.is_nested_encoder)]
         if missing_after:
             raise RuntimeError(
-                f"SinkAttention.copy_weights failed: missing " f"{missing_after} from {src.__class__.__name__}."
+                f"SinkAttention.copy_weights failed: missing {missing_after} from {src.__class__.__name__}."
             )
 
         target_map = {"q": self.q_lin, "k": self.k_lin, "v": self.v_lin, "o": self.out_lin}

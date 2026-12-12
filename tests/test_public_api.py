@@ -21,6 +21,7 @@ import torch.nn as nn
 from transformers import BertConfig, BertModel
 
 import neuralops
+
 try:
     from neuralops import (
         load_model,
@@ -128,6 +129,7 @@ def test_validation_and_backends():
             if labels is not None:
                 loss = logits.sum() * 0.0
             from types import SimpleNamespace
+
             return SimpleNamespace(logits=logits, loss=loss)
 
     toy = SimpleToyModel()
@@ -180,6 +182,7 @@ class TestTrainerFactories:
             create_riemannian_stiefel,
             create_sgd,
         )
+
         assert all(
             callable(f)
             for f in [
@@ -204,6 +207,7 @@ class TestTrainerFactories:
             create_poly,
             create_rop,
         )
+
         assert all(
             callable(f)
             for f in [
@@ -225,6 +229,7 @@ class TestStatisticalUtilities:
             holm_correction,
             hommel_correction,
         )
+
         assert all(
             callable(f)
             for f in [
@@ -245,6 +250,7 @@ class TestStatisticalUtilities:
             sign_test,
             wilcoxon_signed_rank_test,
         )
+
         assert all(
             callable(f)
             for f in [
@@ -261,21 +267,22 @@ class TestStatisticalUtilities:
 class TestUtilityHelpers:
     def test_io_helpers(self):
         from neuralops.utils import format_time, load_json, save_json
+
         assert all(callable(f) for f in [save_json, load_json, format_time])
 
     def test_profiling_helpers(self):
         from neuralops.utils import measure_memory_usage, profile_context
+
         assert callable(measure_memory_usage) and callable(profile_context)
 
     def test_architecture_helpers(self):
         from neuralops.utils import get_compression_targets, get_hidden_size, get_layer_count, get_model_info
-        assert all(
-            callable(f)
-            for f in [get_model_info, get_layer_count, get_hidden_size, get_compression_targets]
-        )
+
+        assert all(callable(f) for f in [get_model_info, get_layer_count, get_hidden_size, get_compression_targets])
 
     def test_qwen_helpers(self):
         from neuralops.utils import is_architecture_error, is_qwen_attention, qwen_config_proxy
+
         assert all(callable(f) for f in [is_qwen_attention, qwen_config_proxy, is_architecture_error])
 
     def test_data_helpers(self):
@@ -287,6 +294,7 @@ class TestUtilityHelpers:
                 load_glue_split,
                 load_superglue_dataset,
             )
+
             assert all(
                 callable(f)
                 for f in [

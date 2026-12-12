@@ -1,5 +1,5 @@
-
 import logging
+
 logger = logging.getLogger(__name__)
 #!/usr/bin/env python3
 import warnings
@@ -133,7 +133,11 @@ def main():
                 res.get("latency_ms")
                 or res.get("gather_latency_ms")
                 or res.get("fwd_latency_ms")
-                or (res.get("ttft_percentiles_ms", {}).get("p50") if isinstance(res.get("ttft_percentiles_ms"), dict) else None)
+                or (
+                    res.get("ttft_percentiles_ms", {}).get("p50")
+                    if isinstance(res.get("ttft_percentiles_ms"), dict)
+                    else None
+                )
                 or (res.get("tree_eval_latency_ms") if res.get("tree_eval_latency_ms") is not None else None)
                 or 0.0
             )

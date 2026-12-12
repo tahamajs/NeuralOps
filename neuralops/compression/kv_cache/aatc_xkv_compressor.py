@@ -924,7 +924,11 @@ class AATC_XKVCompressor(BaseCompressor):
                                 U_factor.to(dtype=dtype_w),
                                 V_factor.to(dtype=dtype_w),
                             )
-                            if getattr(layer, "bias", None) is not None and svd_layer.bias is not None and layer.bias is not None:
+                            if (
+                                getattr(layer, "bias", None) is not None
+                                and svd_layer.bias is not None
+                                and layer.bias is not None
+                            ):
                                 svd_layer.bias.data.copy_(layer.bias.data)
                             setattr(mod, p_name, svd_layer)
                     if hasattr(mod, "c_attn") and getattr(mod.c_attn, "weight", None) is not None:

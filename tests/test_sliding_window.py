@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for sliding window attention."""
+
 import torch
 import pytest
 from neuralops.attentions.modern.dynamic_conv_attention import SlidingWindowAttention

@@ -14,6 +14,7 @@ Provides colorized banner, interactive module explorer, grouped help menus, prog
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 

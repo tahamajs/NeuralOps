@@ -19,8 +19,7 @@ import torch
 from transformers import DistilBertConfig, DistilBertModel
 
 import neuralops.attentions
-from neuralops.core.attention_utils import (available_attention_types,
-                                            inject_attention)
+from neuralops.core.attention_utils import available_attention_types, inject_attention
 
 
 class TestAttentionInjection:

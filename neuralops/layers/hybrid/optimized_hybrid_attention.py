@@ -343,8 +343,7 @@ class OptimizedHybridAttention(BaseAttention):
         missing_after = [k for k, (w, _) in extracted.items() if w is None and (k != "o" or not self.is_nested_encoder)]
         if missing_after:
             raise RuntimeError(
-                f"OHA.copy_weights failed: missing mandatory projections "
-                f"{missing_after} from {src.__class__.__name__}."
+                f"OHA.copy_weights failed: missing mandatory projections {missing_after} from {src.__class__.__name__}."
             )
 
         target_map = {
@@ -581,7 +580,9 @@ class OptimizedHybridAttention(BaseAttention):
             comp_k_weights = F.softmax(comp_k_f, dim=1)
             comp_v_weights = F.softmax(comp_v_f, dim=1)
 
-            slot_has_valid = (comp_chunk_mask & valid_mask_2d.unsqueeze(-1)).any(dim=1, keepdim=True) & slot_valid.view(1, 1, R)
+            slot_has_valid = (comp_chunk_mask & valid_mask_2d.unsqueeze(-1)).any(dim=1, keepdim=True) & slot_valid.view(
+                1, 1, R
+            )
             slot_mask_f = slot_has_valid.float()
             comp_k_weights = comp_k_weights * slot_mask_f
             comp_v_weights = comp_v_weights * slot_mask_f
@@ -636,7 +637,11 @@ class OptimizedHybridAttention(BaseAttention):
         if self.is_nested_encoder:
             out = context
         else:
-            if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and context.dtype != self.out_proj.weight.dtype:
+            if (
+                not torch.is_autocast_enabled()
+                and hasattr(self.out_proj, "weight")
+                and context.dtype != self.out_proj.weight.dtype
+            ):
                 context = context.to(self.out_proj.weight.dtype)
             out = self.out_proj(context)
 

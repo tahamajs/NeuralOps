@@ -13,6 +13,7 @@ Coverage:
 - Compatibility verification on both CPU and CUDA
 - End-to-end integration across attention architectures utilizing Triton kernels
 """
+
 import pytest
 import torch
 import torch.nn.functional as F
@@ -70,6 +71,7 @@ def test_cpu_fallbacks_execution():
     """Verify fallbacks execute reliably on CPU without crashing or NaN."""
     x = torch.randn(4, 4)
     from neuralops.core.triton_kernels.softplus import softplus_fn
+
     assert torch.allclose(softplus_fn(x), F.softplus(x))
     assert callable(softplus)
 
@@ -172,7 +174,9 @@ def test_triton_kernels_unification_and_interoperability():
 
     from neuralops.core.triton_kernels import chunked_delta_gate_scan as cdgs_alias
     from neuralops.kernels.triton import chunked_delta_gate_scan as cdgs_direct
+
     assert cdgs_alias is cdgs_direct
 
     from neuralops.kernels.triton import gla_scan as gla_from_nkt
+
     assert gla_from_nkt is ctk.gla_scan

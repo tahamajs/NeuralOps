@@ -11,9 +11,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.kda_attention import (KDAAttention, LoRALinear,
-                                                apply_rotary_pos_emb,
-                                                inject_kda)
+from neuralops.attentions.kda_attention import KDAAttention, LoRALinear, apply_rotary_pos_emb, inject_kda
 
 
 def test_kda_lora_config_independence():
@@ -25,6 +23,7 @@ def test_kda_lora_config_independence():
     p2 = KDAAttention(config=None, comp_config=None, dim=64, num_heads=4, lora_rank=4, lora_alpha=8.0)
     assert p2.lora_rank == 4
     assert p2.lora_alpha == 8.0
+
 
 def test_kda_rotary_fallback():
     class MockRotaryEmb(nn.Module):
@@ -50,6 +49,7 @@ def test_kda_rotary_fallback():
     assert out.shape == (2, 8, 64)
     assert torch.isfinite(out).all()
 
+
 def test_kda_bidirectional_and_causal_shapes():
     x = torch.randn(2, 10, 64)
     mask = torch.ones(2, 10)
@@ -65,12 +65,14 @@ def test_kda_bidirectional_and_causal_shapes():
     assert out_causal.shape == (2, 10, 64)
     assert torch.isfinite(out_causal).all()
 
+
 def test_kda_chunked_scan_long_sequence():
     p = KDAAttention(dim=64, num_heads=4, is_decoder=True)
     x = torch.randn(1, 600, 64)
     out, _ = p(x)
     assert out.shape == (1, 600, 64)
     assert torch.isfinite(out).all()
+
 
 def test_kda_frobenius_norm_verification():
     class ZeroAttn(nn.Module):
@@ -86,6 +88,7 @@ def test_kda_frobenius_norm_verification():
     with pytest.raises(RuntimeError, match="norm too small"):
         KDAAttention(dim=64, num_heads=4, pretrained_attn=old)
 
+
 def test_kda_fallback_on_copy_weights_failure():
     class BrokenLayer(nn.Module):
         def __init__(self):
@@ -97,6 +100,7 @@ def test_kda_fallback_on_copy_weights_failure():
     res = inject_kda(layer=layer)
     assert res is None
 
+
 def test_kda_lora_adapters_freezing():
     class DummyAttn(nn.Module):
         def __init__(self):
@@ -105,6 +109,7 @@ def test_kda_lora_adapters_freezing():
             self.k_proj = nn.Linear(64, 64)
             self.v_proj = nn.Linear(64, 64)
             self.out_proj = nn.Linear(64, 64)
+
     old = DummyAttn()
     p = KDAAttention(dim=64, num_heads=4, pretrained_attn=old, lora_rank=8)
     assert not p.q_proj.weight.requires_grad
@@ -113,6 +118,7 @@ def test_kda_lora_adapters_freezing():
     assert not p.out_proj.weight.requires_grad
     assert p.out_proj.lora_A.requires_grad
     assert p.out_proj.lora_B.requires_grad
+
 
 def test_kda_injection_all_4_architectures():
     class MockAttn(nn.Module):
@@ -133,6 +139,7 @@ def test_kda_injection_all_4_architectures():
             self.distilbert = nn.Module()
             self.distilbert.transformer = nn.Module()
             self.distilbert.transformer.layer = nn.ModuleList([layer])
+
     d_model = DistilBertClone()
     res_d = inject_kda(model=d_model, lora_rank=8)
     assert res_d is not None
@@ -147,6 +154,7 @@ def test_kda_injection_all_4_architectures():
             self.roberta = nn.Module()
             self.roberta.encoder = nn.Module()
             self.roberta.encoder.layer = nn.ModuleList([layer])
+
     r_model = RobertaClone()
     res_r = inject_kda(model=r_model, lora_rank=8)
     assert res_r is not None
@@ -159,6 +167,7 @@ def test_kda_injection_all_4_architectures():
             layer.attn = MockAttn()
             self.transformer = nn.Module()
             self.transformer.h = nn.ModuleList([layer])
+
     g_model = GPT2Clone()
     res_g = inject_kda(model=g_model, lora_rank=8)
     assert res_g is not None
@@ -171,6 +180,7 @@ def test_kda_injection_all_4_architectures():
             layer.self_attn = MockAttn()
             self.model = nn.Module()
             self.model.layers = nn.ModuleList([layer])
+
     q_model = QwenClone()
     res_q = inject_kda(model=q_model, lora_rank=8)
     assert res_q is not None

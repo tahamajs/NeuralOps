@@ -98,7 +98,9 @@ def test_forward_backward_and_causal_contract(name, cls, pname, profile):
 
     assert x.grad is not None and torch.isfinite(x.grad).all()
     trainable = [p for p in mod.parameters() if p.requires_grad]
-    nonzero = sum(1 for p in trainable if p.grad is not None and torch.isfinite(p.grad).all() and p.grad.abs().sum() > 0)
+    nonzero = sum(
+        1 for p in trainable if p.grad is not None and torch.isfinite(p.grad).all() and p.grad.abs().sum() > 0
+    )
     assert nonzero / max(1, len(trainable)) >= 0.80
 
     if profile["is_decoder"] and pname == "Qwen_896":
@@ -217,7 +219,9 @@ def test_hgrn2_layer_non_pow2_skips_kernel_and_chunks_local_attn(caplog):
         caplog.at_level(logging.WARNING),
         patch.object(torch.Tensor, "is_cuda", new=True),
         patch("neuralops.layers.gated.hgrn2_gated_layer.HAS_TRITON_HGRN2", True),
-        patch("neuralops.layers.gated.hgrn2_gated_layer.hgrn2_scan_triton", side_effect=RuntimeError("mock kernel err")),
+        patch(
+            "neuralops.layers.gated.hgrn2_gated_layer.hgrn2_scan_triton", side_effect=RuntimeError("mock kernel err")
+        ),
     ):
         h_out, _ = layer_p2._scan_direction(f, iv)
     assert any("falling back to chunked PyTorch" in r.message for r in caplog.records)

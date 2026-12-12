@@ -289,7 +289,6 @@ class VSpecAttention(BaseAttention):
     def c_proj(self):
         return self.Po
 
-
     copy_weights = copy_weights
 
     def forward(
@@ -345,9 +344,7 @@ class VSpecAttention(BaseAttention):
 
             B, N, D = hidden_states.shape
             enc_mask = (
-                encoder_attention_mask
-                if encoder_attention_mask is not None
-                else kwargs.get("encoder_attention_mask")
+                encoder_attention_mask if encoder_attention_mask is not None else kwargs.get("encoder_attention_mask")
             )
             # Route through cross_attn_bridge
             Q = self.Pq(hidden_states, None)
@@ -361,7 +358,9 @@ class VSpecAttention(BaseAttention):
                 attention_mask=enc_mask,
             )
             if cross_out.shape[-1] != D:
-                cross_out = F.pad(cross_out, (0, D - cross_out.shape[-1])) if cross_out.shape[-1] < D else cross_out[..., :D]
+                cross_out = (
+                    F.pad(cross_out, (0, D - cross_out.shape[-1])) if cross_out.shape[-1] < D else cross_out[..., :D]
+                )
             if self.is_nested_encoder:
                 return (cross_out, None)
             return (cross_out, None)
@@ -534,8 +533,6 @@ class VSpecAttention(BaseAttention):
             output = zeros.scatter(1, idx.unsqueeze(-1).expand(-1, -1, D), out)
 
         return (output, (attn_weights if output_attentions else None))
-
-
 
 
 inject_vspec = inject_vspec_attn

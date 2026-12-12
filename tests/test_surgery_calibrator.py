@@ -49,9 +49,7 @@ def test_streaming_activation_calibrator():
 def test_compress_model_universal():
     model = MockMLP(d=32)
     batches = [torch.randn(4, 32) for _ in range(2)]
-    compressed_model = compress_model_universal(
-        model, method="svd", rank=16, calibration_data=batches
-    )
+    compressed_model = compress_model_universal(model, method="svd", rank=16, calibration_data=batches)
     assert compressed_model is not None
     out = compressed_model(torch.randn(2, 32))
     assert out.shape == (2, 32)

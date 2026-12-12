@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for fused attention backward."""
+
 import torch
 import torch.nn.functional as F
 from neuralops.core.autograd.fused_backward import fused_attention_backward
@@ -19,7 +20,7 @@ def test_fused_attention_backward_accuracy():
     v = torch.randn(B, H, N, D, requires_grad=True)
     grad_out = torch.randn(B, H, N, D)
 
-    scale = 1.0 / (D ** 0.5)
+    scale = 1.0 / (D**0.5)
     scores = torch.matmul(q, k.transpose(-2, -1)) * scale
     p = F.softmax(scores, dim=-1)
     out = torch.matmul(p, v)

@@ -14,6 +14,9 @@ from typing import Any
 import torch
 import torch.nn.functional as F
 
+from neuralops.core.common import softpick
+
+
 def _chunked_causal_nexus(
     self,
     Q: torch.Tensor,
@@ -67,7 +70,9 @@ def _chunked_causal_nexus(
                 if nb > 1:
                     seer_mask = self.seer_gate(Q, K, nb, training=self.training).float()
                     expanded_seer = seer_mask.repeat_interleave(bs, dim=2).repeat_interleave(bs, dim=3)[:, :, :N, :N]
-                    scores = scores + torch.tanh(self.seer_beta.float()).to(scores.dtype) * (expanded_seer - 1.0) * 10000.0
+                    scores = (
+                        scores + torch.tanh(self.seer_beta.float()).to(scores.dtype) * (expanded_seer - 1.0) * 10000.0
+                    )
             if token_valid is not None:
                 scores = scores.masked_fill((~token_valid.bool()).unsqueeze(1).unsqueeze(2), -1e4)
             if self.cfg.softpick_enabled:

@@ -292,6 +292,7 @@ def test_benchmark_registry_and_decorator() -> None:
 
     # Duplicate registration raises ValueError
     with pytest.raises(ValueError, match="Conflicting benchmark registration"):
+
         @register_benchmark("mock_unit_benchmark", mode="checkpoint")
         class AnotherBench(BaseBenchmark):
             def run(self, model_adapter: Any, **kwargs: Any) -> Dict[str, Any]:
@@ -299,6 +300,7 @@ def test_benchmark_registry_and_decorator() -> None:
 
     # Invalid mode raises ValueError
     with pytest.raises(ValueError, match="Invalid benchmark mode"):
+
         @register_benchmark("invalid_mode_bench", mode="nonexistent_mode")
         class InvalidModeBench(BaseBenchmark):
             def run(self, model_adapter: Any, **kwargs: Any) -> Dict[str, Any]:
@@ -327,6 +329,7 @@ def test_memory_sanitizer() -> None:
 
 def test_sweep_controller_init() -> None:
     from neuralops.benchmarks.discovery import discover_all_modules
+
     discover_all_modules()
     model = MockModel()
     controller = SweepController(base_model_or_adapter=model)

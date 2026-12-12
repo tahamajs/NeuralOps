@@ -200,9 +200,17 @@ def _build_environment_and_hardware(
 
     gpu_model = record.get("gpu_model") or env_dict.get("gpu_model")
     raw_gpu_count = record.get("gpu_count") if record.get("gpu_count") is not None else env_dict.get("gpu_count")
-    gpu_count = _extract_int({"gpu_count": raw_gpu_count}, "gpu_count", numeric_errors) if raw_gpu_count is not None else (1 if gpu_model else 0)
+    gpu_count = (
+        _extract_int({"gpu_count": raw_gpu_count}, "gpu_count", numeric_errors)
+        if raw_gpu_count is not None
+        else (1 if gpu_model else 0)
+    )
     raw_gpu_vram = record.get("gpu_vram_gb") if record.get("gpu_vram_gb") is not None else env_dict.get("gpu_vram_gb")
-    gpu_vram_gb = _extract_finite_float({"gpu_vram_gb": raw_gpu_vram}, "gpu_vram_gb", numeric_errors) if raw_gpu_vram is not None else 0.0
+    gpu_vram_gb = (
+        _extract_finite_float({"gpu_vram_gb": raw_gpu_vram}, "gpu_vram_gb", numeric_errors)
+        if raw_gpu_vram is not None
+        else 0.0
+    )
     cuda_version = record.get("cuda_version") or env_dict.get("cuda_version")
 
     # Never call EnvironmentMetadata.capture() because the exporter host may differ
@@ -461,7 +469,9 @@ def map_bert_compressor_record(
     orig_params = _extract_int(record, "orig_params", numeric_errors)
     comp_params = _extract_int(record, "comp_params", numeric_errors)
     zero_shot_acc = _extract_first_finite_float(record, ("zero_shot_acc", "pre_kd_acc", "acc_before"), numeric_errors)
-    zero_shot_loss = _extract_first_finite_float(record, ("zero_shot_loss", "pre_kd_loss", "loss_before"), numeric_errors)
+    zero_shot_loss = _extract_first_finite_float(
+        record, ("zero_shot_loss", "pre_kd_loss", "loss_before"), numeric_errors
+    )
     delta_zero = _extract_first_finite_float(record, ("delta_zero", "zero_delta"), numeric_errors)
     healed_acc = _extract_first_finite_float(
         record,
@@ -1216,7 +1226,11 @@ def _build_zoo_overview(
                 {r.model.get("name", "") for r in zoo_results if isinstance(r.model, dict) and r.model.get("name")}
             ),
             "datasets": sorted(
-                {r.dataset.get("name", "") for r in zoo_results if isinstance(r.dataset, dict) and r.dataset.get("name")}
+                {
+                    r.dataset.get("name", "")
+                    for r in zoo_results
+                    if isinstance(r.dataset, dict) and r.dataset.get("name")
+                }
             ),
             "metrics_summary": metrics_summary,
             "resources_summary": resources_summary,
@@ -1378,10 +1392,12 @@ def _generate_markdown_summary(
             f"{datasets_str} | {best_acc_str} | {min_ppl_str} | {max_ratio_str} | {vram_str} |"
         )
 
-    lines.extend([
-        "",
-        "## 2. Top-Performing Modules by Zoo\n",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 2. Top-Performing Modules by Zoo\n",
+        ]
+    )
 
     for suite, zinfo in overview.get("zoos", {}).items():
         zoo_results = [r for r in results if r.benchmark_suite == suite]
@@ -1393,22 +1409,16 @@ def _generate_markdown_summary(
         lines.append(
             "| Rank / Module | Type | Model | Dataset | Pre Metric | Post Metric | Delta | Ratio | VRAM (MB) | Duration (s) |"
         )
-        lines.append(
-            "| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |"
-        )
+        lines.append("| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
 
         def _sort_key(res: BenchmarkResult) -> tuple[float, float]:
             acc = (res.metrics or {}).get("accuracy")
             ppl = (res.metrics or {}).get("post_ppl")
             acc_val = (
-                float(acc)
-                if acc is not None and not isinstance(acc, bool) and math.isfinite(float(acc))
-                else -1e9
+                float(acc) if acc is not None and not isinstance(acc, bool) and math.isfinite(float(acc)) else -1e9
             )
             ppl_val = (
-                -float(ppl)
-                if ppl is not None and not isinstance(ppl, bool) and math.isfinite(float(ppl))
-                else -1e9
+                -float(ppl) if ppl is not None and not isinstance(ppl, bool) and math.isfinite(float(ppl)) else -1e9
             )
             return (acc_val, ppl_val)
 
@@ -1429,9 +1439,7 @@ def _generate_markdown_summary(
 
             if "accuracy" in m:
                 pre_m = (
-                    f"{bm.get('accuracy', bm.get('pre_acc', 'N/A'))}%"
-                    if "accuracy" in bm or "pre_acc" in bm
-                    else "N/A"
+                    f"{bm.get('accuracy', bm.get('pre_acc', 'N/A'))}%" if "accuracy" in bm or "pre_acc" in bm else "N/A"
                 )
                 post_m = f"{m['accuracy']:.2f}%" if isinstance(m["accuracy"], (int, float)) else str(m["accuracy"])
                 delta_m = f"{dm.get('acc_delta', 'N/A')}"
@@ -1447,9 +1455,7 @@ def _generate_markdown_summary(
                 pre_m, post_m, delta_m = "N/A", "N/A", "N/A"
 
             ratio_str = (
-                f"{m.get('compression_ratio'):.2f}x"
-                if isinstance(m.get("compression_ratio"), (int, float))
-                else "-"
+                f"{m.get('compression_ratio'):.2f}x" if isinstance(m.get("compression_ratio"), (int, float)) else "-"
             )
             vram_val = r.get("peak_vram_mb")
             vram_str = f"{vram_val:.1f}" if isinstance(vram_val, (int, float)) else "-"
@@ -1658,6 +1664,7 @@ def export_dual_zoo_5formats(
     if parquet_path.exists():
         try:
             import pandas as pd
+
             df_pq = pd.read_parquet(parquet_path)
             if "perplexity" not in df_pq.columns and "post_ppl" in df_pq.columns:
                 df_pq["perplexity"] = df_pq["post_ppl"]

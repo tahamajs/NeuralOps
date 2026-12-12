@@ -334,9 +334,9 @@ def test_tensorrt_quant_sqnr() -> None:
         assert res["rel_frobenius"] >= 0.0
 
 
-
 def test_lm_eval_mmlu_gsm8k() -> None:
     """Test LM-Eval log-likelihood choice selection and benchmark suite."""
+
     # Synthetic model
     class SimpleLM(nn.Module):
         def __init__(self, vocab: int = 100, dim: int = 32):

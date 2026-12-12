@@ -15,12 +15,21 @@ import pytest
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.svd.aa_svd_compressor import (
-    DEFAULT_CALIBRATION_CORPUS, AASVDCompressor, SVDLinear, aasvd_factory)
+    DEFAULT_CALIBRATION_CORPUS,
+    AASVDCompressor,
+    SVDLinear,
+    aasvd_factory,
+)
 from neuralops.core.registry import COMPRESSOR_REGISTRY
-from transformers import (AutoTokenizer, DistilBertConfig,
-                          DistilBertForSequenceClassification, Qwen2Config,
-                          Qwen2ForSequenceClassification, T5Config,
-                          T5EncoderModel)
+from transformers import (
+    AutoTokenizer,
+    DistilBertConfig,
+    DistilBertForSequenceClassification,
+    Qwen2Config,
+    Qwen2ForSequenceClassification,
+    T5Config,
+    T5EncoderModel,
+)
 
 
 class TestSVDLinearLayer:
@@ -80,9 +89,14 @@ class TestAASVDCompressorEndToEnd:
         assert torch.isfinite(out).all()
 
     def test_compress_qwen_decoder(self):
-        cfg = Qwen2Config(hidden_size=128, intermediate_size=256, num_hidden_layers=2,
-                          num_attention_heads=4, num_key_value_heads=2,
-                          pad_token_id=0)
+        cfg = Qwen2Config(
+            hidden_size=128,
+            intermediate_size=256,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            pad_token_id=0,
+        )
         cfg.num_labels = 2
         model = Qwen2ForSequenceClassification(cfg)
         compressor = AASVDCompressor(model, rank=16)
@@ -94,11 +108,7 @@ class TestAASVDCompressorEndToEnd:
         assert torch.isfinite(out).all()
 
     def test_compress_with_simulated_covariance(self):
-        model = nn.Sequential(
-            nn.Linear(64, 64),
-            nn.ReLU(),
-            nn.Linear(64, 10)
-        )
+        model = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
         compressor = AASVDCompressor(model, rank=8)
         comp_model, stats = compressor.compress()
         x = torch.randn(2, 64)

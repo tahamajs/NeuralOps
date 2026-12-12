@@ -13,8 +13,7 @@ import pytest
 import torch
 import torch.nn as nn
 from neuralops.attentions.adaptive_span_attention import AdaptiveSpanAttention
-from neuralops.attentions.adaptive_sparse_attention import \
-    AdaptiveSparseAttention
+from neuralops.attentions.adaptive_sparse_attention import AdaptiveSparseAttention
 from neuralops.attentions.adaptive_svd_attention import AdaptiveSVDAttention
 from neuralops.attentions.adasplash_attention import AdaSplashAttention
 
@@ -33,12 +32,14 @@ def t5_config():
         is_decoder=False,
     )
 
+
 MODULE_CLASSES = [
     ("adaptive_span", AdaptiveSpanAttention),
     ("adaptive_sparse", AdaptiveSparseAttention),
     ("adaptive_svd", AdaptiveSVDAttention),
     ("adasplash", AdaSplashAttention),
 ]
+
 
 @pytest.mark.parametrize("name,cls", MODULE_CLASSES)
 def test_self_attention_finite_and_shape(name, cls, t5_config):
@@ -52,6 +53,7 @@ def test_self_attention_finite_and_shape(name, cls, t5_config):
     assert out.shape == (B, N, D), f"{name} self-attn shape mismatch"
     assert torch.isfinite(out).all(), f"{name} self-attn contains NaN/Inf"
 
+
 @pytest.mark.parametrize("name,cls", MODULE_CLASSES)
 def test_cross_attention_shapes_and_values(name, cls, t5_config):
     mod = cls(t5_config).half()
@@ -63,6 +65,7 @@ def test_cross_attention_shapes_and_values(name, cls, t5_config):
     out, extra = mod(q, key_value_states=encoder_hidden_states, attention_mask=mask)
     assert out.shape == (B, N_q, D), f"{name} cross-attn shape mismatch"
     assert torch.isfinite(out).all(), f"{name} cross-attn contains NaN/Inf"
+
 
 @pytest.mark.parametrize("name,cls", MODULE_CLASSES)
 def test_relative_position_bias_application(name, cls, t5_config):

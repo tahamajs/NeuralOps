@@ -8,6 +8,7 @@
 """Tests for neuralops.data.glue_loader module."""
 
 import pytest
+
 pytest.importorskip("neuralops.data.glue_loader")
 from unittest.mock import MagicMock, patch
 
@@ -21,17 +22,20 @@ from neuralops.data.glue_loader import (
 class TestGlueMetadata:
     """Test GLUE task labels, regression flags, and key mappings."""
 
-    @pytest.mark.parametrize("task,expected_labels,expected_regression", [
-        ("sst2", 2, False),
-        ("mrpc", 2, False),
-        ("qqp", 2, False),
-        ("mnli", 3, False),
-        ("qnli", 2, False),
-        ("rte", 2, False),
-        ("cola", 2, False),
-        ("stsb", 1, True),
-        ("wnli", 2, False),
-    ])
+    @pytest.mark.parametrize(
+        "task,expected_labels,expected_regression",
+        [
+            ("sst2", 2, False),
+            ("mrpc", 2, False),
+            ("qqp", 2, False),
+            ("mnli", 3, False),
+            ("qnli", 2, False),
+            ("rte", 2, False),
+            ("cola", 2, False),
+            ("stsb", 1, True),
+            ("wnli", 2, False),
+        ],
+    )
     def test_get_labels(self, task, expected_labels, expected_regression):
         n, is_reg = get_num_labels_and_is_regression(task)
         assert n == expected_labels

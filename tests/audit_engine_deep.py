@@ -13,6 +13,7 @@ Tests:
 3. 1-layer BERT (forward + ratio)
 4. Numerical fidelity: finite outputs, no NaN/Inf, reconstruction error
 """
+
 import copy
 import os
 import sys
@@ -112,7 +113,7 @@ def apply_compressor(name: str, model: nn.Module, rank: int = 64):
 
 
 def audit_engine(name: str):
-    print(f"\n{'='*70}\nDEEP AUDIT FOR: {name}\n{'='*70}")
+    print(f"\n{'=' * 70}\nDEEP AUDIT FOR: {name}\n{'=' * 70}")
     passed_all = True
 
     # 1. Test MLP
@@ -162,7 +163,9 @@ def audit_engine(name: str):
         mlp_pass = eff_ratio > 1.05 and finite and grad_finite
         if not mlp_pass:
             passed_all = False
-        print(f"  [1] TwoLayerMLP: {'PASS' if mlp_pass else 'FAIL'} | Ratio: {eff_ratio:.2f}x | RelErr: {diff.item():.4f} | Finite: {finite} | GradFinite: {grad_finite}")
+        print(
+            f"  [1] TwoLayerMLP: {'PASS' if mlp_pass else 'FAIL'} | Ratio: {eff_ratio:.2f}x | RelErr: {diff.item():.4f} | Finite: {finite} | GradFinite: {grad_finite}"
+        )
     except Exception as e:
         passed_all = False
         print(f"  [1] TwoLayerMLP: EXCEPTION: {e}")
@@ -194,13 +197,17 @@ def audit_engine(name: str):
         c_seq.eval()
         with torch.no_grad():
             out_seq = c_seq(x)
-        diff_seq = torch.linalg.norm(orig_out_seq.float() - out_seq.float()) / (torch.linalg.norm(orig_out_seq.float()) + 1e-12)
+        diff_seq = torch.linalg.norm(orig_out_seq.float() - out_seq.float()) / (
+            torch.linalg.norm(orig_out_seq.float()) + 1e-12
+        )
         finite_seq = bool(torch.isfinite(out_seq).all().item())
 
         seq_pass = eff_ratio_seq > 1.05 and finite_seq
         if not seq_pass:
             passed_all = False
-        print(f"  [2] Sequential:  {'PASS' if seq_pass else 'FAIL'} | Ratio: {eff_ratio_seq:.2f}x | RelErr: {diff_seq.item():.4f} | Finite: {finite_seq}")
+        print(
+            f"  [2] Sequential:  {'PASS' if seq_pass else 'FAIL'} | Ratio: {eff_ratio_seq:.2f}x | RelErr: {diff_seq.item():.4f} | Finite: {finite_seq}"
+        )
     except Exception as e:
         passed_all = False
         print(f"  [2] Sequential:  EXCEPTION: {e}")
@@ -244,13 +251,17 @@ def audit_engine(name: str):
                 out_b = out_b.last_hidden_state
             elif isinstance(out_b, tuple):
                 out_b = out_b[0]
-        diff_bert = torch.linalg.norm(orig_out_bert.float() - out_b.float()) / (torch.linalg.norm(orig_out_bert.float()) + 1e-12)
+        diff_bert = torch.linalg.norm(orig_out_bert.float() - out_b.float()) / (
+            torch.linalg.norm(orig_out_bert.float()) + 1e-12
+        )
         finite_bert = bool(torch.isfinite(out_b).all().item())
 
         bert_pass = eff_ratio_bert > 1.05 and finite_bert
         if not bert_pass:
             passed_all = False
-        print(f"  [3] BertModel:   {'PASS' if bert_pass else 'FAIL'} | Ratio: {eff_ratio_bert:.2f}x | RelErr: {diff_bert.item():.4f} | Finite: {finite_bert}")
+        print(
+            f"  [3] BertModel:   {'PASS' if bert_pass else 'FAIL'} | Ratio: {eff_ratio_bert:.2f}x | RelErr: {diff_bert.item():.4f} | Finite: {finite_bert}"
+        )
     except Exception as e:
         passed_all = False
         print(f"  [3] BertModel:   EXCEPTION: {e}")
@@ -265,14 +276,27 @@ if __name__ == "__main__":
         keys = [sys.argv[1]]
     else:
         keys = [
-            "coopq_quantizer", "cr_compressor", "cur_compressor", "cur_moe_compressor",
-            "delta_kv", "direct_svd", "dobi_svd", "drone_compressor",
-            "dynamic_rank", "enlighten_compressor", "entropy_budget_allocation",
-            "erc_svd", "faq_quantizer", "flap", "flat_llm", "fp8", "frandi_compressor"
+            "coopq_quantizer",
+            "cr_compressor",
+            "cur_compressor",
+            "cur_moe_compressor",
+            "delta_kv",
+            "direct_svd",
+            "dobi_svd",
+            "drone_compressor",
+            "dynamic_rank",
+            "enlighten_compressor",
+            "entropy_budget_allocation",
+            "erc_svd",
+            "faq_quantizer",
+            "flap",
+            "flat_llm",
+            "fp8",
+            "frandi_compressor",
         ]
     all_ok = True
     for k in keys:
         ok = audit_engine(k)
         if not ok:
             all_ok = False
-    print(f"\n{'='*70}\nGRAND TOTAL: {'ALL PASSED' if all_ok else 'SOME FAILED'}\n{'='*70}")
+    print(f"\n{'=' * 70}\nGRAND TOTAL: {'ALL PASSED' if all_ok else 'SOME FAILED'}\n{'=' * 70}")

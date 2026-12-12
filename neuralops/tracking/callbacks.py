@@ -13,6 +13,7 @@ Training callbacks that stream metrics, parameters, and loss trajectories to exp
 
 try:
     from transformers import TrainerCallback
+
     _TRANSFORMERS_AVAILABLE = True
 except (ImportError, RuntimeError):
     TrainerCallback = object  # type: ignore[assignment,misc]

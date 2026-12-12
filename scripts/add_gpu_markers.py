@@ -11,6 +11,7 @@ Audit and tagging assistant for GPU and Triton pytest markers across tests/.
 Scans tests/ for CUDA/Triton usages, reports test modules missing skip guards
 or markers, and provides automated inspection and tagging assistance.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -58,9 +59,7 @@ def scan_test_files(tests_dir: Path) -> dict[str, list[Path]]:
 
 def main() -> int:
     """CLI entrypoint for GPU/Triton test markers auditing and assistance."""
-    parser = argparse.ArgumentParser(
-        description="Audit and assist GPU/Triton marker tagging across tests/."
-    )
+    parser = argparse.ArgumentParser(description="Audit and assist GPU/Triton marker tagging across tests/.")
     parser.add_argument(
         "--tests-dir",
         type=Path,

@@ -10,6 +10,7 @@ from .models import FUSIONATTN
 
 logger = logging.getLogger(__name__)
 
+
 def inject_fusion_attn(
     layer: Any = None,
     model: Any = None,

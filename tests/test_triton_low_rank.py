@@ -17,6 +17,7 @@ Coverage:
 - Determinism
 - Analytical autograd backward gradients
 """
+
 import pytest
 import torch
 
@@ -31,7 +32,9 @@ def device():
     return torch.device("cpu")
 
 
-def reference_low_rank_pytorch(x: torch.Tensor, U: torch.Tensor, V: torch.Tensor, bias: torch.Tensor | None = None) -> torch.Tensor:
+def reference_low_rank_pytorch(
+    x: torch.Tensor, U: torch.Tensor, V: torch.Tensor, bias: torch.Tensor | None = None
+) -> torch.Tensor:
     """Pure PyTorch reference dual-projection: y = (x @ V.T) @ U.T + bias."""
     D_in = x.shape[-1]
     V_mat = V.t() if V.shape[-1] == D_in else V

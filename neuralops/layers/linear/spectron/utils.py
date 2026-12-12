@@ -1,5 +1,6 @@
 import numpy as np
 
+
 def spectral_entropy(singular_values: np.ndarray) -> float:
     s2 = singular_values.astype(np.float64) ** 2
     total = s2.sum()
@@ -9,6 +10,7 @@ def spectral_entropy(singular_values: np.ndarray) -> float:
     p = p[p > 1e-5]
     return float(-np.sum(p * np.log(p)))
 
+
 def cumulative_entropy_fraction(s: np.ndarray, max_rank: int) -> np.ndarray:
     s2 = s.astype(np.float64) ** 2
     total = s2.sum()
@@ -16,6 +18,7 @@ def cumulative_entropy_fraction(s: np.ndarray, max_rank: int) -> np.ndarray:
         return np.ones(max_rank)
     cum = np.cumsum(s2[:max_rank]) / total
     return cum
+
 
 def allocate_ranks_spectron(
     weight_matrices: list[np.ndarray],

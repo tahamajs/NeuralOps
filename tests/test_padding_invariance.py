@@ -15,10 +15,13 @@ from neuralops.core.mask_utils import prepare_mask_and_positions, mask_kv_states
 
 def test_prepare_mask_and_positions_logic():
     hidden = torch.randn(2, 4, 16)
-    mask = torch.tensor([
-        [0, 0, 1, 1],
-        [1, 1, 0, 0],
-    ], dtype=torch.long)
+    mask = torch.tensor(
+        [
+            [0, 0, 1, 1],
+            [1, 1, 0, 0],
+        ],
+        dtype=torch.long,
+    )
 
     valid_mask, pos_ids, clean = prepare_mask_and_positions(hidden, attention_mask=mask)
 

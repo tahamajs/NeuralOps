@@ -64,5 +64,5 @@ def _legacy_main():
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    sys.exit(main())
+    #
+    sys.exit(_legacy_main())

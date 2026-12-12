@@ -8,6 +8,7 @@
 """
 Probe script to test and verify Group 5 compressors (keys 68-82) on MLP and BERT.
 """
+
 from __future__ import annotations
 
 import copy
@@ -65,7 +66,11 @@ def get_model_sparsity(model: nn.Module) -> float:
         total_elements += p.numel()
         total_zeros += (p == 0).sum().item()
     for b in model.buffers():
-        if b.dtype.is_floating_point or b.dtype.is_complex or b.dtype in (torch.int8, torch.int16, torch.int32, torch.int64):
+        if (
+            b.dtype.is_floating_point
+            or b.dtype.is_complex
+            or b.dtype in (torch.int8, torch.int16, torch.int32, torch.int64)
+        ):
             total_elements += b.numel()
             total_zeros += (b == 0).sum().item()
     if total_elements == 0:
@@ -266,14 +271,18 @@ def main():
         # Test MLP
         mlp = TwoLayerMLP(hidden_size=768)
         mlp_res = test_compressor_on_model(key, mlp, is_bert=False)
-        print(f"  MLP:  status={mlp_res.get('status')} eff_ratio={mlp_res.get('effective_ratio', 1.0):.2f}x err={mlp_res.get('rel_error', float('nan')):.4f}")
+        print(
+            f"  MLP:  status={mlp_res.get('status')} eff_ratio={mlp_res.get('effective_ratio', 1.0):.2f}x err={mlp_res.get('rel_error', float('nan')):.4f}"
+        )
         if "error" in mlp_res:
             print(f"        error: {mlp_res['error']}")
 
         # Test BERT
         bert = BertModel(bert_cfg)
         bert_res = test_compressor_on_model(key, bert, is_bert=True)
-        print(f"  BERT: status={bert_res.get('status')} eff_ratio={bert_res.get('effective_ratio', 1.0):.2f}x err={bert_res.get('rel_error', float('nan')):.4f}")
+        print(
+            f"  BERT: status={bert_res.get('status')} eff_ratio={bert_res.get('effective_ratio', 1.0):.2f}x err={bert_res.get('rel_error', float('nan')):.4f}"
+        )
         if "error" in bert_res:
             print(f"        error: {bert_res['error']}")
 

@@ -104,9 +104,7 @@ class BaseBenchmark(ABC):
         Raises:
             NotImplementedError: If not implemented by concrete benchmark subclass.
         """
-        raise NotImplementedError(
-            f"Benchmark {self.__class__.__name__} must implement abstract method run()."
-        )
+        raise NotImplementedError(f"Benchmark {self.__class__.__name__} must implement abstract method run().")
 
 
 _REGISTRY_POPULATED: bool = False

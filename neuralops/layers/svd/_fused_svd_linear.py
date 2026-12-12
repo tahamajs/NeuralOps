@@ -428,4 +428,11 @@ class FusedSVDLinear(nn.Module):
         )
 
 
-__all__ = ["_fused_svd_linear_fwd_kernel", "_FusedSVDLinearAutogradFunction", "fused_svd_linear", "_FactorizedWeightProxy", "FusedSVDLinear", "HAS_TRITON"]
+__all__ = [
+    "_fused_svd_linear_fwd_kernel",
+    "_FusedSVDLinearAutogradFunction",
+    "fused_svd_linear",
+    "_FactorizedWeightProxy",
+    "FusedSVDLinear",
+    "HAS_TRITON",
+]

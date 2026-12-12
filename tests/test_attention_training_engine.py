@@ -48,7 +48,6 @@ from neuralops.trainer.ttt.test_time_trainer import TTTLinearAttentionLayer
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required for 6-pillar engine")
 class TestAttentionTrainingEngine:
-
     def test_pillar1_multi_level_kd_losses(self):
         B, T, V = 2, 16, 1000
         s_logits = torch.randn(B, T, V, device="cuda", requires_grad=True)

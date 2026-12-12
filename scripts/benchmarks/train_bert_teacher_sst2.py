@@ -12,6 +12,7 @@ Produces the authoritative teacher checkpoint with high accuracy (~92%) for
 meaningful comparative distillation and downstream evaluation across all
 131 Attention Mechanisms and 82 Compression Engines.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,8 +30,12 @@ from torch.utils.data import DataLoader
 
 # Dynamic monkey-patch for PyTorch 1.12 compatibility with modern accelerate
 _orig_named_parameters = nn.Module.named_parameters
+
+
 def _compat_named_parameters(self, prefix="", recurse=True, remove_duplicate=True):
     return _orig_named_parameters(self, prefix=prefix, recurse=recurse)
+
+
 nn.Module.named_parameters = _compat_named_parameters
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -104,8 +109,12 @@ def main() -> None:
     tokenized_train.set_format(type="torch", columns=["input_ids", "attention_mask", "label"])
     tokenized_val.set_format(type="torch", columns=["input_ids", "attention_mask", "label"])
 
-    train_loader = DataLoader(tokenized_train, batch_size=args.batch_size, shuffle=True, drop_last=False, pin_memory=(device.type == "cuda"))
-    val_loader = DataLoader(tokenized_val, batch_size=args.batch_size, shuffle=False, pin_memory=(device.type == "cuda"))
+    train_loader = DataLoader(
+        tokenized_train, batch_size=args.batch_size, shuffle=True, drop_last=False, pin_memory=(device.type == "cuda")
+    )
+    val_loader = DataLoader(
+        tokenized_val, batch_size=args.batch_size, shuffle=False, pin_memory=(device.type == "cuda")
+    )
 
     # Initial zero-shot accuracy before training head
     initial_acc, initial_loss = evaluate_sst2(model, val_loader, device)

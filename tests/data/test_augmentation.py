@@ -8,6 +8,7 @@
 """Tests for neuralops.data.augmentation module."""
 
 import pytest
+
 pytest.importorskip("neuralops.data.augmentation")
 import random
 from unittest.mock import MagicMock
@@ -28,6 +29,7 @@ class TestAugmentation:
 
     def test_random_mask_augment(self):
         dataset = MagicMock()
+
         def mock_map(fn):
             example = {"input_ids": [10, 20, 30, 40, 50]}
             random.seed(42)

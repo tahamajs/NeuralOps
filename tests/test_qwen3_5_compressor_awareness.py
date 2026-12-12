@@ -21,13 +21,14 @@ from neuralops.compression_engine.a3_compressor import A3Compressor
 from neuralops.compression_engine.aa_svd_compressor import AASVDCompressor
 from neuralops.compression_engine.cur_moe_compressor import CURMoECompressor
 from neuralops.compression_engine.direct_svd import DirectSVDCompressor
-from neuralops.compression_engine.dynamic_rank import \
-    DynamicEntropySVDCompressor
-from neuralops.core.registry import (COMPRESSOR_REGISTRY,
-                                     is_module_declared_compatible)
-from neuralops.utils.compat import (get_dynamic_compression_rank,
-                                    get_recovery_params, is_decoder_family,
-                                    should_compress_linear)
+from neuralops.compression_engine.dynamic_rank import DynamicEntropySVDCompressor
+from neuralops.core.registry import COMPRESSOR_REGISTRY, is_module_declared_compatible
+from neuralops.utils.compat import (
+    get_dynamic_compression_rank,
+    get_recovery_params,
+    is_decoder_family,
+    should_compress_linear,
+)
 from neuralops.utils.lora import apply_lora
 from neuralops.utils.model_family import ModelAdapter, detect_family
 
@@ -158,7 +159,9 @@ def test_dynamic_rank_selection():
     rank_bert = get_dynamic_compression_rank(768, 3072, model_or_family="bert", default_rank=32)
     assert rank_bert == 32
 
-    rank_override = get_dynamic_compression_rank(1024, 3584, model_or_family="qwen3_5", comp_config={"qwen3_5_rank": 64})
+    rank_override = get_dynamic_compression_rank(
+        1024, 3584, model_or_family="qwen3_5", comp_config={"qwen3_5_rank": 64}
+    )
     assert rank_override == 64
 
 

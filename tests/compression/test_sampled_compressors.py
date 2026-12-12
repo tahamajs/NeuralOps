@@ -59,48 +59,26 @@ COMPRESSOR_FACTORIES: dict[str, Callable[[nn.Module], Any]] = {
     "direct_svd": lambda m: DirectSVDCompressor(
         m, rank=16, skip_attention_qkv=False, target_attention_only=False, max_error=1.0
     ),
-    "asvd": lambda m: ASVDCompressor(
-        m, rank=16, target_attention_only=False, max_error=1.0
-    ),
-    "aasvd": lambda m: AASVDCompressor(
-        m, rank=16, target_attention_only=False, max_error=1.0
-    ),
-    "adasvd": lambda m: AdaSVDCompressor(
-        m, rank=16, target_attention_only=False, max_error=1.0
-    ),
+    "asvd": lambda m: ASVDCompressor(m, rank=16, target_attention_only=False, max_error=1.0),
+    "aasvd": lambda m: AASVDCompressor(m, rank=16, target_attention_only=False, max_error=1.0),
+    "adasvd": lambda m: AdaSVDCompressor(m, rank=16, target_attention_only=False, max_error=1.0),
     "slicegpt": lambda m: PCAActivationAwareSVDCompressor(
         m, sparsity=0.5, rank=16, target_attention_only=False, max_error=1.0
     ),
-    "sliced_svd": lambda m: SliceGPTPCACompressor(
-        m, rank=16, target_attention_only=False, max_error=1.0
-    ),
-    "a3": lambda m: A3Compressor(
-        m, rank=16, target_attention_only=False, recalibrate_ln=False, max_error=1.0
-    ),
-    "res_svd": lambda m: ResSVDCompressor(
-        m, base_rank=16, residual_rank=4
-    ),
-    "saes_svd": lambda m: SAESSVDCompressorV2(
-        m, rank=16, target_attention_only=False, max_error=1.0
-    ),
-    "nmf": lambda m: NMFCompressor(
-        m, rank=16, max_iter=20, target_attention_only=False, max_error=1.0
-    ),
-    "rpca": lambda m: RPCACompressor(
-        m, rank=16, max_iter=5, target_attention_only=False, max_error=1.0
-    ),
-    "cur": lambda m: CURCompressor(
-        m, rank=16, target_attention_only=False, max_error=1.0
-    ),
+    "sliced_svd": lambda m: SliceGPTPCACompressor(m, rank=16, target_attention_only=False, max_error=1.0),
+    "a3": lambda m: A3Compressor(m, rank=16, target_attention_only=False, recalibrate_ln=False, max_error=1.0),
+    "res_svd": lambda m: ResSVDCompressor(m, base_rank=16, residual_rank=4),
+    "saes_svd": lambda m: SAESSVDCompressorV2(m, rank=16, target_attention_only=False, max_error=1.0),
+    "nmf": lambda m: NMFCompressor(m, rank=16, max_iter=20, target_attention_only=False, max_error=1.0),
+    "rpca": lambda m: RPCACompressor(m, rank=16, max_iter=5, target_attention_only=False, max_error=1.0),
+    "cur": lambda m: CURCompressor(m, rank=16, target_attention_only=False, max_error=1.0),
     "kronecker": lambda m: KroneckerCompressor(
         m, rank=16, target_attention_only=False, skip_attention_qkv=False, max_error=1.0
     ),
     "kmeans": lambda m: KMeansCompressor(
         m, n_clusters=16, target_attention_only=False, skip_attention_qkv=False, max_error=1.0
     ),
-    "huffman": lambda m: HuffmanCompressor(
-        m, quantize_bits=4, target_attention_only=False, max_error=1.0
-    ),
+    "huffman": lambda m: HuffmanCompressor(m, quantize_bits=4, target_attention_only=False, max_error=1.0),
 }
 
 

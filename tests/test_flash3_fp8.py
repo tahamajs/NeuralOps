@@ -24,8 +24,8 @@ import math
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.flash_attention3_fp8 import (FlashAttention3FP8,
-                                                       inject_flash3_fp8)
+from neuralops.attentions.flash_attention3_fp8 import FlashAttention3FP8, inject_flash3_fp8
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim: int = 64):
@@ -34,6 +34,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim: int = 64):
         super().__init__()
@@ -41,11 +42,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim: int = 64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim: int = 64, num_kv_heads: int = 2, head_dim: int = 16):
@@ -54,6 +57,7 @@ class DummyQwenAttention(nn.Module):
         self.k_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
+
 
 def test_default_init_and_forward():
     """Test standard init with default use_fp8=False and forward pass."""
@@ -65,6 +69,7 @@ def test_default_init_and_forward():
     assert out.shape == (2, 8, 64)
     assert not torch.isnan(out).any()
 
+
 def test_auto_disable_fp8_on_non_hopper():
     """Test that requesting use_fp8=True auto-disables on non-Hopper / CPU devices."""
     cfg = MockConfig()
@@ -72,11 +77,12 @@ def test_auto_disable_fp8_on_non_hopper():
     is_hopper = False
     if torch.cuda.is_available() and hasattr(torch.cuda, "get_device_capability"):
         try:
-            is_hopper = (torch.cuda.get_device_capability()[0] >= 9)
+            is_hopper = torch.cuda.get_device_capability()[0] >= 9
         except Exception:
             is_hopper = False
     if not is_hopper:
         assert not attn.use_fp8, "use_fp8 must be auto-disabled on non-Hopper hardware"
+
 
 def test_none_config_init():
     """Test initialization when config=None."""
@@ -84,6 +90,7 @@ def test_none_config_init():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_distilbert_weight_copy():
     """Test exact weight copying from DistilBERT linear projections."""
@@ -95,6 +102,7 @@ def test_distilbert_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_roberta_weight_copy_and_nested_bypass():
     """Test weight copying from nested Roberta attention and nested encoder out_proj bypass."""
     cfg = MockConfig()
@@ -104,6 +112,7 @@ def test_roberta_weight_copy_and_nested_bypass():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_gpt2_weight_copy_and_causal():
     """Test fused c_attn weight extraction from GPT-2 and causal attention."""
@@ -115,9 +124,12 @@ def test_gpt2_weight_copy_and_causal():
     out, _ = attn(x)
     assert out.shape == (2, 16, 64)
 
+
 def test_qwen_gqa_and_rope():
     """Test Grouped Query Attention (GQA) head repeat and RoPE embeddings."""
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = FlashAttention3FP8(config=cfg, pretrained_attn=old_attn)
     assert attn.kv_repeat == 2
@@ -127,8 +139,10 @@ def test_qwen_gqa_and_rope():
     out, _ = attn(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
 
+
 def test_missing_weights_raises_runtime_error():
     """Test that copy_weights raises RuntimeError if mandatory projections are missing."""
+
     class BrokenAttention(nn.Module):
         def __init__(self):
             super().__init__()
@@ -138,6 +152,7 @@ def test_missing_weights_raises_runtime_error():
     broken = BrokenAttention()
     with pytest.raises(RuntimeError, match="missing mandatory projections"):
         FlashAttention3FP8(config=cfg, pretrained_attn=broken)
+
 
 def test_head_mask_handling():
     """Test that head_mask is properly applied to attention outputs."""
@@ -149,8 +164,10 @@ def test_head_mask_handling():
     assert out.shape == (2, 8, 64)
     assert not torch.isnan(out).any()
 
+
 def test_inject_flash3_fp8():
     """Test injection helper replaces standard attention safely."""
+
     class DummyLayer(nn.Module):
         def __init__(self):
             super().__init__()
@@ -163,6 +180,7 @@ def test_inject_flash3_fp8():
     x = torch.randn(2, 8, 64)
     out, _ = layer.attention(x)
     assert out.shape == (2, 8, 64)
+
 
 if __name__ == "__main__":
     test_default_init_and_forward()

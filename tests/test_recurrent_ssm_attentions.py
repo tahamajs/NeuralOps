@@ -26,6 +26,7 @@ from neuralops.core.registry import ATTENTION_REGISTRY
 
 class DummyConfig:
     """Mock config for 768-dim Transformer (DistilBERT / BERT)."""
+
     def __init__(self, hidden_size: int = 768, num_attention_heads: int = 12, rank: int = 16) -> None:
         self.hidden_size = hidden_size
         self.dim = hidden_size
@@ -47,9 +48,7 @@ class TestRecurrentSSMAttentions(unittest.TestCase):
         self.seq_len = 128
         self.hidden_size = 768
         self.config = DummyConfig(hidden_size=self.hidden_size, num_attention_heads=12, rank=16)
-        self.dummy_x = torch.randn(
-            self.batch_size, self.seq_len, self.hidden_size, requires_grad=True
-        )
+        self.dummy_x = torch.randn(self.batch_size, self.seq_len, self.hidden_size, requires_grad=True)
         self.mask_2d = torch.ones(self.batch_size, self.seq_len)
         self.mask_2d[:, 100:] = 0.0
 

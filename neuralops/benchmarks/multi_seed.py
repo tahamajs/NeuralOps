@@ -95,9 +95,7 @@ def format_latex_sd(mean: float, std: float, unit: str = "%", precision: int = 2
         return f"${mean_str} \\pm {std_str}$"
 
 
-def compute_students_t_ci(
-    samples: Sequence[float], alpha: float = 0.05
-) -> tuple[float, float]:
+def compute_students_t_ci(samples: Sequence[float], alpha: float = 0.05) -> tuple[float, float]:
     """Computes exact two-sided Student's t confidence interval for the sample mean."""
     arr = np.asarray(samples, dtype=np.float64)
     n = len(arr)
@@ -187,16 +185,18 @@ def compute_welch_ttest(
         b = np.asarray(sample_b, dtype=np.float64)
         n1, n2 = len(a), len(b)
         if n1 < 2 or n2 < 2:
-            return WelchTestResult({
-                "method": "Welch's two-sample t-test",
-                "difference": 0.0,
-                "t_statistic": 0.0,
-                "degrees_of_freedom": float(n1 + n2 - 2),
-                "p_value": 1.0,
-                "significant": False,
-                "ci_95": (0.0, 0.0),
-                "cohens_d": 0.0,
-            })
+            return WelchTestResult(
+                {
+                    "method": "Welch's two-sample t-test",
+                    "difference": 0.0,
+                    "t_statistic": 0.0,
+                    "degrees_of_freedom": float(n1 + n2 - 2),
+                    "p_value": 1.0,
+                    "significant": False,
+                    "ci_95": (0.0, 0.0),
+                    "cohens_d": 0.0,
+                }
+            )
         from scipy import stats
 
         m1, m2 = float(np.mean(a)), float(np.mean(b))
@@ -213,20 +213,22 @@ def compute_welch_ttest(
         ci_upper = diff + t_crit * se_diff
         s_pooled = math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2))
         cohen_d = diff / s_pooled if s_pooled > 0 else 0.0
-        return WelchTestResult({
-            "method": "Welch's two-sample t-test",
-            "mean_a": m1,
-            "mean_b": m2,
-            "difference": diff,
-            "t_statistic": float(t_stat),
-            "degrees_of_freedom": float(df),
-            "p_value": float(p_val),
-            "significant": bool(p_val < alpha),
-            "ci_95": (float(ci_lower), float(ci_upper)),
-            "cohens_d": float(cohen_d),
-            "n_a": n1,
-            "n_b": n2,
-        })
+        return WelchTestResult(
+            {
+                "method": "Welch's two-sample t-test",
+                "mean_a": m1,
+                "mean_b": m2,
+                "difference": diff,
+                "t_statistic": float(t_stat),
+                "degrees_of_freedom": float(df),
+                "p_value": float(p_val),
+                "significant": bool(p_val < alpha),
+                "ci_95": (float(ci_lower), float(ci_upper)),
+                "cohens_d": float(cohen_d),
+                "n_a": n1,
+                "n_b": n2,
+            }
+        )
 
 
 @dataclass
@@ -324,9 +326,7 @@ class MultiSeedBenchmarkResult:
                     "module": res.module,
                     "seeds": res.seeds,
                     "status": res.status,
-                    "metrics": {
-                        mname: asdict(magg) for mname, magg in res.metrics.items()
-                    },
+                    "metrics": {mname: asdict(magg) for mname, magg in res.metrics.items()},
                     "baseline_comparison": res.baseline_comparison,
                     "seed_measurements": [asdict(m) for m in res.seed_measurements],
                 }
@@ -362,23 +362,21 @@ class MultiSeedBenchmarkResult:
             if res.baseline_comparison:
                 p_val = res.baseline_comparison.get("p_value", 1.0)
                 d = res.baseline_comparison.get("cohens_d", 0.0)
-                p_val_str = (
-                    "$< 10^{-4}$" if p_val < 1e-4 else f"${p_val:.4f}$"
-                )
+                p_val_str = "$< 10^{-4}$" if p_val < 1e-4 else f"${p_val:.4f}$"
                 if res.baseline_comparison.get("significant", False):
                     p_val_str += r"^\ast"
                 cohen_str = f"${d:+.2f}$"
 
             clean_mod = mod
-            lines.append(
-                f"{clean_mod} & {lat_str} & {tput_str} & {p_val_str} & {cohen_str} \\\\"
-            )
+            lines.append(f"{clean_mod} & {lat_str} & {tput_str} & {p_val_str} & {cohen_str} \\\\")
 
-        lines.extend([
-            r"\bottomrule",
-            r"\end{tabular}",
-            r"\end{table}",
-        ])
+        lines.extend(
+            [
+                r"\bottomrule",
+                r"\end{tabular}",
+                r"\end{table}",
+            ]
+        )
         return "\n".join(lines)
 
     def save(self, path: Optional[Union[str, Path]] = None) -> Path:
@@ -407,11 +405,7 @@ class MultiSeedBenchmarkOrchestrator:
     def __init__(self, config: MultiSeedConfig) -> None:
         self.config = config
         self.device = torch.device(config.device)
-        self.flusher = (
-            ColdCacheFlusher(self.device, size_mb=config.l2_cache_size_mb)
-            if config.flush_l2
-            else None
-        )
+        self.flusher = ColdCacheFlusher(self.device, size_mb=config.l2_cache_size_mb) if config.flush_l2 else None
 
     def _resolve_adapter(self, module_name: str) -> BaseBenchmarkAdapter:
         """Resolve and instantiate the appropriate 6-gate benchmark adapter."""
@@ -554,9 +548,7 @@ class MultiSeedBenchmarkOrchestrator:
                 error=str(e),
             )
 
-    def _aggregate_metric(
-        self, metric_name: str, unit: str, values: list[float]
-    ) -> MetricAggregate:
+    def _aggregate_metric(self, metric_name: str, unit: str, values: list[float]) -> MetricAggregate:
         """Compute statistical properties across seeds for a single metric."""
         arr = np.asarray(values, dtype=np.float64)
         n = len(arr)
@@ -633,9 +625,7 @@ class MultiSeedBenchmarkOrchestrator:
                         continue
                     mod_lats = res.metrics["latency_ms"].values
                     if len(mod_lats) >= 2:
-                        res.baseline_comparison = compute_welch_ttest(
-                            mod_lats, base_lats, alpha=self.config.alpha
-                        )
+                        res.baseline_comparison = compute_welch_ttest(mod_lats, base_lats, alpha=self.config.alpha)
 
         result = MultiSeedBenchmarkResult(
             config=self.config,
@@ -670,7 +660,11 @@ def run_multiseed_benchmark(
     dry_run: bool = False,
 ) -> MultiSeedBenchmarkResult:
     """Convenience functional entry point for multi-seed statistical benchmarks."""
-    actual_seeds = list(seeds) if seeds else (list(SEED_PRESETS.get(preset, TIER1_CANONICAL_SEEDS)) if preset else list(TIER1_CANONICAL_SEEDS))
+    actual_seeds = (
+        list(seeds)
+        if seeds
+        else (list(SEED_PRESETS.get(preset, TIER1_CANONICAL_SEEDS)) if preset else list(TIER1_CANONICAL_SEEDS))
+    )
     config = MultiSeedConfig(
         modules=modules,
         seeds=actual_seeds,

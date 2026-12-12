@@ -69,6 +69,7 @@ class SyntheticMLP(nn.Module):
 # 1. QUANTIZATION BIT-WIDTH & RECONSTRUCTION TESTS
 # =========================================================================
 
+
 def test_int4_awq_bitwidth_and_reconstruction():
     """Verify AWQ quantizes to strict 4-bit integer grid [-8, 7] and reconstructs."""
     torch.manual_seed(42)
@@ -260,6 +261,7 @@ def test_huffman_coder_roundtrip():
 # 2. SPARSITY CLAIMS & STRUCTURAL PATTERN TESTS
 # =========================================================================
 
+
 def test_sparsegpt_unstructured_and_24_sparsity():
     """Verify SparseGPT achieves claimed sparsity ratio on linear layer."""
     torch.manual_seed(42)
@@ -380,6 +382,7 @@ def test_proxsparse_pruning():
 # 3. CODEBASE HEALTH & GOVERNANCE CHECKS
 # =========================================================================
 
+
 def test_no_deprecated_torch_cuda_amp_in_compression_modules():
     """Verify no quantization or sparsity modules use deprecated torch.cuda.amp (Rule 2.1)."""
     modules_to_check = [
@@ -410,7 +413,9 @@ def test_no_deprecated_torch_cuda_amp_in_compression_modules():
 
     for cls in modules_to_check:
         src = inspect.getsource(inspect.getmodule(cls))
-        assert "torch.cuda.amp" not in src, f"{cls.__name__} in {inspect.getmodule(cls).__file__} contains deprecated torch.cuda.amp!"
+        assert "torch.cuda.amp" not in src, (
+            f"{cls.__name__} in {inspect.getmodule(cls).__file__} contains deprecated torch.cuda.amp!"
+        )
 
 
 def test_all_quant_and_sparsity_compressors_run_on_cpu():

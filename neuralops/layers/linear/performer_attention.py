@@ -611,7 +611,7 @@ class PerformerAttention(BaseAttention):
                 w_norm = float(torch.norm(target_mod.weight.data).item())
                 if w_norm < 1e-4:
                     logger.warning(
-                        "PerformerAttention weight verification notice for %s: " "norm too small (%.2e)",
+                        "PerformerAttention weight verification notice for %s: norm too small (%.2e)",
                         proj_key,
                         w_norm,
                     )

@@ -5,11 +5,13 @@ from neuralops.benchmarks.core.kd import KDLoss, kd_train_step
 
 def test_kd_train_step_cpu():
     student = nn.Sequential(nn.Linear(8, 4), nn.Identity())
+
     # Mock logits output attribute
     class DummyModel(nn.Module):
         def __init__(self):
             super().__init__()
             self.linear = nn.Linear(8, 4)
+
         def forward(self, input_ids, **kw):
             out = self.linear(input_ids.float())
             return type("Out", (), {"logits": out})()

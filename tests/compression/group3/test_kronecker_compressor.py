@@ -10,6 +10,7 @@ Unit tests for KroneckerCompressor & KroneckerLinear (Group 3, Key 45).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 
@@ -40,7 +41,11 @@ def test_kronecker_registry():
 
 
 def test_factorize_dim():
-    assert factorize_dim(128) == (8, 16) or factorize_dim(128) == (11, 11) or (factorize_dim(128)[0] * factorize_dim(128)[1] == 128)
+    assert (
+        factorize_dim(128) == (8, 16)
+        or factorize_dim(128) == (11, 11)
+        or (factorize_dim(128)[0] * factorize_dim(128)[1] == 128)
+    )
     a, b = factorize_dim(64)
     assert a * b == 64
 

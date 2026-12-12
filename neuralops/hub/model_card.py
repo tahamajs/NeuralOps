@@ -26,6 +26,7 @@ Enforces:
   4. Public-API Quick Start snippets (`from neuralops.hub import load_surgeried_model`)
      with zero private benchmark script imports.
 """
+
 from __future__ import annotations
 
 import inspect
@@ -255,9 +256,7 @@ def _resolve_zoo_type(zoo_type: str) -> str:
     key = zoo_type.strip().lower().replace("-", "_")
     resolved = _ZOO_ALIASES.get(key)
     if resolved is None:
-        raise ValueError(
-            f"Unsupported zoo_type '{zoo_type}'. Expected one of: {sorted(ZOO_SPECS.keys())}"
-        )
+        raise ValueError(f"Unsupported zoo_type '{zoo_type}'. Expected one of: {sorted(ZOO_SPECS.keys())}")
     return resolved
 
 
@@ -622,15 +621,9 @@ def generate_unified_model_card(
     )
 
     surgeried_layers = (
-        surgery.get("surgeried_layers")
-        or manifest.get("surgeried_layers")
-        or manifest_meta.get("surgeried_layers")
+        surgery.get("surgeried_layers") or manifest.get("surgeried_layers") or manifest_meta.get("surgeried_layers")
     )
-    anchor_layers = (
-        surgery.get("anchor_layers")
-        or manifest.get("anchor_layers")
-        or manifest_meta.get("anchor_layers")
-    )
+    anchor_layers = surgery.get("anchor_layers") or manifest.get("anchor_layers") or manifest_meta.get("anchor_layers")
 
     if spec["mode"] == "attention_surgery":
         if surgeried_layers is None:
@@ -657,11 +650,19 @@ def generate_unified_model_card(
         anchor_count = len(anchor_layers)
 
     # Extract verified finite metrics
-    acc_before = _first_finite(metrics_dict, ("acc_before", "pre_kd_acc", "zero_shot_acc", "pre_kd_sst2_acc", "zero_shot_sst2_acc"))
-    acc_after = _first_finite(metrics_dict, ("acc_after", "post_kd_acc", "healed_acc", "post_kd_sst2_acc", "sst2_acc", "accuracy", "eval_accuracy"))
+    acc_before = _first_finite(
+        metrics_dict, ("acc_before", "pre_kd_acc", "zero_shot_acc", "pre_kd_sst2_acc", "zero_shot_sst2_acc")
+    )
+    acc_after = _first_finite(
+        metrics_dict,
+        ("acc_after", "post_kd_acc", "healed_acc", "post_kd_sst2_acc", "sst2_acc", "accuracy", "eval_accuracy"),
+    )
     teacher_acc = _first_finite(metrics_dict, ("teacher_acc", "teacher_baseline_acc", "teacher_sst2_acc"))
     ppl_before = _first_finite(metrics_dict, ("ppl_before", "zero_shot_ppl", "pre_kd_ppl", "pre_kd_wikitext_ppl"))
-    ppl_after = _first_finite(metrics_dict, ("ppl_after", "post_kd_ppl", "perplexity", "post_kd_wikitext_ppl", "wikitext_ppl", "eval_perplexity"))
+    ppl_after = _first_finite(
+        metrics_dict,
+        ("ppl_after", "post_kd_ppl", "perplexity", "post_kd_wikitext_ppl", "wikitext_ppl", "eval_perplexity"),
+    )
     teacher_ppl = _first_finite(metrics_dict, ("teacher_ppl", "teacher_baseline_ppl"))
     post_loss = _first_finite(metrics_dict, ("post_kd_loss", "healed_loss"))
     comp_params_val = _first_finite(metrics_dict, ("comp_params",))
@@ -721,9 +722,7 @@ def generate_unified_model_card(
 
     tags_yaml = "\n".join(f"  - {t}" for t in norm_tags)
     metrics_yaml_block = (
-        "metrics:\n" + "\n".join(f"  - {m}" for m in yaml_metric_types) + "\n"
-        if yaml_metric_types
-        else ""
+        "metrics:\n" + "\n".join(f"  - {m}" for m in yaml_metric_types) + "\n" if yaml_metric_types else ""
     )
 
     dataset_cfg_line = f"\n          config: {spec['dataset_config']}" if spec.get("dataset_config") else ""
@@ -739,9 +738,7 @@ def generate_unified_model_card(
             f"          type: {norm_dataset}\n"
             f"          name: {spec['dataset_display']}{dataset_cfg_line}\n"
             "          split: validation\n"
-            "        metrics:\n"
-            + "\n".join(model_index_metrics)
-            + "\n"
+            "        metrics:\n" + "\n".join(model_index_metrics) + "\n"
         )
     else:
         model_index_yaml = ""
@@ -767,19 +764,37 @@ def generate_unified_model_card(
     # Badges derived strictly from verified metrics & actual on-disk audit
     badges: list[str] = []
     if acc_after is not None:
-        acc_color = "brightgreen" if acc_after >= 85.0 else ("green" if acc_after >= 70.0 else ("yellow" if acc_after >= 55.0 else "orange"))
-        badges.append(f"[![Accuracy](https://img.shields.io/badge/Accuracy-{acc_after:.2f}%25-{acc_color})](#-empirical-evaluation)")
+        acc_color = (
+            "brightgreen"
+            if acc_after >= 85.0
+            else ("green" if acc_after >= 70.0 else ("yellow" if acc_after >= 55.0 else "orange"))
+        )
+        badges.append(
+            f"[![Accuracy](https://img.shields.io/badge/Accuracy-{acc_after:.2f}%25-{acc_color})](#-empirical-evaluation)"
+        )
     if ppl_after is not None:
-        ppl_color = "brightgreen" if ppl_after < 30.0 else ("blue" if ppl_after < 80.0 else ("yellow" if ppl_after < 200.0 else "orange"))
-        badges.append(f"[![Perplexity](https://img.shields.io/badge/Perplexity-{ppl_after:.2f}-{ppl_color})](#-empirical-evaluation)")
+        ppl_color = (
+            "brightgreen"
+            if ppl_after < 30.0
+            else ("blue" if ppl_after < 80.0 else ("yellow" if ppl_after < 200.0 else "orange"))
+        )
+        badges.append(
+            f"[![Perplexity](https://img.shields.io/badge/Perplexity-{ppl_after:.2f}-{ppl_color})](#-empirical-evaluation)"
+        )
     if comp_ratio is not None:
-        badges.append(f"[![Compression](https://img.shields.io/badge/Compression-{comp_ratio:.2f}x-purple)](#-surgical-scope--modified-components)")
+        badges.append(
+            f"[![Compression](https://img.shields.io/badge/Compression-{comp_ratio:.2f}x-purple)](#-surgical-scope--modified-components)"
+        )
 
     if audit["weight_files"]:
         weight_badge_str = _format_size(audit["weight_bytes"]).replace(" ", "_")
-        badges.append(f"[![On-Disk Weights](https://img.shields.io/badge/On--Disk_Weights-{weight_badge_str}-indigo)](#-on-disk-artifact-audit)")
+        badges.append(
+            f"[![On-Disk Weights](https://img.shields.io/badge/On--Disk_Weights-{weight_badge_str}-indigo)](#-on-disk-artifact-audit)"
+        )
     else:
-        badges.append("[![Artifacts](https://img.shields.io/badge/Artifacts-Metadata_Only-lightgrey)](#-on-disk-artifact-audit)")
+        badges.append(
+            "[![Artifacts](https://img.shields.io/badge/Artifacts-Metadata_Only-lightgrey)](#-on-disk-artifact-audit)"
+        )
     badges.append(f"[![License: MIT](https://img.shields.io/badge/License-MIT-green)]({LICENSE_LINK})")
     badges_block = "\n".join(badges)
 
@@ -831,7 +846,9 @@ def generate_unified_model_card(
         f"| **Frozen & Excluded Components** | {frozen_paths} |",
     ]
     if rank_val is not None:
-        scope_rows.append(f"| **Compression Rank (`k`)** | `{rank_val}` (`LoRA Healed: {bool(metrics_dict.get('lora_healed', False))}`) |")
+        scope_rows.append(
+            f"| **Compression Rank (`k`)** | `{rank_val}` (`LoRA Healed: {bool(metrics_dict.get('lora_healed', False))}`) |"
+        )
     if comp_params_val is not None:
         red_pct = ((ref_params - comp_params_val) / max(ref_params, 1)) * 100.0
         ratio_str = f"{comp_ratio:.3f}x" if comp_ratio is not None else "1.000x"
@@ -849,9 +866,7 @@ def generate_unified_model_card(
         pre_acc_s = f"`{acc_before:.2f}%`" if acc_before is not None else "—"
         post_acc_s = f"**`{acc_after:.2f}%`**" if acc_after is not None else "—"
         delta_acc_s = (
-            f"**`{acc_after - acc_before:+.2f}%`**"
-            if (acc_after is not None and acc_before is not None)
-            else "—"
+            f"**`{acc_after - acc_before:+.2f}%`**" if (acc_after is not None and acc_before is not None) else "—"
         )
         eval_rows.append(f"| **Accuracy (%)** | {t_acc_s} | {pre_acc_s} | {post_acc_s} | {delta_acc_s} |")
 
@@ -860,9 +875,7 @@ def generate_unified_model_card(
         pre_ppl_s = f"`{ppl_before:,.2f}`" if ppl_before is not None else "—"
         post_ppl_s = f"**`{ppl_after:,.2f}`**" if ppl_after is not None else "—"
         delta_ppl_s = (
-            f"**`{ppl_after - ppl_before:+.2f}`**"
-            if (ppl_after is not None and ppl_before is not None)
-            else "—"
+            f"**`{ppl_after - ppl_before:+.2f}`**" if (ppl_after is not None and ppl_before is not None) else "—"
         )
         eval_rows.append(f"| **Perplexity (PPL)** | {t_ppl_s} | {pre_ppl_s} | {post_ppl_s} | {delta_ppl_s} |")
 
@@ -899,16 +912,13 @@ def generate_unified_model_card(
         pareto_section = (
             "\n### Multi-Rank Pareto Evaluation\n\n"
             f"| Rank (`k`) | Physical Ratio | Compressed Params (Reduction) | Zero-Shot Acc | Healed Acc | Parity vs Teacher (`{t_ref:.2f}%`) |\n"
-            "|:---:|:---:|---:|---:|---:|---:|\n"
-            + "\n".join(p_rows)
-            + "\n"
+            "|:---:|:---:|---:|---:|---:|---:|\n" + "\n".join(p_rows) + "\n"
         )
 
     # 100% Honest On-Disk Artifact Audit Section
     if audit["audited_dir_exists"] and audit["files"]:
         file_rows = "\n".join(
-            f"| `{f['name']}` | `{f['size_str']}` | `{f['bytes']:,}` | {f['role']} |"
-            for f in audit["files"]
+            f"| `{f['name']}` | `{f['size_str']}` | `{f['bytes']:,}` | {f['role']} |" for f in audit["files"]
         )
         weight_summary_lines = [
             f"- **Serialized Weight Artifact(s):** {', '.join(f'`{w}`' for w in audit['weight_files']) or 'None present on disk'}",
@@ -935,10 +945,8 @@ def generate_unified_model_card(
                     f"- **Manifest Verification (`surgical_manifest.json`):** {', '.join(parts)}"
                 )
         artifact_section = (
-            "\n".join(weight_summary_lines)
-            + "\n\n| File on Disk | Size | Bytes | Role |\n"
-            "|---|---:|---:|---|\n"
-            + file_rows
+            "\n".join(weight_summary_lines) + "\n\n| File on Disk | Size | Bytes | Role |\n"
+            "|---|---:|---:|---|\n" + file_rows
         )
     else:
         artifact_section = (
@@ -964,13 +972,13 @@ def generate_unified_model_card(
 
     return f"""{frontmatter}
 
-# {norm_base} ({mechanism_key}) — {spec['display_name']}
+# {norm_base} ({mechanism_key}) — {spec["display_name"]}
 
 {badges_block}
 
 > **{cls_name}**: {docstring}
 
-This repository packages a modular NeuralOps **{spec['display_name']}** checkpoint derived from [`{norm_base}`](https://huggingface.co/{norm_base}) using **`{mechanism_key}`** and evaluated on **{spec['dataset_display']}**.
+This repository packages a modular NeuralOps **{spec["display_name"]}** checkpoint derived from [`{norm_base}`](https://huggingface.co/{norm_base}) using **`{mechanism_key}`** and evaluated on **{spec["dataset_display"]}**.
 
 ---
 
@@ -1011,8 +1019,8 @@ This repository packages a modular NeuralOps **{spec['display_name']}** checkpoi
 Licensed under the **MIT License** ([LICENSE]({LICENSE_LINK})).
 
 ```bibtex
-@software{{{spec['bibtex_key']},
-  title   = {{{spec['bibtex_title']}}},
+@software{{{spec["bibtex_key"]},
+  title   = {{{spec["bibtex_title"]}}},
   author  = {{Majlesi, Taha}},
   year    = {{2026}},
   url     = {{{REPO_URL}}},

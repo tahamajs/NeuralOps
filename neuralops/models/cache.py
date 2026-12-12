@@ -134,13 +134,11 @@ class UnifiedHybridCache:
                 reordered.layers[i] = None
             elif isinstance(layer_state, tuple):
                 reordered.layers[i] = tuple(
-                    s.index_select(0, beam_idx.to(s.device)) if isinstance(s, torch.Tensor) else s
-                    for s in layer_state
+                    s.index_select(0, beam_idx.to(s.device)) if isinstance(s, torch.Tensor) else s for s in layer_state
                 )
             elif isinstance(layer_state, list):
                 reordered.layers[i] = [
-                    s.index_select(0, beam_idx.to(s.device)) if isinstance(s, torch.Tensor) else s
-                    for s in layer_state
+                    s.index_select(0, beam_idx.to(s.device)) if isinstance(s, torch.Tensor) else s for s in layer_state
                 ]
             elif isinstance(layer_state, torch.Tensor):
                 reordered.layers[i] = layer_state.index_select(0, beam_idx.to(layer_state.device))

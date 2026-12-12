@@ -57,8 +57,7 @@ def test_no_hardcoded_pass_in_except():
         pass
 
     assert not violations, (
-        f"Found {len(violations)} occurrences of 'except Exception: pass' in neuralops/:\n"
-        + "\n".join(violations)
+        f"Found {len(violations)} occurrences of 'except Exception: pass' in neuralops/:\n" + "\n".join(violations)
     )
 
 
@@ -94,13 +93,10 @@ def test_no_unwanted_files_tracked():
                 if cat_proc.returncode == 0:
                     size = int(cat_proc.stdout.strip())
                     if size > max_size_bytes:
-                        violating_files.append(
-                            f"{rel_path} (git object: {size / 1024:.1f} KB > 500 KB)"
-                        )
+                        violating_files.append(f"{rel_path} (git object: {size / 1024:.1f} KB > 500 KB)")
 
     assert not violating_files, (
-        f"Found {len(violating_files)} tracked binary files exceeding 500KB limit:\n"
-        + "\n".join(violating_files)
+        f"Found {len(violating_files)} tracked binary files exceeding 500KB limit:\n" + "\n".join(violating_files)
     )
 
 
@@ -130,9 +126,7 @@ def test_shebang_consistency():
                 continue
 
             if first_line != "#!/usr/bin/env python3":
-                violations.append(
-                    f"{rel_path}: expected '#!/usr/bin/env python3', got {first_line!r}"
-                )
+                violations.append(f"{rel_path}: expected '#!/usr/bin/env python3', got {first_line!r}")
         elif script_path.suffix == ".sh":
             try:
                 with open(script_path, "r", encoding="utf-8") as f:
@@ -145,10 +139,7 @@ def test_shebang_consistency():
                 violations.append(f"{rel_path}: shell script missing shebang, got {first_line!r}")
 
     assert found_any, "No Python scripts found in scripts/"
-    assert not violations, (
-        f"Found {len(violations)} shebang inconsistencies in scripts/:\n"
-        + "\n".join(violations)
-    )
+    assert not violations, f"Found {len(violations)} shebang inconsistencies in scripts/:\n" + "\n".join(violations)
 
 
 def test_no_secret_leaks():
@@ -198,10 +189,7 @@ def test_no_secret_leaks():
                 masked = [m[:8] + "..." for m in matches]
                 leaks.append(f"{rel_path}: {secret_name} detected ({', '.join(masked)})")
 
-    assert not leaks, (
-        f"Found {len(leaks)} potential secret leak(s) in tracked repository files:\n"
-        + "\n".join(leaks)
-    )
+    assert not leaks, f"Found {len(leaks)} potential secret leak(s) in tracked repository files:\n" + "\n".join(leaks)
 
 
 def test_secret_patterns_synthetic_detection():

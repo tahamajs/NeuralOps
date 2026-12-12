@@ -555,9 +555,7 @@ def test_latent_compression_sweep() -> None:
         with torch.no_grad():
             c_kv = bridge.kv_latent_proj(x)
             x_recon = bridge.w_ukv(c_kv)
-            recon_error = float(
-                torch.norm(x - x_recon, p="fro") / torch.norm(x, p="fro")
-            )
+            recon_error = float(torch.norm(x - x_recon, p="fro") / torch.norm(x, p="fro"))
 
         sweep_results[d_c] = {
             "compression_ratio": comp_ratio,
@@ -941,10 +939,12 @@ def test_moa_speedup_benchmark() -> None:
 
     # 2. Hybrid MoA Model: 6 Quadratic + 26 Linear Attention Layers
     moa_router = HybridMoARouter(num_layers=num_layers)
-    moa_layers = nn.ModuleList([
-        QuadraticAttentionLayer() if moa_router.is_full_attention(i) else FastLinearAttentionLayer()
-        for i in range(num_layers)
-    ])
+    moa_layers = nn.ModuleList(
+        [
+            QuadraticAttentionLayer() if moa_router.is_full_attention(i) else FastLinearAttentionLayer()
+            for i in range(num_layers)
+        ]
+    )
 
     x = torch.randn(batch_size, seq_len, embed_dim)
 
@@ -1026,9 +1026,7 @@ def test_phase_080_multi_seed_statistical_significance(seed: int) -> None:
 
     # 2. Decode step 1
     init_state = bridge.init_latent_state(batch_size=batch_size, device=c_kv.device)
-    out_dec, _ = bridge.forward_decode_step(
-        c_kv, k_rope, qc, qr, init_state.state_c, init_state.state_r
-    )
+    out_dec, _ = bridge.forward_decode_step(c_kv, k_rope, qc, qr, init_state.state_c, init_state.state_r)
 
     diff = torch.max(torch.abs(out_pref - out_dec)).item()
     assert diff < 1e-6, f"Seed {seed} step-1 parity failed: diff={diff}"
@@ -1315,9 +1313,7 @@ def test_prefill_vs_decode_parity() -> None:
     qr_seq = torch.randn(batch_size, seq_len, decoupled_rope_dim, dtype=torch.float32)
 
     # 1. Single-pass parallel causal prefill across all 256 tokens
-    out_prefill, (pref_sc, pref_sr) = bridge.forward_prefill(
-        c_seq, k_seq, qc_seq, qr_seq, causal=True
-    )
+    out_prefill, (pref_sc, pref_sr) = bridge.forward_prefill(c_seq, k_seq, qc_seq, qr_seq, causal=True)
 
     # 2. Autoregressive token-by-token decode across all 256 tokens
     init_state = bridge.init_latent_state(batch_size=batch_size, device=c_seq.device)
@@ -1345,9 +1341,6 @@ def test_prefill_vs_decode_parity() -> None:
     assert max_diff_sr <= 1e-4, f"256-token RoPE state parity mismatch: {max_diff_sr} > 1e-4"
 
     # 4. Chunked prefill (chunk_size=32) parity check against autoregressive decode
-    out_chunked, (chunk_sc, chunk_sr) = bridge.forward_prefill(
-        c_seq, k_seq, qc_seq, qr_seq, chunk_size=32, causal=True
-    )
+    out_chunked, (chunk_sc, chunk_sr) = bridge.forward_prefill(c_seq, k_seq, qc_seq, qr_seq, chunk_size=32, causal=True)
     chunk_diff = torch.max(torch.abs(out_chunked - out_decode)).item()
     assert chunk_diff <= 0.05, f"Chunked prefill vs decode mismatch: {chunk_diff} > 0.05"
-

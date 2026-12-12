@@ -188,7 +188,7 @@ class ResultsSaver:
                     "metric_name TEXT, value REAL, timestamp TEXT)"
                 )
                 cursor.execute(
-                    "INSERT INTO metric_logs (run_id, step, metric_name, value, timestamp) " "VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO metric_logs (run_id, step, metric_name, value, timestamp) VALUES (?, ?, ?, ?, ?)",
                     (
                         self.run_id,
                         step,

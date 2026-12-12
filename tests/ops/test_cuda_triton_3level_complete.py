@@ -313,7 +313,9 @@ def test_paged_kv_cache_copy_parity(device):
     mapping = torch.tensor([[0, 2], [1, 3], [4, 5]], device=device, dtype=torch.int32)
 
     with force_kernel_backend("cuda"):
-        res_k, res_v = copy_blocks_cow(dst_k, dst_v, src_k, src_v, mapping, block_size=block_size, num_heads=num_heads, head_dim=head_dim)
+        res_k, res_v = copy_blocks_cow(
+            dst_k, dst_v, src_k, src_v, mapping, block_size=block_size, num_heads=num_heads, head_dim=head_dim
+        )
 
     assert torch.allclose(res_k[2], src_k[0]), "CoW KV copy key mismatch"
     assert torch.allclose(res_v[3], src_v[1]), "CoW KV copy value mismatch"

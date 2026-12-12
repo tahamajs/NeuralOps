@@ -528,7 +528,9 @@ class SALRCompressor(BaseCompressor):
             with torch.no_grad():
                 dev = self.target_device
                 if hasattr(self.model, "config") and hasattr(self.model.config, "vocab_size"):
-                    dummy = torch.randint(0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long)
+                    dummy = torch.randint(
+                        0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long
+                    )
                     try:
                         self.model(input_ids=dummy)
                     except Exception:

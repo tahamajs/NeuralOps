@@ -26,8 +26,7 @@ from neuralops.benchmarks.cli import main as _canonical_main
 
 def _emit_deprecation_warning() -> None:
     warnings.warn(
-        "neuralops.cli.main is deprecated and will be removed in v3.0.0; "
-        "use neuralops.benchmarks.cli:main instead.",
+        "neuralops.cli.main is deprecated and will be removed in v3.0.0; use neuralops.benchmarks.cli:main instead.",
         DeprecationWarning,
         stacklevel=3,
     )

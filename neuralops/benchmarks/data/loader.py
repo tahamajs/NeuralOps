@@ -57,9 +57,7 @@ class DatasetLoader:
         Raises:
             NotImplementedError: If not implemented by the subclass.
         """
-        raise NotImplementedError(
-            f"DatasetLoader subclass {self.__class__.__name__} does not implement load()."
-        )
+        raise NotImplementedError(f"DatasetLoader subclass {self.__class__.__name__} does not implement load().")
 
 
 @register_dataset_loader("csv")

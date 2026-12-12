@@ -9,10 +9,11 @@ def test_executor_handles_timeout(monkeypatch):
     mock_proc.is_alive.side_effect = [True, False, False]
     mock_proc.exitcode = -15
 
-    monkeypatch.setattr(mp, "get_context", lambda ctx: MagicMock(
-        Process=lambda **kw: mock_proc,
-        Pipe=lambda duplex: (MagicMock(), MagicMock())
-    ))
+    monkeypatch.setattr(
+        mp,
+        "get_context",
+        lambda ctx: MagicMock(Process=lambda **kw: mock_proc, Pipe=lambda duplex: (MagicMock(), MagicMock())),
+    )
 
     result = execute_single(
         module="baseline",

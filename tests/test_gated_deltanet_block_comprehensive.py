@@ -10,8 +10,8 @@ from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.gated_deltanet_block import (
-    GatedDeltaNetBlock, inject_gated_deltanet_block)
+from neuralops.attentions.gated_deltanet_block import GatedDeltaNetBlock, inject_gated_deltanet_block
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -20,6 +20,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -27,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -41,6 +44,7 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_gated_deltanet_block_basic():
     cfg = MockConfig()
     block = GatedDeltaNetBlock(config=cfg, d_model=64, num_heads=4)
@@ -48,12 +52,14 @@ def test_gated_deltanet_block_basic():
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_gated_deltanet_block_lora_trainable():
     cfg = MockConfig(lora_rank=8)
     block = GatedDeltaNetBlock(config=cfg, d_model=64, num_heads=4)
     assert block.deltanet.q_proj.weight.requires_grad is False
     assert block.deltanet.q_proj.lora_A.requires_grad is True
     assert block.deltanet.q_proj.lora_B.requires_grad is True
+
 
 def test_gated_deltanet_block_distilbert_weight_copy():
     cfg = MockConfig()
@@ -64,6 +70,7 @@ def test_gated_deltanet_block_distilbert_weight_copy():
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_gated_deltanet_block_roberta_weight_copy():
     cfg = MockConfig()
     old_attn = DummyRobertaAttention(64)
@@ -72,6 +79,7 @@ def test_gated_deltanet_block_roberta_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_gated_deltanet_block_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -82,8 +90,11 @@ def test_gated_deltanet_block_gpt2_weight_copy():
     out, _ = block(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_gated_deltanet_block_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     block = GatedDeltaNetBlock(config=cfg, d_model=64, num_heads=4)
     block.copy_weights(old_attn)
@@ -93,6 +104,7 @@ def test_gated_deltanet_block_qwen_gqa_and_rope():
     sin = torch.randn(2, 8, 16)
     out, _ = block(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
+
 
 def test_gated_deltanet_block_inject_safe():
     class DummyLayer(nn.Module):

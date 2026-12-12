@@ -197,7 +197,11 @@ class HybridSVDCompressor(BaseCompressor):
                 _cfg_get(cfg, "svd_rank", _cfg_get(cfg, "rank", rank_arg)),
             )
         )
-        self.use_full_layer_replacement = bool(_cfg_get(cfg, "use_full_layer_replacement", kwargs.get("use_full_layer_replacement", use_full_layer_replacement)))
+        self.use_full_layer_replacement = bool(
+            _cfg_get(
+                cfg, "use_full_layer_replacement", kwargs.get("use_full_layer_replacement", use_full_layer_replacement)
+            )
+        )
         self.lora_r = int(_cfg_get(cfg, "lora_r", _cfg_get(cfg, "lora_rank", kwargs.get("lora_r", lora_r))))
         self.lora_alpha = float(_cfg_get(cfg, "lora_alpha", kwargs.get("lora_alpha", lora_alpha)))
         max_error_arg = kwargs.get("max_error", max_error)

@@ -10,18 +10,28 @@
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.core.architecture import (detect_architecture,
-                                         get_attention_modules,
-                                         get_classifier_head,
-                                         get_embedding_module, get_ffn_modules)
+from neuralops.core.architecture import (
+    detect_architecture,
+    get_attention_modules,
+    get_classifier_head,
+    get_embedding_module,
+    get_ffn_modules,
+)
 from neuralops.core.attention_utils import inject_attention
 from neuralops.core.model_utils import replace_module
-from transformers import (BertConfig, BertForSequenceClassification,
-                          DistilBertConfig,
-                          DistilBertForSequenceClassification, GPT2Config,
-                          GPT2ForSequenceClassification, RobertaConfig,
-                          RobertaForSequenceClassification, T5Config,
-                          T5EncoderModel, T5ForConditionalGeneration)
+from transformers import (
+    BertConfig,
+    BertForSequenceClassification,
+    DistilBertConfig,
+    DistilBertForSequenceClassification,
+    GPT2Config,
+    GPT2ForSequenceClassification,
+    RobertaConfig,
+    RobertaForSequenceClassification,
+    T5Config,
+    T5EncoderModel,
+    T5ForConditionalGeneration,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -33,7 +43,9 @@ class TestGetAttentionModules:
     """Verify get_attention_modules discovers only leaf submodules across all families."""
 
     def test_bert_returns_leaf_self_attention_only(self):
-        cfg = BertConfig(num_hidden_layers=2, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100)
+        cfg = BertConfig(
+            num_hidden_layers=2, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100
+        )
         model = BertForSequenceClassification(cfg)
         modules = get_attention_modules(model)
         assert len(modules) == 2
@@ -42,7 +54,9 @@ class TestGetAttentionModules:
             assert mod.__class__.__name__ in ("BertSelfAttention", "BertSdpaSelfAttention")
 
     def test_roberta_returns_leaf_self_attention_only(self):
-        cfg = RobertaConfig(num_hidden_layers=2, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100)
+        cfg = RobertaConfig(
+            num_hidden_layers=2, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100
+        )
         model = RobertaForSequenceClassification(cfg)
         modules = get_attention_modules(model)
         assert len(modules) == 2
@@ -57,7 +71,11 @@ class TestGetAttentionModules:
         assert len(modules) == 2
         for name, mod in modules:
             assert name.endswith(".attention")
-            assert mod.__class__.__name__ in ("DistilBertSelfAttention", "MultiHeadSelfAttention", "DistilBertSdpaAttention")
+            assert mod.__class__.__name__ in (
+                "DistilBertSelfAttention",
+                "MultiHeadSelfAttention",
+                "DistilBertSdpaAttention",
+            )
 
     def test_gpt2_returns_correct_attention_block(self):
         cfg = GPT2Config(n_layer=2, n_head=2, n_embd=32, vocab_size=100)
@@ -80,6 +98,7 @@ class TestGetAttentionModules:
 
     def test_custom_nested_containers_deduplication(self):
         """Mock model with 3 levels of nested attention containers; assert only innermost leaf is returned."""
+
         class DeepLeaf(nn.Module):
             def __init__(self):
                 super().__init__()
@@ -115,7 +134,9 @@ class TestInjectAttention:
     """Verify inject_attention preserves residuals, LayerNorm, and forward semantics."""
 
     def test_roberta_inject_preserves_output_dense_and_residual(self):
-        cfg = RobertaConfig(num_hidden_layers=2, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100)
+        cfg = RobertaConfig(
+            num_hidden_layers=2, num_attention_heads=2, hidden_size=32, intermediate_size=64, vocab_size=100
+        )
         model = RobertaForSequenceClassification(cfg)
 
         layer0 = model.roberta.encoder.layer[0]

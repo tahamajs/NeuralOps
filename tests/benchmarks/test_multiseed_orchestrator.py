@@ -105,26 +105,29 @@ def test_multiseed_cli_dry_run():
 
 def test_multiseed_cli_json(capsys, tmp_path: Path):
     """Verify 'neuralops benchmark multiseed --json' output format."""
-    with patch("sys.argv", [
-        "neuralops",
-        "benchmark",
-        "multiseed",
-        "--modules",
-        "attention:full_attention",
-        "--seeds",
-        "42",
-        "--warmup",
-        "1",
-        "--iters",
-        "2",
-        "--seq-len",
-        "64",
-        "--hidden-dim",
-        "32",
-        "--output-dir",
-        str(tmp_path / "cli_json"),
-        "--json",
-    ]):
+    with patch(
+        "sys.argv",
+        [
+            "neuralops",
+            "benchmark",
+            "multiseed",
+            "--modules",
+            "attention:full_attention",
+            "--seeds",
+            "42",
+            "--warmup",
+            "1",
+            "--iters",
+            "2",
+            "--seq-len",
+            "64",
+            "--hidden-dim",
+            "32",
+            "--output-dir",
+            str(tmp_path / "cli_json"),
+            "--json",
+        ],
+    ):
         code = main()
         assert code == 0
         captured = capsys.readouterr()

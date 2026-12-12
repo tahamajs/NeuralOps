@@ -158,7 +158,9 @@ class CompressedDistilBertAttention(BaseAttention):
         self._v_proxy: _ProjectionWeightProxy | None = None
 
         default_rank = max(256, self.hidden_size // 2)
-        rank_val = rank if rank is not None else kwargs.get("rank_qkv", rank_qkv if rank_qkv is not None else default_rank)
+        rank_val = (
+            rank if rank is not None else kwargs.get("rank_qkv", rank_qkv if rank_qkv is not None else default_rank)
+        )
         self.rank_qkv = min(int(rank_val), self.all_head_size + 2 * self.kv_head_size, self.hidden_size)
         out_r = rank if rank is not None else kwargs.get("rank_out", rank_out if rank_out is not None else default_rank)
         self.rank_out = min(int(out_r), self.all_head_size, self.hidden_size)
@@ -337,9 +339,13 @@ class CompressedDistilBertAttention(BaseAttention):
             self.Vh_qkv.data.zero_()
             rows = min(qkv_out_dim, U_r.size(0))
             cols = min(self.hidden_size, Vh.size(1))
-            self.U_qkv.data[:rows, :r_qkv].copy_(U_r[:rows, :r_qkv].to(device=self.U_qkv.device, dtype=self.U_qkv.dtype))
+            self.U_qkv.data[:rows, :r_qkv].copy_(
+                U_r[:rows, :r_qkv].to(device=self.U_qkv.device, dtype=self.U_qkv.dtype)
+            )
             self.S_qkv.data[:r_qkv].copy_(S[:r_qkv].to(device=self.S_qkv.device, dtype=self.S_qkv.dtype))
-            self.Vh_qkv.data[:r_qkv, :cols].copy_(Vh[:r_qkv, :cols].to(device=self.Vh_qkv.device, dtype=self.Vh_qkv.dtype))
+            self.Vh_qkv.data[:r_qkv, :cols].copy_(
+                Vh[:r_qkv, :cols].to(device=self.Vh_qkv.device, dtype=self.Vh_qkv.dtype)
+            )
 
     def _update_projection_from_weight(self, kind: str, src: torch.Tensor) -> None:
         """Accept external `.weight.data.copy_(src)` (e.g. QwenAttentionAdapter) and re-factorize."""
@@ -353,9 +359,13 @@ class CompressedDistilBertAttention(BaseAttention):
                 self.Vh_out.data.zero_()
                 rows = min(self.hidden_size, U_o.size(0))
                 cols = min(self.all_head_size, Vh_o.size(1))
-                self.U_out.data[:rows, :r_out].copy_(U_o[:rows, :r_out].to(device=self.U_out.device, dtype=self.U_out.dtype))
+                self.U_out.data[:rows, :r_out].copy_(
+                    U_o[:rows, :r_out].to(device=self.U_out.device, dtype=self.U_out.dtype)
+                )
                 self.S_out.data[:r_out].copy_(S_o[:r_out].to(device=self.S_out.device, dtype=self.S_out.dtype))
-                self.Vh_out.data[:r_out, :cols].copy_(Vh_o[:r_out, :cols].to(device=self.Vh_out.device, dtype=self.Vh_out.dtype))
+                self.Vh_out.data[:r_out, :cols].copy_(
+                    Vh_o[:r_out, :cols].to(device=self.Vh_out.device, dtype=self.Vh_out.dtype)
+                )
                 return
 
             self._staged_qkv[kind] = src.detach().clone()
@@ -526,7 +536,11 @@ class CompressedDistilBertAttention(BaseAttention):
                     else:
                         attn_bool = valid_m[:, None, None, :].expand(B, 1, N, N).clone()
                         if is_decoder and N > 1:
-                            causal_tril = torch.tril(torch.ones((N, N), device=device, dtype=torch.bool)).unsqueeze(0).unsqueeze(0)
+                            causal_tril = (
+                                torch.tril(torch.ones((N, N), device=device, dtype=torch.bool))
+                                .unsqueeze(0)
+                                .unsqueeze(0)
+                            )
                             attn_bool = attn_bool & causal_tril
                         row_empty = ~attn_bool.any(dim=-1, keepdim=True)
                         if bool(row_empty.any()):

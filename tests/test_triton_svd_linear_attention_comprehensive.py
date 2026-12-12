@@ -14,8 +14,11 @@ import pytest
 import torch
 import torch.nn as nn
 from neuralops.attentions.svd.triton_svd_linear_attention import (
-    SVDLinearProjection, TritonSVDLinearAttention,
-    inject_triton_svd_linear_attention, triton_linear_attention)
+    SVDLinearProjection,
+    TritonSVDLinearAttention,
+    inject_triton_svd_linear_attention,
+    triton_linear_attention,
+)
 
 
 def test_triton_svd_linear_config_handling():
@@ -100,10 +103,13 @@ def test_triton_svd_linear_attention_masking():
     attn = TritonSVDLinearAttention(embed_dim=D, num_heads=4, rank=16, is_decoder=True)
     x = torch.randn(B, N, D, requires_grad=True)
 
-    mask = torch.tensor([
-        [1, 1, 1, 1, 1, 1, 1, 1],
-        [1, 1, 1, 1, 1, 0, 0, 0],
-    ], dtype=torch.float32)
+    mask = torch.tensor(
+        [
+            [1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 0, 0, 0],
+        ],
+        dtype=torch.float32,
+    )
 
     out, _ = attn(x, attention_mask=mask)
     assert out.shape == (B, N, D)
@@ -129,7 +135,8 @@ def test_triton_svd_linear_clean_autograd():
         loss.backward()
 
         double_bwd = [
-            str(item.message) for item in w
+            str(item.message)
+            for item in w
             if "double" in str(item.message).lower() or "graph" in str(item.message).lower()
         ]
         assert len(double_bwd) == 0, f"Unexpected autograd warnings: {double_bwd}"
@@ -176,6 +183,7 @@ def test_triton_svd_linear_weight_copy_multi_arch():
 
 def test_triton_svd_linear_injection_pipeline():
     """Verify inject_triton_svd_linear_attention installs cleanly."""
+
     class DummyBlock(nn.Module):
         def __init__(self):
             super().__init__()

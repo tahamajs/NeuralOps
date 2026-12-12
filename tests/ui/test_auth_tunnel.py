@@ -26,6 +26,7 @@ def _make_auth_header(user: str, pwd: str) -> str:
 
 def test_basic_auth_middleware_blocks_unauthorized():
     """Verify BasicAuthMiddleware rejects unauthenticated requests with 401."""
+
     async def dummy_app(scope, receive, send):
         response = PlainTextResponse("Secret")
         await response(scope, receive, send)
@@ -45,6 +46,7 @@ def test_basic_auth_middleware_blocks_unauthorized():
         return PlainTextResponse("OK")
 
     import asyncio
+
     resp = asyncio.run(middleware.dispatch(req, call_next))
     assert resp.status_code == 401
     assert "Basic" in resp.headers.get("www-authenticate", "")
@@ -52,6 +54,7 @@ def test_basic_auth_middleware_blocks_unauthorized():
 
 def test_basic_auth_middleware_permits_valid_credentials():
     """Verify BasicAuthMiddleware accepts valid credentials."""
+
     async def dummy_app(scope, receive, send):
         response = PlainTextResponse("Secret")
         await response(scope, receive, send)
@@ -71,6 +74,7 @@ def test_basic_auth_middleware_permits_valid_credentials():
         return PlainTextResponse("Authorized OK")
 
     import asyncio
+
     resp = asyncio.run(middleware.dispatch(req, call_next))
     assert resp.status_code == 200
 
@@ -90,6 +94,7 @@ def test_basic_auth_exempts_health_check():
         return PlainTextResponse("Health OK")
 
     import asyncio
+
     resp = asyncio.run(middleware.dispatch(req, call_next))
     assert resp.status_code == 200
 
@@ -122,8 +127,10 @@ def test_cloudflare_tunnel_lifecycle():
         "2026-11-06 INF Your quick Tunnel has been created: https://test-sample-domain.trycloudflare.com\n",
     ]
 
-    with patch("shutil.which", return_value="/usr/local/bin/cloudflared"), \
-         patch("subprocess.Popen", return_value=mock_proc):
+    with (
+        patch("shutil.which", return_value="/usr/local/bin/cloudflared"),
+        patch("subprocess.Popen", return_value=mock_proc),
+    ):
         url = tunnel.start(timeout_sec=2)
         assert url == "https://test-sample-domain.trycloudflare.com"
         assert tunnel.tunnel_url == url

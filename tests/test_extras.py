@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Test that all declared extras are valid."""
+
 import tomllib
 from pathlib import Path
 
@@ -13,8 +14,15 @@ import pytest
 
 
 REQUIRED_EXTRAS = [
-    "cuda", "rocm", "mps", "cpu",
-    "eval", "benchmark", "dev", "docs", "all",
+    "cuda",
+    "rocm",
+    "mps",
+    "cpu",
+    "eval",
+    "benchmark",
+    "dev",
+    "docs",
+    "all",
 ]
 
 

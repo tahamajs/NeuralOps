@@ -9,14 +9,18 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import torch
 import torch.nn as nn
 
 from neuralops.core.common import _cfg_get, _infer_d_model
 
+if TYPE_CHECKING:
+    from .vspec import VSpecAttention
+
 logger = logging.getLogger(__name__)
+
 
 def inject_vspec_attn(
     layer: Any = None,
@@ -29,6 +33,7 @@ def inject_vspec_attn(
     **kwargs: Any,
 ) -> VSpecAttention | nn.Module | None:
     from .vspec import VSpecAttention
+
     """Safe injection hook for VSpecAttention across diverse transformer architectures."""
     target = layer if layer is not None else model
     if target is None:

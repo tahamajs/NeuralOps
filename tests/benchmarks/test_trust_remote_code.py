@@ -82,9 +82,7 @@ def test_no_from_pretrained_without_explicit_flag() -> None:
     from_pretrained_calls = [
         node
         for node in ast.walk(tree)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "from_pretrained"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "from_pretrained"
     ]
 
     assert len(from_pretrained_calls) >= 7, f"Expected at least 7 calls, found {len(from_pretrained_calls)}"

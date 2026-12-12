@@ -101,6 +101,7 @@ def test_asvd_energy_retention_and_compression() -> None:
 
 def test_asvd_kv_cache_energy() -> None:
     """Verify ASVD KV-cache compression preserves energy and factor shapes."""
+
     class ToyAttention(nn.Module):
         def __init__(self) -> None:
             super().__init__()

@@ -13,9 +13,7 @@ import torch
 import torch.nn as nn
 
 
-from neuralops.attentions.salt_attention import (SALTAttention, SALTLinear,
-                                                 inject_salt_attention,
-                                                 merge_model_salt)
+from neuralops.attentions.salt_attention import SALTAttention, SALTLinear, inject_salt_attention, merge_model_salt
 
 
 def test_salt_linear_construction():
@@ -44,10 +42,8 @@ def test_fisher_weighted_svd():
     F = torch.ones(64)
     F[10:20] = 100.0
 
-    layer_fisher = SALTLinear(64, 64, rank=16,
-                              original_weight=W, fisher_diag=F)
-    layer_plain = SALTLinear(64, 64, rank=16,
-                             original_weight=W, fisher_diag=None)
+    layer_fisher = SALTLinear(64, 64, rank=16, original_weight=W, fisher_diag=F)
+    layer_plain = SALTLinear(64, 64, rank=16, original_weight=W, fisher_diag=None)
 
     diff = (layer_fisher.U - layer_plain.U).abs().mean()
     assert diff > 0.01, "Fisher should change U"
@@ -70,6 +66,7 @@ def test_attention_aware_gamma_init():
 
 def test_per_projection_adaptive_rank():
     """Different projections get different ranks."""
+
     class FakeConfig:
         num_attention_heads = 4
         hidden_size = 64
@@ -98,23 +95,25 @@ def test_merge_to_linear():
 
 def test_merge_model():
     """merge_model_salt replaces SALTLinear with nn.Linear."""
+
     class TestModel(nn.Module):
         def __init__(self):
             super().__init__()
             self.q = SALTLinear(32, 32, rank=8)
+
         def forward(self, x):
             return self.q(x)
 
     model = TestModel()
     merged = merge_model_salt(model)
-    assert isinstance(merged.q, nn.Linear), \
-        f"Expected nn.Linear, got {type(merged.q)}"
+    assert isinstance(merged.q, nn.Linear), f"Expected nn.Linear, got {type(merged.q)}"
     print("[OK] test_merge_model")
 
 
 def test_registry_registration():
     """SALT keys are registered."""
     from neuralops.core.registry import ATTENTION_REGISTRY
+
     assert "salt" in ATTENTION_REGISTRY
     assert "salt_attention" in ATTENTION_REGISTRY
     assert "salt_f" in ATTENTION_REGISTRY
@@ -145,7 +144,7 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"[ERROR] {t.__name__}: {e}")
             failed += 1
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"PASSED: {passed}/{len(tests)}")
     print(f"FAILED: {failed}/{len(tests)}")
     sys.exit(0 if failed == 0 else 1)

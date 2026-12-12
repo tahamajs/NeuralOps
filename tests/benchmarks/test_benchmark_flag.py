@@ -24,8 +24,12 @@ def test_handle_run_respects_benchmark_flag():
     mock_orchestrator = MagicMock()
     mock_orchestrator.run_registered_ops.return_value = [{"status": "PASS"}]
 
-    with patch("neuralops.benchmarks.orchestrator.BenchmarkOrchestrator", return_value=mock_orchestrator) as mock_orch_cls, \
-         patch("neuralops.benchmarks.api.Runner") as mock_runner_cls:
+    with (
+        patch(
+            "neuralops.benchmarks.orchestrator.BenchmarkOrchestrator", return_value=mock_orchestrator
+        ) as mock_orch_cls,
+        patch("neuralops.benchmarks.api.Runner") as mock_runner_cls,
+    ):
         handle_run(args)
 
         # Confirm either orchestrator or Runner was invoked with exactly the selected benchmark, NOT 'all'
@@ -48,8 +52,10 @@ def test_handle_run_invalid_benchmark_fails():
     parser = _build_parser()
     args = parser.parse_args(["run", "--benchmark", "invalid_nonexistent_benchmark_xyz", "--device", "cpu"])
 
-    with patch("neuralops.benchmarks.orchestrator.BenchmarkOrchestrator") as mock_orch, \
-         patch("neuralops.benchmarks.api.Runner") as mock_runner:
+    with (
+        patch("neuralops.benchmarks.orchestrator.BenchmarkOrchestrator") as mock_orch,
+        patch("neuralops.benchmarks.api.Runner") as mock_runner,
+    ):
         with pytest.raises(ValueError) as exc_info:
             handle_run(args)
 
@@ -96,20 +102,32 @@ def test_compare_subcommand(tmp_path):
     cand_file.write_text(json.dumps({"metrics": {"latency": 10.5}, "run_id": "r2"}))
 
     parser = _build_parser()
-    args_pass = parser.parse_args([
-        "compare",
-        "--baseline", str(base_file),
-        "--candidate", str(cand_file),
-        "--metric", "latency",
-        "--max-regression", "1.0",
-    ])
+    args_pass = parser.parse_args(
+        [
+            "compare",
+            "--baseline",
+            str(base_file),
+            "--candidate",
+            str(cand_file),
+            "--metric",
+            "latency",
+            "--max-regression",
+            "1.0",
+        ]
+    )
     assert _dispatch(args_pass) == 0
 
-    args_fail = parser.parse_args([
-        "compare",
-        "--baseline", str(base_file),
-        "--candidate", str(cand_file),
-        "--metric", "latency",
-        "--max-regression", "0.1",
-    ])
+    args_fail = parser.parse_args(
+        [
+            "compare",
+            "--baseline",
+            str(base_file),
+            "--candidate",
+            str(cand_file),
+            "--metric",
+            "latency",
+            "--max-regression",
+            "0.1",
+        ]
+    )
     assert _dispatch(args_fail) == 1

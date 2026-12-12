@@ -8,6 +8,7 @@
 """Tests for neuralops.data.base module."""
 
 import pytest
+
 pytest.importorskip("neuralops.data.base")
 import torch
 from unittest.mock import MagicMock

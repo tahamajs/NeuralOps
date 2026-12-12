@@ -47,6 +47,7 @@ def test_fisher_sensitivity_profiler():
 
 def test_solve_optimal_rank_allocation():
     """Verify Pareto knapsack rank optimization."""
+
     class MultiLayerNet(nn.Module):
         def __init__(self):
             super().__init__()
@@ -72,6 +73,7 @@ def test_solve_optimal_rank_allocation():
 
 def test_auto_svd_compressor_pipeline():
     """Verify end-to-end AutoSVD compression replacement."""
+
     class SimpleModel(nn.Module):
         def __init__(self):
             super().__init__()

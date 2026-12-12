@@ -157,9 +157,7 @@ class WeightsPruneOperation(Operation):
                     linear_targets.append((name, mod))
 
         if not linear_targets:
-            raise PreconditionFailedError(
-                "weights.prune failed precondition: no dense nn.Linear parameters found."
-            )
+            raise PreconditionFailedError("weights.prune failed precondition: no dense nn.Linear parameters found.")
 
         pruned_records: List[Dict[str, Any]] = []
         total_elements = 0
@@ -178,9 +176,7 @@ class WeightsPruneOperation(Operation):
                     w_pruned = prune_channel(w, sparsity=sparsity, norm=norm_type)
                     target_sparsity = sparsity
                 else:
-                    raise IntegrationNotImplementedError(
-                        f"weights.prune pattern '{pattern}' is not supported."
-                    )
+                    raise IntegrationNotImplementedError(f"weights.prune pattern '{pattern}' is not supported.")
 
                 linear_mod.weight.data.copy_(w_pruned)
 

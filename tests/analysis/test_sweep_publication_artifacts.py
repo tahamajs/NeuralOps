@@ -17,9 +17,7 @@ from neuralops.analysis.generate_sweep_publication_artifacts import (
 
 def test_missing_baseline_is_not_replaced_with_a_fabricated_score(tmp_path):
     summary = tmp_path / "summary.csv"
-    pd.DataFrame(
-        [{"module_name": "cosformer", "status": "PASS", "accuracy_pct": 87.0}]
-    ).to_csv(summary, index=False)
+    pd.DataFrame([{"module_name": "cosformer", "status": "PASS", "accuracy_pct": 87.0}]).to_csv(summary, index=False)
 
     result = load_and_enrich_summary(summary)
 
@@ -30,9 +28,7 @@ def test_missing_baseline_is_not_replaced_with_a_fabricated_score(tmp_path):
 
 def test_summary_without_required_metric_columns_is_rejected(tmp_path):
     summary = tmp_path / "summary.csv"
-    pd.DataFrame([{"module_name": "cosformer", "status": "PASS"}]).to_csv(
-        summary, index=False
-    )
+    pd.DataFrame([{"module_name": "cosformer", "status": "PASS"}]).to_csv(summary, index=False)
 
     with pytest.raises(ValueError, match="accuracy_pct"):
         load_and_enrich_summary(summary)

@@ -9,6 +9,7 @@
 Master Test Suite for All Compression Engine Modules
 Tests initialization, compression, shape preservation, and forward pass across all 72 registered compressors.
 """
+
 import os
 import sys
 from pathlib import Path
@@ -214,7 +215,9 @@ def main():
 
     parser = argparse.ArgumentParser(description="Master Audit for All Compression Engines on GPU")
     parser.add_argument("--device", type=str, default="cuda", help="Target device (cuda or cpu)")
-    parser.add_argument("--output_csv", type=str, default="results/all_compressors_gpu_summary.csv", help="Output CSV path")
+    parser.add_argument(
+        "--output_csv", type=str, default="results/all_compressors_gpu_summary.csv", help="Output CSV path"
+    )
     parser.add_argument("--modules", type=str, default="all", help="Comma-separated module names or 'all'")
     args = parser.parse_args()
 
@@ -223,7 +226,10 @@ def main():
     print("=" * 80, flush=True)
     print(f"  COMPRESSION ENGINE FULL GPU AUDIT & VALIDATION MATRIX ({dev})", flush=True)
     if dev.type == "cuda":
-        print(f"  Hardware: {torch.cuda.get_device_name(0)} ({torch.cuda.get_device_properties(0).total_memory / (1024**3):.1f} GB)", flush=True)
+        print(
+            f"  Hardware: {torch.cuda.get_device_name(0)} ({torch.cuda.get_device_properties(0).total_memory / (1024**3):.1f} GB)",
+            flush=True,
+        )
     print("=" * 80, flush=True)
 
     if args.modules.strip() == "all":
@@ -238,7 +244,17 @@ def main():
 
     results = []
     with open(out_path, "w", newline="", encoding="utf-8") as f:
-        fieldnames = ["module", "device", "status", "forward_finite", "backward_finite", "compression_ratio", "peak_vram_mb", "elapsed_s", "error"]
+        fieldnames = [
+            "module",
+            "device",
+            "status",
+            "forward_finite",
+            "backward_finite",
+            "compression_ratio",
+            "peak_vram_mb",
+            "elapsed_s",
+            "error",
+        ]
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         f.flush()
@@ -260,14 +276,17 @@ def main():
             writer.writerow(row)
             f.flush()
             results.append(row)
-            print(f"[{res['status']:4s}] (elapsed={res['elapsed']:.2f}s, vram={res['vram_mb']:.1f}MB, ratio={res['ratio']:.2f}x) {res['error']}", flush=True)
+            print(
+                f"[{res['status']:4s}] (elapsed={res['elapsed']:.2f}s, vram={res['vram_mb']:.1f}MB, ratio={res['ratio']:.2f}x) {res['error']}",
+                flush=True,
+            )
 
     print("\n" + "=" * 80, flush=True)
     print("  SUMMARY REPORT", flush=True)
     print("=" * 80, flush=True)
     passed_count = sum(1 for r in results if r["status"] == "PASS")
     total_count = len(results)
-    print(f"Passed: {passed_count}/{total_count} ({passed_count/max(1, total_count)*100:.1f}%)", flush=True)
+    print(f"Passed: {passed_count}/{total_count} ({passed_count / max(1, total_count) * 100:.1f}%)", flush=True)
     print(f"Summary written to: {out_path.resolve()}", flush=True)
 
     failures = [r for r in results if r["status"] != "PASS"]

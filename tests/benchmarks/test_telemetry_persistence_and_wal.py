@@ -221,6 +221,7 @@ def test_safetensors_io_roundtrip():
         # Also test with PyTorch tensors if torch is available
         try:
             import torch
+
             torch_state = {
                 "layer_w": torch.randn(8, 8),
                 "layer_b": torch.zeros(8),
@@ -297,4 +298,3 @@ def test_dedup_results_ledger():
         conn.close()
         assert len(remaining) == 1
         assert remaining[0][0] == "run_high"
-

@@ -1,4 +1,5 @@
 """Randomized SVD module alias."""
+
 from neuralops.compression.svd.randomized_compression import (
     RandomizedSVDCompressor,
     RandomizedSVDLinear,

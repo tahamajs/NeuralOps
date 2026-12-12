@@ -163,4 +163,3 @@ def test_topology_router_shape_mismatch_exception():
     x = torch.randn(B, T, D)
     with pytest.raises(ValueError, match="output shape mismatch"):
         router(x)
-

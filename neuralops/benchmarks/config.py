@@ -154,8 +154,7 @@ class BenchmarkConfig:
             n_gpus = torch.cuda.device_count()
             if idx >= n_gpus:
                 raise RuntimeError(
-                    f"Device index {idx} out of range. "
-                    f"Only {n_gpus} GPU(s) available: {list(range(n_gpus))}"
+                    f"Device index {idx} out of range. Only {n_gpus} GPU(s) available: {list(range(n_gpus))}"
                 )
 
     def to_dict(self) -> dict[str, Any]:

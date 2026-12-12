@@ -40,7 +40,11 @@ def test_only_one_load_config() -> None:
 def test_core_config_deprecated_shim() -> None:
     """Verify importing from neuralops.core.config emits DeprecationWarning and re-exports canonical objects."""
     with pytest.deprecated_call():
-        from neuralops.core.config import Config as CoreConfig, DummyConfig as CoreDummyConfig, load_config as core_load_config
+        from neuralops.core.config import (
+            Config as CoreConfig,
+            DummyConfig as CoreDummyConfig,
+            load_config as core_load_config,
+        )
 
     assert CoreConfig is Config
     assert CoreDummyConfig is DummyConfig

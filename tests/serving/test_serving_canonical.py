@@ -36,8 +36,10 @@ def test_api_serve_uses_canonical_app():
     mock_create_app = MagicMock(return_value="mock_app")
     mock_uvicorn_run = MagicMock()
 
-    with patch("neuralops.integrations.serving.create_openai_serving_app", mock_create_app), \
-         patch("uvicorn.run", mock_uvicorn_run):
+    with (
+        patch("neuralops.integrations.serving.create_openai_serving_app", mock_create_app),
+        patch("uvicorn.run", mock_uvicorn_run),
+    ):
         api.serve(dummy_model, port=9999, host="127.0.0.1")
         assert mock_create_app.call_count == 1
         assert mock_uvicorn_run.call_count == 1

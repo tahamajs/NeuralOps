@@ -17,4 +17,3 @@ def test_niah_functional_execution():
     assert isinstance(res, dict)
     assert "accuracy" in res
     assert "latency_ms" in res
-

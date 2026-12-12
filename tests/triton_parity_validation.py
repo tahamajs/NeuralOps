@@ -77,6 +77,7 @@ def assert_parity_and_autograd(name, fn_pt, fn_tri, args_gen, tol=1e-3, test_gra
 # Individual Test Cases for All 26 Canonical Modules
 # ---------------------------------------------------------------------------
 
+
 def test_fused_linformer_seq_proj():
     from neuralops.core.triton_kernels.low_rank import fused_linformer_seq_proj_pytorch, fused_linformer_seq_proj_triton
 
@@ -93,11 +94,16 @@ def test_fused_linformer_seq_proj():
         e_t = e_p.clone().detach().requires_grad_(requires_grad)
         return (x_p, e_p), (x_t, e_t)
 
-    assert_parity_and_autograd("fused_linformer_seq_proj", fused_linformer_seq_proj_pytorch, fused_linformer_seq_proj_triton, args_gen)
+    assert_parity_and_autograd(
+        "fused_linformer_seq_proj", fused_linformer_seq_proj_pytorch, fused_linformer_seq_proj_triton, args_gen
+    )
 
 
 def test_fused_moba_block_router():
-    from neuralops.core.triton_kernels.block_sparse import fused_moba_block_router_combine_pytorch, fused_moba_block_router_combine_triton
+    from neuralops.core.triton_kernels.block_sparse import (
+        fused_moba_block_router_combine_pytorch,
+        fused_moba_block_router_combine_triton,
+    )
 
     def args_gen(zeros=False, requires_grad=False):
         B, H, nb, bs, D = 2, 4, 16, 16, 32
@@ -114,11 +120,20 @@ def test_fused_moba_block_router():
         v_t = v_p.clone()
         return (q_p, k_p, v_p, 0.25, 2, True), (q_t, k_t, v_t, 0.25, 2, True)
 
-    assert_parity_and_autograd("fused_moba_block_router", fused_moba_block_router_combine_pytorch, fused_moba_block_router_combine_triton, args_gen, test_grad=False)
+    assert_parity_and_autograd(
+        "fused_moba_block_router",
+        fused_moba_block_router_combine_pytorch,
+        fused_moba_block_router_combine_triton,
+        args_gen,
+        test_grad=False,
+    )
 
 
 def test_fused_rala_augmented_scan():
-    from neuralops.core.triton_kernels.linear_attn import fused_rala_augmented_scan_pytorch, fused_rala_augmented_scan_triton
+    from neuralops.core.triton_kernels.linear_attn import (
+        fused_rala_augmented_scan_pytorch,
+        fused_rala_augmented_scan_triton,
+    )
 
     def args_gen(zeros=False, requires_grad=False):
         B, H, T, D = 2, 4, 64, 32
@@ -135,7 +150,14 @@ def test_fused_rala_augmented_scan():
             alpha = torch.randn(B, H, T, r, device=device, dtype=torch.float32)
         return (q, k, v, alpha), (q.clone(), k.clone(), v.clone(), alpha.clone())
 
-    assert_parity_and_autograd("fused_rala_augmented_scan", fused_rala_augmented_scan_pytorch, fused_rala_augmented_scan_triton, args_gen, tol=5e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "fused_rala_augmented_scan",
+        fused_rala_augmented_scan_pytorch,
+        fused_rala_augmented_scan_triton,
+        args_gen,
+        tol=5e-3,
+        test_grad=False,
+    )
 
 
 def test_fused_mqa_bias_scale():
@@ -153,7 +175,9 @@ def test_fused_mqa_bias_scale():
         bias_t = bias_p.clone().detach().requires_grad_(requires_grad)
         return (scores_p, bias_p, 0.5, True), (scores_t, bias_t, 0.5, True)
 
-    assert_parity_and_autograd("fused_mqa_bias_scale", fused_mqa_bias_scale_pytorch, fused_mqa_bias_scale_triton, args_gen)
+    assert_parity_and_autograd(
+        "fused_mqa_bias_scale", fused_mqa_bias_scale_pytorch, fused_mqa_bias_scale_triton, args_gen
+    )
 
 
 def test_fused_hamming_scores():
@@ -169,7 +193,9 @@ def test_fused_hamming_scores():
             p2 = torch.randn(N, D, device=device, dtype=torch.float32)
         return (p1, p2), (p1.clone(), p2.clone())
 
-    assert_parity_and_autograd("fused_hamming_scores", fused_hamming_scores_pytorch, fused_hamming_scores_triton, args_gen, test_grad=False)
+    assert_parity_and_autograd(
+        "fused_hamming_scores", fused_hamming_scores_pytorch, fused_hamming_scores_triton, args_gen, test_grad=False
+    )
 
 
 def test_cosformer():
@@ -187,7 +213,9 @@ def test_cosformer():
             v = torch.randn(B, H, T, D, device=device, dtype=torch.float32)
         return (q, k, v), (q.clone(), k.clone(), v.clone())
 
-    assert_parity_and_autograd("cosformer", cosformer_pytorch_fwd, cosformer_triton_fwd, args_gen, tol=5e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "cosformer", cosformer_pytorch_fwd, cosformer_triton_fwd, args_gen, tol=5e-3, test_grad=False
+    )
 
 
 def test_fused_ce():
@@ -221,9 +249,18 @@ def test_paged_attention():
             q = torch.randn(2, num_heads, head_dim, device=device, dtype=torch.float32)
         block_tables = torch.arange(num_blocks, device=device, dtype=torch.int32).view(2, 8)
         context_lens = torch.full((2,), 8 * block_size, device=device, dtype=torch.int32)
-        return (q, k_cache, v_cache, block_tables, context_lens, block_size), (q.clone(), k_cache.clone(), v_cache.clone(), block_tables.clone(), context_lens.clone(), block_size)
+        return (q, k_cache, v_cache, block_tables, context_lens, block_size), (
+            q.clone(),
+            k_cache.clone(),
+            v_cache.clone(),
+            block_tables.clone(),
+            context_lens.clone(),
+            block_size,
+        )
 
-    assert_parity_and_autograd("paged_attention", paged_attention_pytorch, paged_attention_kernel, args_gen, tol=5e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "paged_attention", paged_attention_pytorch, paged_attention_kernel, args_gen, tol=5e-3, test_grad=False
+    )
 
 
 def test_sliding_window_attention():
@@ -239,9 +276,17 @@ def test_sliding_window_attention():
             q = torch.randn(B, H, T, D, device=device, dtype=torch.float32, requires_grad=requires_grad)
             k = torch.randn(B, H, T, D, device=device, dtype=torch.float32, requires_grad=requires_grad)
             v = torch.randn(B, H, T, D, device=device, dtype=torch.float32, requires_grad=requires_grad)
-        return (q, k, v, 32, True), (q.clone().detach().requires_grad_(requires_grad), k.clone().detach().requires_grad_(requires_grad), v.clone().detach().requires_grad_(requires_grad), 32, True)
+        return (q, k, v, 32, True), (
+            q.clone().detach().requires_grad_(requires_grad),
+            k.clone().detach().requires_grad_(requires_grad),
+            v.clone().detach().requires_grad_(requires_grad),
+            32,
+            True,
+        )
 
-    assert_parity_and_autograd("sliding_window_attention", sliding_window_pytorch, sliding_window_attention, args_gen, tol=5e-3)
+    assert_parity_and_autograd(
+        "sliding_window_attention", sliding_window_pytorch, sliding_window_attention, args_gen, tol=5e-3
+    )
 
 
 def test_gla_scan():
@@ -316,11 +361,16 @@ def test_fused_norm_linear():
         w_t = w_p.clone().detach().requires_grad_(requires_grad)
         return (x_p, g_p, w_p), (x_t, g_t, w_t)
 
-    assert_parity_and_autograd("fused_norm_linear", fused_rmsnorm_gate, fused_rmsnorm_gate_triton, args_gen, tol=1e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "fused_norm_linear", fused_rmsnorm_gate, fused_rmsnorm_gate_triton, args_gen, tol=1e-3, test_grad=False
+    )
 
 
 def test_fused_jamba_hybrid_gate():
-    from neuralops.core.triton_kernels.selective_scan import fused_jamba_hybrid_ssm_attn_gate_pytorch, fused_jamba_hybrid_ssm_attn_gate_triton
+    from neuralops.core.triton_kernels.selective_scan import (
+        fused_jamba_hybrid_ssm_attn_gate_pytorch,
+        fused_jamba_hybrid_ssm_attn_gate_triton,
+    )
 
     def args_gen(zeros=False, requires_grad=False):
         B, T, D, H = 2, 64, 128, 4
@@ -334,11 +384,21 @@ def test_fused_jamba_hybrid_gate():
             alpha = torch.randn(H, device=device, dtype=torch.float32)
         return (attn, ssm, alpha), (attn.clone(), ssm.clone(), alpha.clone())
 
-    assert_parity_and_autograd("fused_jamba_hybrid_gate", fused_jamba_hybrid_ssm_attn_gate_pytorch, fused_jamba_hybrid_ssm_attn_gate_triton, args_gen, tol=1e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "fused_jamba_hybrid_gate",
+        fused_jamba_hybrid_ssm_attn_gate_pytorch,
+        fused_jamba_hybrid_ssm_attn_gate_triton,
+        args_gen,
+        tol=1e-3,
+        test_grad=False,
+    )
 
 
 def test_fused_favor_plus():
-    from neuralops.core.triton_kernels.elementwise import fused_favor_plus_feature_map_pytorch, fused_favor_plus_feature_map_triton
+    from neuralops.core.triton_kernels.elementwise import (
+        fused_favor_plus_feature_map_pytorch,
+        fused_favor_plus_feature_map_triton,
+    )
 
     def args_gen(zeros=False, requires_grad=False):
         B, H, T, D = 2, 4, 64, 32
@@ -351,11 +411,21 @@ def test_fused_favor_plus():
             omega = torch.randn(M, D, device=device, dtype=torch.float32)
         return (x, omega, M, "favor_plus"), (x.clone(), omega.clone(), M, "favor_plus")
 
-    assert_parity_and_autograd("fused_favor_plus", fused_favor_plus_feature_map_pytorch, fused_favor_plus_feature_map_triton, args_gen, tol=5e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "fused_favor_plus",
+        fused_favor_plus_feature_map_pytorch,
+        fused_favor_plus_feature_map_triton,
+        args_gen,
+        tol=5e-3,
+        test_grad=False,
+    )
 
 
 def test_fused_goldfinch_hopfield():
-    from neuralops.core.triton_kernels.fms_scan import fused_goldfinch_hopfield_lookup_pytorch, fused_goldfinch_hopfield_lookup_triton
+    from neuralops.core.triton_kernels.fms_scan import (
+        fused_goldfinch_hopfield_lookup_pytorch,
+        fused_goldfinch_hopfield_lookup_triton,
+    )
 
     def args_gen(zeros=False, requires_grad=False):
         B, H, T, D = 2, 4, 64, 32
@@ -369,7 +439,14 @@ def test_fused_goldfinch_hopfield():
             v = torch.randn(B, H, T, D, device=device, dtype=torch.float32)
         return (q, k, v, 16), (q.clone(), k.clone(), v.clone(), 16)
 
-    assert_parity_and_autograd("fused_goldfinch_hopfield", fused_goldfinch_hopfield_lookup_pytorch, fused_goldfinch_hopfield_lookup_triton, args_gen, tol=5e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "fused_goldfinch_hopfield",
+        fused_goldfinch_hopfield_lookup_pytorch,
+        fused_goldfinch_hopfield_lookup_triton,
+        args_gen,
+        tol=5e-3,
+        test_grad=False,
+    )
 
 
 def test_flash_decode():
@@ -387,4 +464,6 @@ def test_flash_decode():
             v = torch.randn(B, H, T, D, device=device, dtype=torch.float32)
         return (q, k, v), (q.clone(), k.clone(), v.clone())
 
-    assert_parity_and_autograd("flash_decode", flash_decoding_pytorch, flash_decode_kernel, args_gen, tol=5e-3, test_grad=False)
+    assert_parity_and_autograd(
+        "flash_decode", flash_decoding_pytorch, flash_decode_kernel, args_gen, tol=5e-3, test_grad=False
+    )

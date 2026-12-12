@@ -1,5 +1,5 @@
-
 import logging
+
 logger = logging.getLogger(__name__)
 #!/usr/bin/env python3
 # Copyright (c) 2024-2026, Taha Majlesi
@@ -441,5 +441,5 @@ def _legacy_main():
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    sys.exit(main())
+    #
+    sys.exit(_legacy_main())

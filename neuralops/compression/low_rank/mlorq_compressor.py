@@ -253,7 +253,9 @@ class MLoRQLoRALinear(nn.Module):
                     lora_out = F.linear(F.linear(x.float(), self.lora_A), self.lora_B)
                 except Exception as e:
                     logger.error("MLoRQLoRALinear LoRA projection failed: %s", e)
-                    raise CompressionVerificationError(f"MLoRQ LoRA low-rank projection failed during forward pass: {e}") from e
+                    raise CompressionVerificationError(
+                        f"MLoRQ LoRA low-rank projection failed during forward pass: {e}"
+                    ) from e
             out = out + self.scaling * lora_out.to(out.dtype)
         return out
 

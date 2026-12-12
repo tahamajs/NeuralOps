@@ -34,28 +34,21 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 sys_path_codes = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-from neuralops.attentions.adaptive_svd_attention import (AdaptiveSVDAttention,
-                                                         AdaptiveSVDLinear)
+from neuralops.attentions.adaptive_svd_attention import AdaptiveSVDAttention, AdaptiveSVDLinear
 from neuralops.attentions.asvd_attention import ASVDAttention, ASVDLinear
 from neuralops.attentions.linformer_attention import LinformerAttention
-from neuralops.attentions.svd_linear_attention import (
-    SVDLinear, SVDLinearAttention, compute_exponential_decay)
-from neuralops.compression_engine.adaptive_ranks import (
-    AdaptiveRanksCompressor, adaptive_ranks_factory)
-from neuralops.compression_engine.direct_svd import (DirectSVDCompressor,
-                                                     direct_svd_factory)
-from neuralops.compression_engine.dobi_svd import (DobiSVDCompressor,
-                                                   DobiSVDLinearLayer,
-                                                   dobi_factory)
-from neuralops.compression_engine.entropy_budget_allocation import (
-    EntropyBudgetCompressor, entropy_budget_factory)
+from neuralops.attentions.svd_linear_attention import SVDLinear, SVDLinearAttention, compute_exponential_decay
+from neuralops.compression_engine.adaptive_ranks import AdaptiveRanksCompressor, adaptive_ranks_factory
+from neuralops.compression_engine.direct_svd import DirectSVDCompressor, direct_svd_factory
+from neuralops.compression_engine.dobi_svd import DobiSVDCompressor, DobiSVDLinearLayer, dobi_factory
+from neuralops.compression_engine.entropy_budget_allocation import EntropyBudgetCompressor, entropy_budget_factory
 from neuralops.compression_engine.erc_svd import ERCCompressor, erc_factory
 from neuralops.compression_engine.kronecker_tt_lora import (
-    KroneckerTTLoRACompressor, KroneckerTTLoRALayer, kronecker_tt_lora_factory)
-from neuralops.compression_engine.res_svd import (ResSVDCompressor,
-                                                  ResSVDLinear,
-                                                  SpectralResidualLoRA,
-                                                  res_svd_factory)
+    KroneckerTTLoRACompressor,
+    KroneckerTTLoRALayer,
+    kronecker_tt_lora_factory,
+)
+from neuralops.compression_engine.res_svd import ResSVDCompressor, ResSVDLinear, SpectralResidualLoRA, res_svd_factory
 
 
 class MockMHA(nn.Module):
@@ -76,17 +69,21 @@ class MockTransformerModel(nn.Module):
 
     def __init__(self, hidden_size: int = 128, num_layers: int = 2):
         super().__init__()
-        self.layers = nn.ModuleList([
-            nn.ModuleDict({
-                "q_proj": nn.Linear(hidden_size, hidden_size),
-                "k_proj": nn.Linear(hidden_size, hidden_size),
-                "v_proj": nn.Linear(hidden_size, hidden_size),
-                "out_proj": nn.Linear(hidden_size, hidden_size),
-                "fc1": nn.Linear(hidden_size, hidden_size * 2),
-                "fc2": nn.Linear(hidden_size * 2, hidden_size),
-            })
-            for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [
+                nn.ModuleDict(
+                    {
+                        "q_proj": nn.Linear(hidden_size, hidden_size),
+                        "k_proj": nn.Linear(hidden_size, hidden_size),
+                        "v_proj": nn.Linear(hidden_size, hidden_size),
+                        "out_proj": nn.Linear(hidden_size, hidden_size),
+                        "fc1": nn.Linear(hidden_size, hidden_size * 2),
+                        "fc2": nn.Linear(hidden_size * 2, hidden_size),
+                    }
+                )
+                for _ in range(num_layers)
+            ]
+        )
         self.classifier = nn.Linear(hidden_size, 2)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

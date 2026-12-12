@@ -18,6 +18,7 @@ from .mamba_svd_flash_state import SVDS6StateSpace
 
 logger = logging.getLogger(__name__)
 
+
 def _ssm_scan_from_module(
     self,
     ssm_mod: SVDS6StateSpace,
@@ -93,6 +94,7 @@ def _ssm_scan_from_module(
 
     out = torch.cat(out_chunks, dim=1)
     return out.to(x.dtype), h.to(x.dtype)
+
 
 def _ssm_scan(
     self,
@@ -181,4 +183,3 @@ def _ssm_scan(
 
     out = C_seq.float() * H
     return out.to(x.dtype), h.to(x.dtype)
-

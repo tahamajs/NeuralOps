@@ -387,51 +387,78 @@ def main() -> None:
             if mod_type == "attention":
                 attn_layer = create_attention(mod_name, embed_dim=128, num_heads=4)
                 return run_single_kd_session(
-                    mod_name, mod_type, attn_layer, teacher_model, device,
-                    max_duration_sec=args.max_duration, batch_size=args.batch_size,
-                    seq_len=args.seq_len, learning_rate=args.learning_rate,
-                    kd_temperature=args.kd_temperature, kd_weight=args.kd_weight,
-                    weight_decay=args.weight_decay, grad_clip=args.grad_clip,
+                    mod_name,
+                    mod_type,
+                    attn_layer,
+                    teacher_model,
+                    device,
+                    max_duration_sec=args.max_duration,
+                    batch_size=args.batch_size,
+                    seq_len=args.seq_len,
+                    learning_rate=args.learning_rate,
+                    kd_temperature=args.kd_temperature,
+                    kd_weight=args.kd_weight,
+                    weight_decay=args.weight_decay,
+                    grad_clip=args.grad_clip,
                 )
             else:
                 cls = COMPRESSOR_REGISTRY.get(mod_name)
                 from transformers import BertConfig, BertModel
+
                 cfg = BertConfig(num_hidden_layers=1, hidden_size=64, num_attention_heads=2, intermediate_size=128)
                 base_model = BertModel(cfg)
                 res = cls(base_model, rank=8) if callable(cls) else base_model
                 comp_model = res[0] if isinstance(res, tuple) else res
                 return run_single_kd_session(
-                    mod_name, mod_type, comp_model, teacher_model, device,
-                    max_duration_sec=args.max_duration, batch_size=args.batch_size,
-                    seq_len=args.compressor_seq_len, learning_rate=args.learning_rate,
-                    kd_temperature=args.kd_temperature, kd_weight=args.kd_weight,
-                    weight_decay=args.weight_decay, grad_clip=args.grad_clip,
+                    mod_name,
+                    mod_type,
+                    comp_model,
+                    teacher_model,
+                    device,
+                    max_duration_sec=args.max_duration,
+                    batch_size=args.batch_size,
+                    seq_len=args.compressor_seq_len,
+                    learning_rate=args.learning_rate,
+                    kd_temperature=args.kd_temperature,
+                    kd_weight=args.kd_weight,
+                    weight_decay=args.weight_decay,
+                    grad_clip=args.grad_clip,
                 )
         cmd = [
             sys.executable,
             str(Path(__file__).resolve()),
-            "--module", mod_name,
-            "--module-type", mod_type,
-            "--device", args.device,
-            "--max-duration", str(args.max_duration),
-            "--batch-size", str(args.batch_size),
-            "--seq-len", str(args.seq_len),
-            "--compressor-seq-len", str(args.compressor_seq_len),
-            "--learning-rate", str(args.learning_rate),
-            "--kd-temperature", str(args.kd_temperature),
-            "--kd-weight", str(args.kd_weight),
-            "--weight-decay", str(args.weight_decay),
-            "--grad-clip", str(args.grad_clip),
+            "--module",
+            mod_name,
+            "--module-type",
+            mod_type,
+            "--device",
+            args.device,
+            "--max-duration",
+            str(args.max_duration),
+            "--batch-size",
+            str(args.batch_size),
+            "--seq-len",
+            str(args.seq_len),
+            "--compressor-seq-len",
+            str(args.compressor_seq_len),
+            "--learning-rate",
+            str(args.learning_rate),
+            "--kd-temperature",
+            str(args.kd_temperature),
+            "--kd-weight",
+            str(args.kd_weight),
+            "--weight-decay",
+            str(args.weight_decay),
+            "--grad-clip",
+            str(args.grad_clip),
         ]
         sub_env = os.environ.copy()
         sub_env["PYTHONPATH"] = f"{_REPO_ROOT}:{sub_env.get('PYTHONPATH', '')}"
         try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=args.max_duration + 45, env=sub_env
-            )
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.max_duration + 45, env=sub_env)
             for line in proc.stdout.splitlines():
                 if line.startswith("__RESULT_JSON__:"):
-                    return json.loads(line[len("__RESULT_JSON__:"):])
+                    return json.loads(line[len("__RESULT_JSON__:") :])
             err_line = proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else f"exit code {proc.returncode}"
             return {
                 "module_name": mod_name,
@@ -595,7 +622,7 @@ def main() -> None:
         f.write("# 🧠 Comprehensive Per-Module Knowledge Distillation (KD) Benchmark\n\n")
         f.write(f"- **Total Modules Tested:** `{len(results)}`\n")
         passed = sum(1 for r in results if r["status"] == "PASS")
-        f.write(f"- **Passed Runs:** `{passed}/{len(results)}` (`{round(passed/max(1, len(results))*100, 1)}%`)\n")
+        f.write(f"- **Passed Runs:** `{passed}/{len(results)}` (`{round(passed / max(1, len(results)) * 100, 1)}%`)\n")
         f.write(f"- **Max Duration Per Module:** `{args.max_duration:.0f}s` (2 minutes limit)\n\n")
         f.write("## Detailed Module Breakdown\n\n")
         f.write("| Module | Type | Status | Steps | Duration (s) | Loss Drop | Throughput (tok/s) | Peak VRAM (MB) |\n")

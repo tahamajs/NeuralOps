@@ -242,7 +242,7 @@ def _instantiate_attention_layer(
                         pass
                     else:
                         raise QwenIncompatibleError(
-                            f"{attention_type}: {key}_projection_out={out_features}, " f"requires={expected[key]} (GQA)"
+                            f"{attention_type}: {key}_projection_out={out_features}, requires={expected[key]} (GQA)"
                         )
 
     return new_attn

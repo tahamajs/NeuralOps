@@ -19,7 +19,6 @@ def pytest_collection_modifyitems(config, items):
                 m
                 for m in item.own_markers
                 if not (
-                    getattr(m, "name", "") == "skip"
-                    and "CUDA device not available" in str(m.kwargs.get("reason", ""))
+                    getattr(m, "name", "") == "skip" and "CUDA device not available" in str(m.kwargs.get("reason", ""))
                 )
             ]

@@ -154,7 +154,9 @@ def fused_norm_linear(
             _fallback.set_last_dispatch_error("fused_norm_linear", "Triton unavailable or non-CUDA tensor")
             if hasattr(_fallback, "_DISPATCH_STATS") and "triton_failures" in _fallback._DISPATCH_STATS:
                 _fallback._DISPATCH_STATS["triton_failures"] += 1
-            raise RuntimeError("[fused_norm_linear] Backend forced to 'triton', but Triton implementation is unavailable.")
+            raise RuntimeError(
+                "[fused_norm_linear] Backend forced to 'triton', but Triton implementation is unavailable."
+            )
         _fallback.set_last_dispatch_backend("fused_norm_linear", "triton")
         if hasattr(_fallback, "_DISPATCH_STATS") and "triton" in _fallback._DISPATCH_STATS:
             _fallback._DISPATCH_STATS["triton"] += 1

@@ -62,6 +62,7 @@ def test_e2_check_compatibility_on_mac():
 
         # On macOS development host without vLLM installed
         import importlib.util
+
         if importlib.util.find_spec("vllm") is None:
             assert summary.get("vllm") == "NOT_INSTALLED"
         elif not torch.cuda.is_available():

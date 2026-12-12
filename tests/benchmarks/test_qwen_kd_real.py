@@ -17,4 +17,3 @@ def test_qwen_kd_functional_execution():
     assert isinstance(res, dict)
     assert "kd_loss" in res
     assert "latency_ms" in res
-

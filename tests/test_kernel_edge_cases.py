@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Edge case tests: seq_len=1, seq_len > window, empty batch, non-power-of-2 dims."""
+
 import pytest
 import torch
 from neuralops.core.triton_kernels.sliding_window import sliding_window_attention_kernel

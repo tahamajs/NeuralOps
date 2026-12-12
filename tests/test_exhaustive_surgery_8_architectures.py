@@ -23,12 +23,18 @@ import pytest
 import torch
 import torch.nn as nn
 from transformers import (
-    BertConfig, BertModel,
-    GPT2Config, GPT2Model,
-    LlamaConfig, LlamaModel,
-    MistralConfig, MistralModel,
-    RobertaConfig, RobertaModel,
-    T5Config, T5ForConditionalGeneration,
+    BertConfig,
+    BertModel,
+    GPT2Config,
+    GPT2Model,
+    LlamaConfig,
+    LlamaModel,
+    MistralConfig,
+    MistralModel,
+    RobertaConfig,
+    RobertaModel,
+    T5Config,
+    T5ForConditionalGeneration,
 )
 
 import neuralops
@@ -159,6 +165,7 @@ def test_4_6_t5_encoder_decoder_relative_bias():
 
 def test_4_7_vit_fused_qkv():
     """Verify Vision Transformer (ViT/DiT) with fused QKV linear layer transplantation."""
+
     class MockViTBlock(nn.Module):
         def __init__(self, d=64):
             super().__init__()
@@ -190,6 +197,7 @@ def test_4_7_vit_fused_qkv():
 
 def test_4_8_mla_latent_compression():
     """Verify Multi-Head Latent Attention (MLA / DeepSeek) module surgery and distillation."""
+
     class MockMLABlock(nn.Module):
         def __init__(self, d=64, num_heads=4):
             super().__init__()
@@ -220,7 +228,9 @@ def test_4_8_mla_latent_compression():
 
 def test_4_9_shadow_twin_distillation_lifecycle():
     """Verify 3-stage Shadow-Twin distillation and finalization lifecycle."""
-    config = BertConfig(vocab_size=100, hidden_size=64, num_hidden_layers=1, num_attention_heads=4, intermediate_size=128)
+    config = BertConfig(
+        vocab_size=100, hidden_size=64, num_hidden_layers=1, num_attention_heads=4, intermediate_size=128
+    )
     model = BertModel(config).to(DEVICE)
     x = torch.randint(0, 100, (2, 8), device=DEVICE)
 

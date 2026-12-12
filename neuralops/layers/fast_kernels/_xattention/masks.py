@@ -103,4 +103,3 @@ def _extract_valid_query_mask(
         return vm
 
     return torch.ones((batch_size, q_len), dtype=torch.bool, device=device)
-

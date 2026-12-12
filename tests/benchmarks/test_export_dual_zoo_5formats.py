@@ -362,7 +362,10 @@ def test_all_six_zoos_export_and_overview(tmp_path: Path, capsys: pytest.Capture
     }
     assert overview["zoos"]["bert_attention_zoo"]["passed_count"] == 1
     assert overview["zoos"]["bert_attention_zoo"]["skipped_count"] == 1
-    assert overview["zoos"]["bert_attention_zoo"]["metrics_summary"]["accuracy"]["best_module"] == "adaptive_span_attention"
+    assert (
+        overview["zoos"]["bert_attention_zoo"]["metrics_summary"]["accuracy"]["best_module"]
+        == "adaptive_span_attention"
+    )
     assert overview["zoos"]["qwen_compressor_zoo"]["failed_count"] == 1
     assert overview["zoos"]["qwen_compressor_zoo"]["metrics_summary"]["compression_ratio"]["max"] == 1.65
     assert overview["zoos"]["vlm_llava_scienceqa_zoo"]["datasets"] == ["derek-thomas/ScienceQA"]

@@ -35,7 +35,9 @@ def gpu_device() -> torch.device:
 
 def _load_qwen_model(causal: bool = False) -> Any:
     candidates = [
-        os.path.expanduser("~/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B/snapshots/060db6499f32faf8b98477b0a26969ef7d8b9987"),
+        os.path.expanduser(
+            "~/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B/snapshots/060db6499f32faf8b98477b0a26969ef7d8b9987"
+        ),
         os.path.expanduser("~/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B"),
         "Qwen/Qwen2.5-0.5B",
     ]

@@ -18,6 +18,7 @@ import torch.nn.functional as F
 
 logger = logging.getLogger(__name__)
 
+
 def fp8_cast_simulate(
     x: torch.Tensor, format: str = "e4m3", per_channel: bool = False, use_ste: bool | None = None
 ) -> torch.Tensor:
@@ -308,8 +309,10 @@ def _causal_global_linear_attention(
             den = intra_scores.sum(dim=-1).unsqueeze(-1).clamp(min=1e-6)
         else:
             num = torch.matmul(Qc, state_kv) + torch.matmul(intra_scores, Vc)
-            den = (torch.matmul(Qc, state_k.unsqueeze(-1)).squeeze(-1) + intra_scores.sum(dim=-1)).unsqueeze(-1).clamp(
-                min=1e-6
+            den = (
+                (torch.matmul(Qc, state_k.unsqueeze(-1)).squeeze(-1) + intra_scores.sum(dim=-1))
+                .unsqueeze(-1)
+                .clamp(min=1e-6)
             )
         outs.append(num / den)
 
@@ -394,4 +397,3 @@ def _state_recurrence_jit(u: torch.Tensor, gamma: torch.Tensor, reverse: bool = 
     if reverse:
         out = torch.flip(out, dims=[1])
     return out
-

@@ -9,6 +9,7 @@ Covers 4 training paradigms using tiny synthetic models only:
 
 No real model checkpoints are loaded. No network access required.
 """
+
 import json
 import pytest
 import torch
@@ -21,22 +22,26 @@ import torch.nn as nn
 
 try:
     from neuralops.trainer.methods.lora import LoRALinear
+
     _HAS_LORA = True
 except ImportError:
     _HAS_LORA = False
 
 try:
     from neuralops.trainer.methods.lora import DoRALinear
+
     _HAS_DORA = True
 except ImportError:
     _HAS_DORA = False
 
 try:
     from neuralops.trainer.optimizers.anyprecision_adamw import AnyPrecisionAdamW
+
     _HAS_ANYPRECISION = True
 except ImportError:
     try:
         from neuralops.trainer.optimizers.anyprecision import AnyPrecisionAdamW
+
         _HAS_ANYPRECISION = True
     except ImportError:
         _HAS_ANYPRECISION = False
@@ -46,8 +51,10 @@ except ImportError:
 # Shared tiny synthetic models
 # ---------------------------------------------------------------------------
 
+
 class TinyStudentClassifier(nn.Module):
     """Tiny student model for KD tests."""
+
     def __init__(self):
         super().__init__()
         self.encoder = nn.Linear(32, 32)
@@ -60,6 +67,7 @@ class TinyStudentClassifier(nn.Module):
 
 class TinyTeacherClassifier(nn.Module):
     """Tiny teacher model for KD tests (same architecture, different weights)."""
+
     def __init__(self):
         super().__init__()
         self.encoder = nn.Linear(32, 32)
@@ -73,6 +81,7 @@ class TinyTeacherClassifier(nn.Module):
 # ---------------------------------------------------------------------------
 # Test 1: Standard fine-tuning — gradient flow & optimizer step
 # ---------------------------------------------------------------------------
+
 
 def test_standard_finetune_loss_and_gradients():
     """
@@ -126,6 +135,7 @@ def test_standard_finetune_loss_and_gradients():
 # Test 2: Knowledge Distillation pipeline
 # ---------------------------------------------------------------------------
 
+
 def test_knowledge_distillation_pipeline():
     """
     Verify KD training loop:
@@ -156,8 +166,8 @@ def test_knowledge_distillation_pipeline():
     kl_loss = nn.functional.kl_div(
         nn.functional.log_softmax(s_logits / temperature, dim=-1),
         nn.functional.softmax(t_logits / temperature, dim=-1),
-        reduction="batchmean"
-    ) * (temperature ** 2)
+        reduction="batchmean",
+    ) * (temperature**2)
     mse_loss = nn.functional.mse_loss(s_hidden, t_hidden)
     total_loss = kl_loss + mse_loss
 
@@ -182,6 +192,7 @@ def test_knowledge_distillation_pipeline():
 # ---------------------------------------------------------------------------
 # Test 3: PEFT LoRA — base weight bitwise freeze invariance
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.skipif(not _HAS_LORA, reason="neuralops.trainer.methods.lora.LoRALinear not available")
 def test_peft_lora_base_weight_freeze_invariance():
@@ -215,8 +226,9 @@ def test_peft_lora_base_weight_freeze_invariance():
         optimizer.step()
 
     # Base weight must be completely unchanged
-    assert torch.equal(lora_layer.base_layer.weight, init_base_weight), \
+    assert torch.equal(lora_layer.base_layer.weight, init_base_weight), (
         "CRITICAL: Base layer weight was corrupted during PEFT training!"
+    )
 
     with open("audits/wave5/w5_6_evidence/gradient_norm_checks.txt", "a") as f:
         f.write("\n--- LoRA Freeze Test ---\n")
@@ -227,6 +239,7 @@ def test_peft_lora_base_weight_freeze_invariance():
 # Test 4: AnyPrecisionAdamW — BF16 Kahan summation numeric correctness
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.skipif(not _HAS_ANYPRECISION, reason="neuralops.trainer.optimizers.anyprecision_adamw not available")
 def test_anyprecision_adamw_kahan_summation():
     """
@@ -236,11 +249,7 @@ def test_anyprecision_adamw_kahan_summation():
     - Kahan summation prevents precision loss.
     """
     layer = nn.Linear(16, 16)
-    opt = AnyPrecisionAdamW(
-        layer.parameters(), lr=1e-3,
-        momentum_dtype=torch.bfloat16,
-        variance_dtype=torch.bfloat16
-    )
+    opt = AnyPrecisionAdamW(layer.parameters(), lr=1e-3, momentum_dtype=torch.bfloat16, variance_dtype=torch.bfloat16)
 
     p_before = {name: p.clone().detach() for name, p in layer.named_parameters()}
 

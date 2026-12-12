@@ -46,15 +46,19 @@ def test_collect_telemetry_snapshot_structure() -> None:
 
 def test_collect_telemetry_snapshot_with_fallbacks() -> None:
     """Verify collect_telemetry_snapshot handles exceptions fail-closed."""
-    with patch(
-        "neuralops.ui.routes.telemetry.get_hardware_telemetry",
-        side_effect=RuntimeError("Hardware sensor error"),
-    ), patch(
-        "neuralops.ui.routes.telemetry.get_doctor_status",
-        side_effect=RuntimeError("Doctor query error"),
-    ), patch(
-        "neuralops.ui.routes.telemetry.get_recent_runs",
-        side_effect=RuntimeError("Ledger query error"),
+    with (
+        patch(
+            "neuralops.ui.routes.telemetry.get_hardware_telemetry",
+            side_effect=RuntimeError("Hardware sensor error"),
+        ),
+        patch(
+            "neuralops.ui.routes.telemetry.get_doctor_status",
+            side_effect=RuntimeError("Doctor query error"),
+        ),
+        patch(
+            "neuralops.ui.routes.telemetry.get_recent_runs",
+            side_effect=RuntimeError("Ledger query error"),
+        ),
     ):
         snapshot = collect_telemetry_snapshot()
         assert snapshot["event"] == "telemetry_update"
@@ -103,7 +107,7 @@ def test_katex_headers_rendered_in_templates() -> None:
     assert "katex.min.css" in resp_dashboard.text
     assert "katex.min.js" in resp_dashboard.text
     assert "auto-render.min.js" in resp_dashboard.text
-    assert "id=\"live-telemetry-card\"" in resp_dashboard.text
+    assert 'id="live-telemetry-card"' in resp_dashboard.text
 
     # 2. Benchmarks partial should contain LaTeX mathematical formula
     resp_bench = client.get("/partials/benchmarks")

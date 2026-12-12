@@ -62,6 +62,7 @@ from .mamba_block_scans import _parallel_scan, _read_state, _recurrent_scan
 from .mamba_block_weights import copy_weights
 from .mamba_injection import inject_mamba
 
+
 @ATTENTION_REGISTRY.register("mamba_block")
 @ATTENTION_REGISTRY.register("mamba", is_alias=True)
 class MambaBlock(BaseAttention):
@@ -183,7 +184,6 @@ class MambaBlock(BaseAttention):
         for p in self.parameters():
             p.requires_grad = True
 
-
     copy_weights = copy_weights
     _read_state = _read_state
     _recurrent_scan = _recurrent_scan
@@ -237,9 +237,7 @@ class MambaBlock(BaseAttention):
                 ).to(device=hidden_states.device, dtype=hidden_states.dtype)
 
             enc_mask = (
-                encoder_attention_mask
-                if encoder_attention_mask is not None
-                else kwargs.get("encoder_attention_mask")
+                encoder_attention_mask if encoder_attention_mask is not None else kwargs.get("encoder_attention_mask")
             )
             cross_out = self.cross_attn_bridge(
                 hidden_states,
@@ -439,8 +437,6 @@ class MambaBlock(BaseAttention):
 
 
 Mamba = MambaBlock
-
-
 
 
 Mamba = MambaBlock

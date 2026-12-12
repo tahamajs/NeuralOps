@@ -182,18 +182,14 @@ def test_zero_block_ptr_invariant():
     code_lines = [
         line.strip()
         for line in content.splitlines()
-        if not line.strip().startswith("#")
-        and not line.strip().startswith('"""')
-        and not line.strip().startswith("*")
+        if not line.strip().startswith("#") and not line.strip().startswith('"""') and not line.strip().startswith("*")
     ]
     code_body = "\n".join(code_lines)
 
     assert "tl.make_block_ptr" not in code_body, (
         "Violation of AGENTS.md §7: tl.make_block_ptr found in executable code!"
     )
-    assert "tl.advance" not in code_body, (
-        "Violation of AGENTS.md §7: tl.advance found in executable code!"
-    )
+    assert "tl.advance" not in code_body, "Violation of AGENTS.md §7: tl.advance found in executable code!"
 
 
 def test_2d_sram_tile_scheduling_engine_and_boundary_masking():
@@ -332,9 +328,7 @@ def test_shared_memory_bank_conflict_elimination():
         bank_ids = (swizzled_offs_d // 4) % 32
 
         unique_banks = torch.unique(bank_ids)
-        assert (
-            len(unique_banks) == 32
-        ), f"Row {row_m}: Expected 32 unique banks, got {len(unique_banks)}"
+        assert len(unique_banks) == 32, f"Row {row_m}: Expected 32 unique banks, got {len(unique_banks)}"
 
 
 def test_triton_prefill_kernel_swizzled_dot_products():
@@ -555,14 +549,7 @@ def test_tensorrt_plugin_interface_definition():
     Test Phase 095: Validates TensorRT Plugin class interface and IPluginV2DynamicExt inheritance.
     """
     repo_root = Path(__file__).resolve().parent.parent
-    plugin_cpp = (
-        repo_root
-        / "neuralops"
-        / "ops"
-        / "cuda"
-        / "plugins"
-        / "trt_linear_attention_plugin.cpp"
-    )
+    plugin_cpp = repo_root / "neuralops" / "ops" / "cuda" / "plugins" / "trt_linear_attention_plugin.cpp"
 
     assert plugin_cpp.exists(), f"Missing plugin file at {plugin_cpp}"
     content = plugin_cpp.read_text(encoding="utf-8")
@@ -579,14 +566,7 @@ def test_tensorrt_plugin_dynamic_shapes_and_formats():
     Test Phase 096: Validates Dynamic shape inference and format combinations (FP32, FP16, BF16).
     """
     repo_root = Path(__file__).resolve().parent.parent
-    plugin_cpp = (
-        repo_root
-        / "neuralops"
-        / "ops"
-        / "cuda"
-        / "plugins"
-        / "trt_linear_attention_plugin.cpp"
-    )
+    plugin_cpp = repo_root / "neuralops" / "ops" / "cuda" / "plugins" / "trt_linear_attention_plugin.cpp"
     content = plugin_cpp.read_text(encoding="utf-8")
 
     assert "getOutputDimensions(" in content
@@ -602,14 +582,7 @@ def test_tensorrt_plugin_workspace_and_enqueue():
     Test Phase 097: Validates workspace sizing and stream-safe asynchronous enqueue dispatch.
     """
     repo_root = Path(__file__).resolve().parent.parent
-    plugin_cpp = (
-        repo_root
-        / "neuralops"
-        / "ops"
-        / "cuda"
-        / "plugins"
-        / "trt_linear_attention_plugin.cpp"
-    )
+    plugin_cpp = repo_root / "neuralops" / "ops" / "cuda" / "plugins" / "trt_linear_attention_plugin.cpp"
     content = plugin_cpp.read_text(encoding="utf-8")
 
     assert "getWorkspaceSize(" in content
@@ -622,14 +595,7 @@ def test_tensorrt_plugin_serialization_and_creator():
     Test Phase 098: Validates serialization, deserialization, and LinearAttentionPluginCreator.
     """
     repo_root = Path(__file__).resolve().parent.parent
-    plugin_cpp = (
-        repo_root
-        / "neuralops"
-        / "ops"
-        / "cuda"
-        / "plugins"
-        / "trt_linear_attention_plugin.cpp"
-    )
+    plugin_cpp = repo_root / "neuralops" / "ops" / "cuda" / "plugins" / "trt_linear_attention_plugin.cpp"
     content = plugin_cpp.read_text(encoding="utf-8")
 
     assert "serialize(void* buffer)" in content
@@ -650,14 +616,7 @@ def test_tensorrt_plugin_clang_strict_compilation():
         pytest.skip("clang++ compiler not available in test environment.")
 
     repo_root = Path(__file__).resolve().parent.parent
-    plugin_cpp = (
-        repo_root
-        / "neuralops"
-        / "ops"
-        / "cuda"
-        / "plugins"
-        / "trt_linear_attention_plugin.cpp"
-    )
+    plugin_cpp = repo_root / "neuralops" / "ops" / "cuda" / "plugins" / "trt_linear_attention_plugin.cpp"
 
     cmd = [
         clang_path,
@@ -886,9 +845,7 @@ def test_numerical_parity_vs_pytorch(b: int, t: int):
     )
 
     max_diff = torch.max(torch.abs(paged_out - dense_ref)).item()
-    assert (
-        max_diff <= 1e-4
-    ), f"Parity failure for B={b}, T={t}: max |O_paged - O_ref| = {max_diff:.6e} > 1e-4"
+    assert max_diff <= 1e-4, f"Parity failure for B={b}, T={t}: max |O_paged - O_ref| = {max_diff:.6e} > 1e-4"
 
 
 def test_long_horizon_32k_extrapolation():
@@ -919,7 +876,7 @@ def test_long_horizon_32k_extrapolation():
         v_c = v_chunk.permute(0, 2, 1, 3)
         delta_s = torch.matmul(k_c.transpose(-2, -1), v_c)
 
-        state = state * (decay ** chunk_size) + delta_s
+        state = state * (decay**chunk_size) + delta_s
 
     # Assert zero NaN/Inf at 32k tokens
     assert not torch.isnan(state).any(), "NaN detected in recurrent state after 32k tokens!"
@@ -931,21 +888,17 @@ def test_long_horizon_32k_extrapolation():
     v_tok = torch.randn(b, 1, h, d, dtype=torch.float32)
 
     for _ in range(5):
-        _out, state = paged_linear_attention_decode_step(
-            q=q_tok, k=k_tok, v=v_tok, state=state, decay=decay
-        )
+        _out, state = paged_linear_attention_decode_step(q=q_tok, k=k_tok, v=v_tok, state=state, decay=decay)
 
     t0 = time.perf_counter()
     num_bench_steps = 50
     for _ in range(num_bench_steps):
-        out_step, state = paged_linear_attention_decode_step(
-            q=q_tok, k=k_tok, v=v_tok, state=state, decay=decay
-        )
+        out_step, state = paged_linear_attention_decode_step(q=q_tok, k=k_tok, v=v_tok, state=state, decay=decay)
     step_duration = (time.perf_counter() - t0) / num_bench_steps
 
     assert not torch.isnan(out_step).any(), "NaN in decode output at 32k tokens!"
     assert not torch.isinf(out_step).any(), "Inf in decode output at 32k tokens!"
-    assert step_duration < 0.05, f"Step latency {step_duration*1e3:.2f} ms exceeds O(1) budget!"
+    assert step_duration < 0.05, f"Step latency {step_duration * 1e3:.2f} ms exceeds O(1) budget!"
 
 
 def test_export_tensorrt_engine_zero_fake_compliance(tmp_path):
@@ -1030,9 +983,7 @@ def test_phase_086_single_step_o1_paged_decode_operator():
         k = torch.randn(b, 1, h, d, dtype=torch.float32)
         v = torch.randn(b, 1, h, d, dtype=torch.float32)
 
-        out, state_direct = paged_linear_attention_decode_step(
-            q=q, k=k, v=v, state=state_direct, decay=decay
-        )
+        out, state_direct = paged_linear_attention_decode_step(q=q, k=k, v=v, state=state_direct, decay=decay)
         assert out.shape == (b, 1, h, d)
         assert state_direct.shape == (b, h, d, d)
         assert not torch.isnan(out).any()
@@ -1092,9 +1043,7 @@ def test_phase_087_multi_precision_dtype_guards(dtype: torch.dtype):
     v_tok = torch.randn(b, 1, h, d, dtype=dtype)
     state = torch.zeros(b, h, d, d, dtype=dtype)
 
-    out_tok, state_next = paged_linear_attention_decode_step(
-        q=q_tok, k=k_tok, v=v_tok, state=state, decay=1.0
-    )
+    out_tok, state_next = paged_linear_attention_decode_step(q=q_tok, k=k_tok, v=v_tok, state=state, decay=1.0)
     assert out_tok.dtype == dtype
     assert state_next.dtype == dtype
     assert not torch.isnan(out_tok).any()
@@ -1174,14 +1123,7 @@ def test_phase_089_trt_plugin_interface_specification():
       - getWorkspaceSize
     """
     repo_root = Path(__file__).resolve().parent.parent
-    plugin_cpp = (
-        repo_root
-        / "neuralops"
-        / "ops"
-        / "cuda"
-        / "plugins"
-        / "trt_linear_attention_plugin.cpp"
-    )
+    plugin_cpp = repo_root / "neuralops" / "ops" / "cuda" / "plugins" / "trt_linear_attention_plugin.cpp"
     assert plugin_cpp.exists(), f"Plugin file missing: {plugin_cpp}"
     content = plugin_cpp.read_text(encoding="utf-8")
 
@@ -1203,19 +1145,10 @@ def test_phase_090_trt_plugin_workspace_memory_allocation():
     Guarded against integer overflow with safe_mul / __builtin_mul_overflow.
     """
     repo_root = Path(__file__).resolve().parent.parent
-    plugin_cpp = (
-        repo_root
-        / "neuralops"
-        / "ops"
-        / "cuda"
-        / "plugins"
-        / "trt_linear_attention_plugin.cpp"
-    )
+    plugin_cpp = repo_root / "neuralops" / "ops" / "cuda" / "plugins" / "trt_linear_attention_plugin.cpp"
     content = plugin_cpp.read_text(encoding="utf-8")
 
     assert "size_t getWorkspaceSize(" in content
     assert "Workspace = B * H * D_k * D_v * sizeof(float)" in content
     assert "safe_mul" in content or "__builtin_mul_overflow" in content
     assert "sizeof(float)" in content
-
-

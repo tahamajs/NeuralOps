@@ -9,6 +9,7 @@ import torch.nn.functional as F
 
 logger = logging.getLogger(__name__)
 
+
 class Mamba2(nn.Module):
     r"""Simplified Mamba-2 State Space Model with parallel scan.
 

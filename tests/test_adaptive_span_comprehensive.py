@@ -11,8 +11,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.adaptive_span_attention import (
-    AdaptiveSpanAttention, LoRALinear, inject_adaptive_span)
+from neuralops.attentions.adaptive_span_attention import AdaptiveSpanAttention, LoRALinear, inject_adaptive_span
 
 
 def test_adaptive_span_lora_config_independence():
@@ -29,6 +28,7 @@ def test_adaptive_span_lora_config_independence():
     p3 = AdaptiveSpanAttention(config=cfg)
     assert p3.lora_rank == 12
     assert p3.lora_alpha == 24.0
+
 
 def test_adaptive_span_rotary_fallback():
     class MockRotaryEmb(nn.Module):
@@ -54,6 +54,7 @@ def test_adaptive_span_rotary_fallback():
     assert out.shape == (2, 8, 64)
     assert torch.isfinite(out).all()
 
+
 def test_adaptive_span_bidirectional_and_causal_shapes():
     x = torch.randn(2, 10, 64)
     mask = torch.ones(2, 10)
@@ -69,12 +70,14 @@ def test_adaptive_span_bidirectional_and_causal_shapes():
     assert out_causal.shape == (2, 10, 64)
     assert torch.isfinite(out_causal).all()
 
+
 def test_adaptive_span_masking():
     p = AdaptiveSpanAttention(d_model=64, num_heads=4, max_span=32)
     x = torch.randn(2, 12, 64)
     out, attn = p(x, output_attentions=True)
     assert out.shape == (2, 12, 64)
     assert torch.isfinite(out).all()
+
 
 def test_adaptive_span_frobenius_norm_verification():
     class ZeroAttn(nn.Module):
@@ -90,6 +93,7 @@ def test_adaptive_span_frobenius_norm_verification():
     with pytest.raises(RuntimeError, match="norm"):
         AdaptiveSpanAttention(d_model=64, num_heads=4, pretrained_attn=old)
 
+
 def test_adaptive_span_fallback_on_copy_weights_failure():
     class BrokenLayer(nn.Module):
         def __init__(self):
@@ -101,6 +105,7 @@ def test_adaptive_span_fallback_on_copy_weights_failure():
     res = inject_adaptive_span(layer=layer)
     assert res is None
 
+
 def test_adaptive_span_lora_adapters_freezing():
     class DummyAttn(nn.Module):
         def __init__(self):
@@ -109,6 +114,7 @@ def test_adaptive_span_lora_adapters_freezing():
             self.k_proj = nn.Linear(64, 64)
             self.v_proj = nn.Linear(64, 64)
             self.out_proj = nn.Linear(64, 64)
+
     old = DummyAttn()
     p = AdaptiveSpanAttention(d_model=64, num_heads=4, pretrained_attn=old, lora_rank=8)
     assert not p.q_proj.weight.requires_grad
@@ -117,6 +123,7 @@ def test_adaptive_span_lora_adapters_freezing():
     assert not p.out_proj.weight.requires_grad
     assert p.out_proj.lora_A.requires_grad
     assert p.out_proj.lora_B.requires_grad
+
 
 def test_adaptive_span_injection_all_4_architectures():
     class MockAttn(nn.Module):
@@ -137,6 +144,7 @@ def test_adaptive_span_injection_all_4_architectures():
             self.distilbert = nn.Module()
             self.distilbert.transformer = nn.Module()
             self.distilbert.transformer.layer = nn.ModuleList([layer])
+
     d_model = DistilBertClone()
     res_d = inject_adaptive_span(model=d_model, lora_rank=8)
     assert res_d is not None
@@ -150,6 +158,7 @@ def test_adaptive_span_injection_all_4_architectures():
             self.roberta = nn.Module()
             self.roberta.encoder = nn.Module()
             self.roberta.encoder.layer = nn.ModuleList([layer])
+
     r_model = RobertaClone()
     res_r = inject_adaptive_span(model=r_model, lora_rank=8)
     assert res_r is not None
@@ -162,6 +171,7 @@ def test_adaptive_span_injection_all_4_architectures():
             block.attn = MockAttn()
             self.transformer = nn.Module()
             self.transformer.h = nn.ModuleList([block])
+
     g_model = GPT2Clone()
     res_g = inject_adaptive_span(model=g_model, lora_rank=8)
     assert res_g is not None
@@ -174,6 +184,7 @@ def test_adaptive_span_injection_all_4_architectures():
             layer.self_attn = MockAttn()
             self.model = nn.Module()
             self.model.layers = nn.ModuleList([layer])
+
     q_model = QwenClone()
     res_q = inject_adaptive_span(model=q_model, lora_rank=8)
     assert res_q is not None
@@ -271,6 +282,7 @@ def test_adaptive_span_nested_encoder_bypass():
 
 def test_adaptive_span_nested_encoder_outer_dense_wrap():
     """Verify inject_adaptive_span wraps outer attention.output.dense with LoRALinear for RoBERTa/BERT."""
+
     class MockSelfAttn(nn.Module):
         def __init__(self):
             super().__init__()

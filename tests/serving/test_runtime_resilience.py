@@ -80,6 +80,7 @@ class MockResilientModel(nn.Module):
 # 1. Paged KV-Cache Zero-Leak & Allocation Invariants
 # =========================================================================
 
+
 def test_paged_kv_cache_initial_invariants():
     """Verify clean initialization state of PagedKVCache."""
     cache = PagedKVCache(
@@ -252,6 +253,7 @@ def test_paged_kv_cache_defragmentation_and_compaction():
 # 2. Continuous Batching Concurrency & Request Slotting Safety
 # =========================================================================
 
+
 def test_request_batch_dynamic_slotting_and_eviction():
     """Verify strict slot binding, queue admission, and eviction in TGIRequestBatch."""
     batch = TGIRequestBatch(max_batch_size=3, max_seq_len=64)
@@ -337,6 +339,7 @@ def test_tgi_serving_adapter_sequential_truthful_generation():
 
 def test_async_stream_generation_sse():
     """Verify asynchronous SSE token streaming iterator."""
+
     async def _run_stream():
         model = MockResilientModel(vocab_size=100)
         adapter = TGIServingAdapter(
@@ -366,6 +369,7 @@ def test_async_stream_generation_sse():
 # =========================================================================
 # 3. Autonomous Circuit Breaker Three-State FSM Transitions
 # =========================================================================
+
 
 def test_circuit_breaker_fsm_state_transitions():
     """Verify deterministic state transitions: Normal -> Degraded -> Tripped."""
@@ -459,6 +463,7 @@ def test_circuit_breaker_fail_closed_contract():
 # =========================================================================
 # 4. Runtime Context & Configuration Isolation
 # =========================================================================
+
 
 def test_runtime_context_scoping_and_isolation():
     """Verify ContextVar-based runtime context isolation with use_runtime."""

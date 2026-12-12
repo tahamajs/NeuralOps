@@ -11,10 +11,11 @@ def test_executor_handles_eof_on_clean_exitcode(monkeypatch):
     mock_conn = MagicMock()
     mock_conn.recv.side_effect = EOFError("Connection broken abruptly")
 
-    monkeypatch.setattr(mp, "get_context", lambda ctx: MagicMock(
-        Process=lambda **kw: mock_proc,
-        Pipe=lambda duplex: (mock_conn, MagicMock())
-    ))
+    monkeypatch.setattr(
+        mp,
+        "get_context",
+        lambda ctx: MagicMock(Process=lambda **kw: mock_proc, Pipe=lambda duplex: (mock_conn, MagicMock())),
+    )
 
     result = execute_single(
         module="baseline",

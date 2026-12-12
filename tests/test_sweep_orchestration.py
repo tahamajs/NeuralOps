@@ -16,8 +16,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.core.registry import (ATTENTION_REGISTRY,
-                                     is_module_declared_compatible)
+from neuralops.core.registry import ATTENTION_REGISTRY, is_module_declared_compatible
 from neuralops.utils.compat import module_family_support
 
 
@@ -105,6 +104,7 @@ class TestSweepOrchestrationLogic:
 
     def test_batch_size_escalation_oom_handler(self):
         """Verify OOM simulation halves batch size until min_batch_size."""
+
         def eval_step(batch_size):
             if batch_size > 8:
                 raise torch.cuda.OutOfMemoryError("CUDA OOM")

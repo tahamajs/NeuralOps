@@ -32,16 +32,16 @@ def test_all_version_sources_agree() -> None:
     m_cuda = re.search(r'^version\s*=\s*["\']([^"\']+)["\']', cuda_text, re.M)
     assert m_cuda is not None, "Version not found in pyproject.cuda.toml"
     assert m_cuda.group(1) == canonical_version, f"pyproject.cuda.toml version {m_cuda.group(1)} != {canonical_version}"
-    assert (
-        f"neuralops>={canonical_version}" in cuda_text
-    ), f"pyproject.cuda.toml does not require neuralops>={canonical_version}"
+    assert f"neuralops>={canonical_version}" in cuda_text, (
+        f"pyproject.cuda.toml does not require neuralops>={canonical_version}"
+    )
 
     # 3. neuralops.__version__
     import neuralops
 
-    assert (
-        neuralops.__version__ == canonical_version
-    ), f"neuralops.__version__ is {neuralops.__version__}, expected {canonical_version}"
+    assert neuralops.__version__ == canonical_version, (
+        f"neuralops.__version__ is {neuralops.__version__}, expected {canonical_version}"
+    )
 
     # 4. CITATION.cff
     citation_text = (ROOT_DIR / "CITATION.cff").read_text(encoding="utf-8")
@@ -54,9 +54,9 @@ def test_all_version_sources_agree() -> None:
 
     # 5. SECURITY.md
     security_text = (ROOT_DIR / "SECURITY.md").read_text(encoding="utf-8")
-    assert (
-        re.search(r"\|\s*\*\*2\.4\.x\*\*\s*\|\s*:white_check_mark:\s*Active\s*\|", security_text) is not None
-    ), "SECURITY.md does not mark 2.4.x as Active"
+    assert re.search(r"\|\s*\*\*2\.4\.x\*\*\s*\|\s*:white_check_mark:\s*Active\s*\|", security_text) is not None, (
+        "SECURITY.md does not mark 2.4.x as Active"
+    )
 
     # 6. README.md
     readme_text = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
@@ -86,9 +86,9 @@ def test_security_md_supports_current_major() -> None:
     security_text = (ROOT_DIR / "SECURITY.md").read_text(encoding="utf-8")
     assert "| **2.4.x** | :white_check_mark: Active |" in security_text, "2.4.x not marked as active in SECURITY.md"
     assert "SVD_linear_Attention" not in security_text, "Stale SVD_linear_Attention link remains in SECURITY.md"
-    assert (
-        "github.com/tahamajs/NeuralOps/security/advisories/new" in security_text
-    ), "Canonical NeuralOps security advisories URL not found in SECURITY.md"
+    assert "github.com/tahamajs/NeuralOps/security/advisories/new" in security_text, (
+        "Canonical NeuralOps security advisories URL not found in SECURITY.md"
+    )
     # Ensure no duplicate 1.7.x row
     assert security_text.count("1.7.x") <= 1, "Duplicate 1.7.x row remains in SECURITY.md"
 
@@ -120,4 +120,3 @@ def test_cuda_pyproject_forms_match_main() -> None:
     assert cuda_data.get("project", {}).get("license-files") == main_data.get("project", {}).get("license-files"), (
         "pyproject.cuda.toml license-files form does not match pyproject.toml"
     )
-

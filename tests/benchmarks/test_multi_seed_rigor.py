@@ -186,29 +186,33 @@ def test_cli_multiseed_subcommand():
     """Verify CLI integration of 'neuralops multiseed' and 'neuralops benchmark multiseed'."""
     buf = io.StringIO()
     with patch("sys.stdout", buf):
-        exit_code = main([
-            "multiseed",
-            "--modules",
-            "attention:full_attention,attention:cosformer",
-            "--preset",
-            "canonical3",
-            "--plan",
-        ])
+        exit_code = main(
+            [
+                "multiseed",
+                "--modules",
+                "attention:full_attention,attention:cosformer",
+                "--preset",
+                "canonical3",
+                "--plan",
+            ]
+        )
     assert exit_code == 0
     assert "[✓] Multi-Seed Benchmark Plan: 2 module(s) across 3 seed(s)." in buf.getvalue()
 
     # Test benchmark subcommand syntax
     buf_bench = io.StringIO()
     with patch("sys.stdout", buf_bench):
-        exit_code_bench = main([
-            "benchmark",
-            "multiseed",
-            "--modules",
-            "attention:full_attention",
-            "--preset",
-            "canonical3",
-            "--plan",
-            "--latex",
-        ])
+        exit_code_bench = main(
+            [
+                "benchmark",
+                "multiseed",
+                "--modules",
+                "attention:full_attention",
+                "--preset",
+                "canonical3",
+                "--plan",
+                "--latex",
+            ]
+        )
     assert exit_code_bench == 0
     assert r"\begin{table}[t]" in buf_bench.getvalue()

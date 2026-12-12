@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -87,5 +88,5 @@ def _legacy_main() -> int:
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    raise SystemExit(main())
+    #
+    raise SystemExit(_legacy_main())

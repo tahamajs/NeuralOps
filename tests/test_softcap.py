@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for softcap function."""
+
 import torch
 import pytest
 from neuralops.core.attention_utils import softcap

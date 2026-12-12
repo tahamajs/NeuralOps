@@ -34,13 +34,15 @@ __all__ = [
     "run_and_save_benchmark_suite",
 ]
 
+
 def get_git_info():
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"]).decode("utf-8").strip()
         status = subprocess.check_output(["git", "status", "--porcelain"]).decode("utf-8").strip()
         return commit, len(status) > 0
-    except:
+    except Exception:
         return "unknown", False
+
 
 def benchmark_attention_speed(
     fn: Callable[[], Any],
@@ -122,7 +124,7 @@ def run_and_save_benchmark_suite(
     os.makedirs(output_dir, exist_ok=True)
     ledger = BenchmarkLedger(storage_dir=output_dir)
     sweep_data = benchmark_scaling_sweep()
-    
+
     commit, dirty = get_git_info()
     run_id = str(uuid.uuid4())
     timestamp = datetime.datetime.utcnow().isoformat()
@@ -143,6 +145,6 @@ def run_and_save_benchmark_suite(
             metrics={"latency_ms": row["latency_ms"], "tokens_per_sec": row["tokens_per_sec"]},
             config={"seq_len": row["seq_len"]},
             telemetry={"device": device},
-            checksum=str(uuid.uuid4()), # Placeholder
+            checksum=str(uuid.uuid4()),  # Placeholder
         )
         ledger.write(record)

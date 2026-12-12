@@ -133,9 +133,7 @@ class WeightsCompressOperation(Operation):
             }
             return compressed_model, evidence
 
-        raise IntegrationNotImplementedError(
-            f"weights.compress method='{method}' is not implemented."
-        )
+        raise IntegrationNotImplementedError(f"weights.compress method='{method}' is not implemented.")
 
 
 __all__ = ["WeightsCompressOperation", "CONTRACT"]

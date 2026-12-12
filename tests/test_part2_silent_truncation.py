@@ -29,6 +29,7 @@ def test_longformer_silent_truncation():
         longformer,
         longformer_ref,
     )
+
     mod = _get_module()
     B, H, N = 2, 4, 32
 
@@ -59,6 +60,7 @@ def test_mamba_svd_flash_silent_truncation():
         mamba_svd_flash,
         mamba_svd_flash_ref,
     )
+
     mod = _get_module()
     B, N, D = 2, 32, 64
 
@@ -90,6 +92,7 @@ def test_multi_scale_retention_silent_truncation():
         multi_scale_retention,
         multi_scale_retention_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, L = 2, 4, 32
     gammas = torch.tensor([0.9, 0.8, 0.7, 0.6], device="cuda", dtype=torch.float32)
@@ -109,7 +112,9 @@ def test_multi_scale_retention_silent_truncation():
     v_over = torch.randn(B, H, L, D_over, device="cuda", dtype=torch.float32) * 0.1
 
     with pytest.raises(RuntimeError, match="retention_scan_fwd: D=.* > 128 not supported"):
-        mod.multi_scale_retention_fwd(q_over.contiguous(), k_over.contiguous(), v_over.contiguous(), gammas.contiguous())
+        mod.multi_scale_retention_fwd(
+            q_over.contiguous(), k_over.contiguous(), v_over.contiguous(), gammas.contiguous()
+        )
 
     out_fallback = multi_scale_retention(q_over, k_over, v_over, gammas)
     ref_fallback = multi_scale_retention_pytorch_ref(q_over, k_over, v_over, gammas)
@@ -122,6 +127,7 @@ def test_nystrom_attention_silent_truncation():
         nystrom_attention,
         nystrom_attention_ref,
     )
+
     mod = _get_module()
     B, H, N, D = 2, 4, 32, 64
 
@@ -155,6 +161,7 @@ def test_reformer_silent_truncation():
         reformer,
         reformer_ref,
     )
+
     mod = _get_module()
     B, H, N = 2, 4, 32
     hb = torch.randint(0, 4, (B, N), device="cuda", dtype=torch.int32)
@@ -185,6 +192,7 @@ def test_rotational_svd_silent_truncation():
         rotational_svd,
         rotational_svd_pytorch_ref,
     )
+
     mod = _get_module()
     M, K, N = 4, 64, 64
     x = torch.randn(M, K, device="cuda", dtype=torch.float32) * 0.1
@@ -216,6 +224,7 @@ def test_routing_attention_silent_truncation():
         routing_attention,
         routing_attention_ref,
     )
+
     mod = _get_module()
     B, H, N = 2, 4, 32
     rw = torch.rand(B, H, N, device="cuda", dtype=torch.float32)
@@ -248,6 +257,7 @@ def test_rpca_sparse_svd_silent_truncation():
         rpca_sparse_svd_gemm,
         rpca_sparse_svd_gemm_pytorch_ref,
     )
+
     mod = _get_module()
     M, K, N = 4, 128, 64
     x = torch.randn(M, K, device="cuda", dtype=torch.float32) * 0.1
@@ -278,6 +288,7 @@ def test_selective_scan_silent_truncation():
         selective_scan,
         selective_scan_pytorch_ref,
     )
+
     mod = _get_module()
     B_sz, D_sz, L_sz = 2, 16, 32
     u = torch.randn(B_sz, D_sz, L_sz, device="cuda", dtype=torch.float32) * 0.1
@@ -299,7 +310,15 @@ def test_selective_scan_silent_truncation():
     d_dummy = torch.empty(0, device="cuda", dtype=torch.float32)
 
     with pytest.raises(RuntimeError, match="selective_scan_fwd: D_STATE=.* > 128 not supported by generic kernel"):
-        mod.selective_scan_fwd(u.contiguous(), delta.contiguous(), A_over.contiguous(), B_over.contiguous(), C_over.contiguous(), d_dummy, False)
+        mod.selective_scan_fwd(
+            u.contiguous(),
+            delta.contiguous(),
+            A_over.contiguous(),
+            B_over.contiguous(),
+            C_over.contiguous(),
+            d_dummy,
+            False,
+        )
 
     out_fallback, _ = selective_scan(u, delta, A_over, B_over, C_over)
     ref_fallback, _ = selective_scan_pytorch_ref(u, delta, A_over, B_over, C_over)
@@ -312,6 +331,7 @@ def test_state_update_silent_truncation():
         recurrent_linear_step,
         recurrent_linear_step_pytorch_ref,
     )
+
     mod = _get_module()
     B, H, Dv = 2, 4, 32
     v_t = torch.randn(B, H, Dv, device="cuda", dtype=torch.float32) * 0.1
@@ -333,7 +353,9 @@ def test_state_update_silent_truncation():
     z_over = (torch.randn(B, H, Dk_over, device="cuda", dtype=torch.float32) * 0.1).abs() + 0.1
 
     with pytest.raises(RuntimeError, match="state_update_fwd: Dk=.* > 128 not supported"):
-        mod.recurrent_linear_step_fwd(q_over.contiguous(), k_over.contiguous(), v_t.contiguous(), kv_over.contiguous(), z_over.contiguous(), 1e-6)
+        mod.recurrent_linear_step_fwd(
+            q_over.contiguous(), k_over.contiguous(), v_t.contiguous(), kv_over.contiguous(), z_over.contiguous(), 1e-6
+        )
 
     out_fallback, _, _ = recurrent_linear_step(q_over, k_over, v_t, kv_over, z_over)
     ref_fallback, _, _ = recurrent_linear_step_pytorch_ref(q_over, k_over, v_t, kv_over, z_over)
@@ -346,6 +368,7 @@ def test_tt_contraction_silent_truncation():
         tt_linear,
         tt_linear_pytorch_ref,
     )
+
     mod = _get_module()
     M, K, N = 4, 64, 64
     x = torch.randn(M, K, device="cuda", dtype=torch.float32) * 0.1

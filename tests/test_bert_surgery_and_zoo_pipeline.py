@@ -17,6 +17,7 @@ Tests all 7 surgical fixes:
   6. PBS job header GPU and memory resource specifications.
   7. Top-K Sparse Logit KD (topk=64) and hybrid_3_1 surgery on Qwen.
 """
+
 from __future__ import annotations
 
 import json
@@ -40,6 +41,7 @@ from scripts.benchmarks.qwen_zoo_train_mix import (
 
 class MockLinearAttentionWithInternalOut(nn.Module):
     """Mock attention layer containing an internal out_proj."""
+
     def __init__(self, embed_dim: int = 64):
         super().__init__()
         self.embed_dim = embed_dim
@@ -53,13 +55,14 @@ class MockLinearAttentionWithInternalOut(nn.Module):
         k = self.k_proj(x)
         v = self.v_proj(x)
         # Simplified feature map linear attention
-        scores = torch.bmm(q, k.transpose(1, 2)) / (self.embed_dim ** 0.5)
+        scores = torch.bmm(q, k.transpose(1, 2)) / (self.embed_dim**0.5)
         ctx = torch.bmm(F.softmax(scores, dim=-1), v)
         return self.o_proj(ctx)
 
 
 class MockTransformerLayer(nn.Module):
     """Mock layer simulating BERT/RoBERTa structure with layer.attention.self and layer.attention.output.dense."""
+
     def __init__(self, embed_dim: int = 64):
         super().__init__()
         self.attention = nn.Module()
@@ -74,6 +77,7 @@ class MockTransformerLayer(nn.Module):
 
 class MockDecoderLayer(nn.Module):
     """Mock layer simulating Qwen/LLaMA structure where self_attn contains internal o_proj."""
+
     def __init__(self, embed_dim: int = 64):
         super().__init__()
         self.self_attn = MockLinearAttentionWithInternalOut(embed_dim)
@@ -105,6 +109,7 @@ def test_fix4_downstream_sibling_output_dense_calibration():
 
     # Setup original and surgical models
     import copy
+
     orig_layer = MockTransformerLayer(embed_dim=D)
     surg_layer = copy.deepcopy(orig_layer)
     surg_layer.attention.self = nn.Linear(D, D)
@@ -271,6 +276,7 @@ def test_fix7_apply_qwen_hybrid_3_1_surgery():
     Fix 7 (Part B): Verify that apply_qwen_attention_surgery with pattern='hybrid_3_1'
     transplants 3 layers and preserves every 4th layer as full quadratic attention.
     """
+
     class MockConfig:
         hidden_size = 64
         num_attention_heads = 4
@@ -294,6 +300,7 @@ def test_fix7_apply_qwen_hybrid_3_1_surgery():
         def __init__(self, embed_dim=64, num_heads=4, **kwargs):
             super().__init__()
             self.proj = nn.Linear(embed_dim, embed_dim)
+
         def forward(self, x, **kwargs):
             return self.proj(x)
 

@@ -211,6 +211,7 @@ class CudaOpsBenchmark(AbstractBaseBenchmark):
         if self.device.type == "cuda" and torch.cuda.is_available():
             torch.cuda.empty_cache()
 
+
 __all__ = [
     "CudaOpsBenchmark",
 ]

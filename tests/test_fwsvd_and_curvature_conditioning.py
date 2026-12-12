@@ -43,9 +43,7 @@ def test_fwsvd_supplied_gradients_outer_product():
     expected_F = (grads.t() @ grads) / float(M)
 
     comp = FWSVDCompressor(nn.Sequential(lin), rank=r, target_attention_only=False)
-    svd_layer, err, actual_r = comp.compress_linear(
-        lin, rank=r, fisher_matrix=expected_F
-    )
+    svd_layer, err, actual_r = comp.compress_linear(lin, rank=r, fisher_matrix=expected_F)
 
     assert svd_layer is not None
     assert actual_r == r
@@ -136,9 +134,7 @@ def test_adasvd_als_divergence_safeguard_on_singular_covariance():
 
     comp = AdaSVDCompressor(nn.Sequential(nn.Linear(in_f, out_f)), rank=r, target_attention_only=False)
 
-    A_als, B_als, err_als, iters = comp._two_sided_als(
-        W, r=r, C_X=C_singular, D_var=D_var, X_calib=X, num_iters=10
-    )
+    A_als, B_als, err_als, iters = comp._two_sided_als(W, r=r, C_X=C_singular, D_var=D_var, X_calib=X, num_iters=10)
 
     assert torch.isfinite(A_als).all(), "A factors contained NaN or Inf"
     assert torch.isfinite(B_als).all(), "B factors contained NaN or Inf"

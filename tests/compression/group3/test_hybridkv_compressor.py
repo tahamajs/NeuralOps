@@ -10,6 +10,7 @@ Unit tests for HybridKVCompressor & HybridKVCache (Group 3, Key 43).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 

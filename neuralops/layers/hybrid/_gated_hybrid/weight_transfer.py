@@ -133,7 +133,7 @@ class GatedHybridWeightTransferMixin:
         if not self.is_nested_encoder and extracted["o"][0] is None:
             missing.append("o")
         if missing:
-            raise RuntimeError(f"GatedHybridKernelAttention.copy_weights: missing {missing} " f"from {cls_name}.")
+            raise RuntimeError(f"GatedHybridKernelAttention.copy_weights: missing {missing} from {cls_name}.")
 
         def _orient(w, in_dim):
             if w.dim() == 2 and w.shape[1] != in_dim and w.shape[0] == in_dim:
@@ -163,5 +163,3 @@ class GatedHybridWeightTransferMixin:
             self.is_decoder = bool(old_attn.is_decoder)
         elif hasattr(old_attn, "c_attn") or "gpt" in old_attn.__class__.__name__.lower():
             self.is_decoder = True
-
-

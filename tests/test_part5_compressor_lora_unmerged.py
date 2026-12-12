@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Part 5 Verification: Preserving Unmerged LoRA Adapters for Compressor Recovery (RCA-5)."""
+
 import pytest
 import torch
 import torch.nn as nn
@@ -22,6 +23,7 @@ def test_unmerged_lora_gradient_flow():
             super().__init__()
             self.U = nn.Parameter(torch.randn(32, 4))
             self.V = nn.Parameter(torch.randn(4, 32))
+
         def forward(self, x):
             return x @ self.V.t() @ self.U.t()
 

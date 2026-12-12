@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Subagent 5: All Registered Compressors Verification Suite."""
+
 import pytest
 import torch
 import torch.nn as nn
@@ -17,16 +18,17 @@ class DummyModel(nn.Module):
         super().__init__()
         self.fc1 = nn.Linear(32, 32)
         self.fc2 = nn.Linear(32, 32)
+
     def forward(self, x):
         return self.fc2(self.fc1(x))
+
 
 @pytest.fixture(autouse=True)
 def set_seed():
     torch.manual_seed(42)
 
-@pytest.mark.parametrize("comp_name", [
-    "a3", "aasvd", "adaptive_ranks", "direct_svd", "kronecker", "replaceme"
-])
+
+@pytest.mark.parametrize("comp_name", ["a3", "aasvd", "adaptive_ranks", "direct_svd", "kronecker", "replaceme"])
 def test_compressor_compression_and_forward(comp_name):
     factory = COMPRESSOR_REGISTRY.get(comp_name)
     if factory is None:

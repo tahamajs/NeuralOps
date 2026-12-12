@@ -57,31 +57,23 @@ def test_parse_multiple_datasets() -> None:
 
     # 2. Comma-separated subsets
     subset_spec = "sample-100BT,default"
-    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(
-        spec, subsets=subset_spec
-    )
+    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(spec, subsets=subset_spec)
     assert subsets["HuggingFaceFW/fineweb-edu"] == "sample-100BT"
     assert subsets["opencsg/Fineweb-Edu-Chinese-V2"] == "default"
 
     # 3. Dict-based subsets
     dict_subsets = {"HuggingFaceFW/fineweb-edu": "sample-10BT"}
-    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(
-        spec, subsets=dict_subsets
-    )
+    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(spec, subsets=dict_subsets)
     assert subsets["HuggingFaceFW/fineweb-edu"] == "sample-10BT"
     assert subsets["opencsg/Fineweb-Edu-Chinese-V2"] is None
 
     # 4. Custom comma-separated and list weights with normalization
-    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(
-        spec, weights="0.7,0.3"
-    )
+    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(spec, weights="0.7,0.3")
     assert pytest.approx(weights[0], 1e-6) == 0.7
     assert pytest.approx(weights[1], 1e-6) == 0.3
     assert pytest.approx(sum(weights), 1e-6) == 1.0
 
-    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(
-        spec, weights=[7.0, 3.0]
-    )
+    names, subsets, weights = MultiDatasetLoader.parse_dataset_spec(spec, weights=[7.0, 3.0])
     assert pytest.approx(weights[0], 1e-6) == 0.7
     assert pytest.approx(weights[1], 1e-6) == 0.3
 

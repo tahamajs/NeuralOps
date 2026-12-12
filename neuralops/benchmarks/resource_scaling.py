@@ -237,5 +237,5 @@ def _legacy_main() -> int:
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    raise SystemExit(main())
+    #
+    raise SystemExit(_legacy_main())

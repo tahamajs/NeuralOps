@@ -12,8 +12,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from neuralops.results_saver.saver import (MASTER_CSV_COLUMNS, save_result,
-                                           save_trajectories_parquet)
+from neuralops.results_saver.saver import MASTER_CSV_COLUMNS, save_result, save_trajectories_parquet
 
 
 def test_master_csv_columns_integrity():

@@ -784,11 +784,11 @@ class ResultsLedger:
 
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" style="background:#0f172a; font-family:monospace;">',
-            f'<text x="{width//2}" y="32" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="middle">{title}</text>',
-            f'<line x1="{padding}" y1="{height-padding}" x2="{width-padding}" y2="{height-padding}" stroke="#475569" stroke-width="2"/>',
-            f'<line x1="{padding}" y1="{padding}" x2="{padding}" y2="{height-padding}" stroke="#475569" stroke-width="2"/>',
-            f'<text x="{width//2}" y="{height-15}" fill="#94a3b8" font-size="12" text-anchor="middle">{x_label}</text>',
-            f'<text x="20" y="{height//2}" fill="#94a3b8" font-size="12" text-anchor="middle" transform="rotate(-90 20 {height//2})">{y_label}</text>',
+            f'<text x="{width // 2}" y="32" fill="#38bdf8" font-size="16" font-weight="bold" text-anchor="middle">{title}</text>',
+            f'<line x1="{padding}" y1="{height - padding}" x2="{width - padding}" y2="{height - padding}" stroke="#475569" stroke-width="2"/>',
+            f'<line x1="{padding}" y1="{padding}" x2="{padding}" y2="{height - padding}" stroke="#475569" stroke-width="2"/>',
+            f'<text x="{width // 2}" y="{height - 15}" fill="#94a3b8" font-size="12" text-anchor="middle">{x_label}</text>',
+            f'<text x="20" y="{height // 2}" fill="#94a3b8" font-size="12" text-anchor="middle" transform="rotate(-90 20 {height // 2})">{y_label}</text>',
         ]
 
         if not items:
@@ -811,11 +811,11 @@ class ResultsLedger:
                     f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bar_h:.1f}" fill="#38bdf8" rx="4"/>'
                 )
                 svg.append(
-                    f'<text x="{bx + bar_w/2:.1f}" y="{by - 6:.1f}" fill="#f8fafc" font-size="10" text-anchor="middle">{ym:.1f}</text>'
+                    f'<text x="{bx + bar_w / 2:.1f}" y="{by - 6:.1f}" fill="#f8fafc" font-size="10" text-anchor="middle">{ym:.1f}</text>'
                 )
                 short_name = name[:10]
                 svg.append(
-                    f'<text x="{bx + bar_w/2:.1f}" y="{height - padding + 15:.1f}" fill="#cbd5e1" font-size="9" text-anchor="middle">{short_name}</text>'
+                    f'<text x="{bx + bar_w / 2:.1f}" y="{height - padding + 15:.1f}" fill="#cbd5e1" font-size="9" text-anchor="middle">{short_name}</text>'
                 )
         else:
             max_x = max((x[1] for x in items), default=1.0) or 1.0

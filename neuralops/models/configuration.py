@@ -75,15 +75,15 @@ class NeuralOpsConfig(PretrainedConfig):
         if num_attention_heads <= 0:
             raise ValueError(f"num_attention_heads must be positive, got {num_attention_heads}")
         if num_key_value_heads is not None and num_key_value_heads <= 0:
-            raise ValueError("num_key_value_heads must be positive when provided, " f"got {num_key_value_heads}")
+            raise ValueError(f"num_key_value_heads must be positive when provided, got {num_key_value_heads}")
         if head_dim is None and hidden_size % num_attention_heads != 0:
-            raise ValueError("hidden_size must be divisible by num_attention_heads when " "head_dim is not provided")
+            raise ValueError("hidden_size must be divisible by num_attention_heads when head_dim is not provided")
         if head_dim is not None and head_dim <= 0:
             raise ValueError(f"head_dim must be positive, got {head_dim}")
         if intermediate_size is not None and intermediate_size <= 0:
             raise ValueError(f"intermediate_size must be positive, got {intermediate_size}")
         if max_position_embeddings <= 0:
-            raise ValueError("max_position_embeddings must be positive, " f"got {max_position_embeddings}")
+            raise ValueError(f"max_position_embeddings must be positive, got {max_position_embeddings}")
 
         self.is_decoder = is_decoder
         self.is_causal = is_causal
@@ -134,7 +134,7 @@ class NeuralOpsConfig(PretrainedConfig):
         if self.head_dim <= 0:
             raise ValueError(f"head_dim must be positive, got {self.head_dim}")
         if self.num_key_value_heads <= 0:
-            raise ValueError("num_key_value_heads must be positive, " f"got {self.num_key_value_heads}")
+            raise ValueError(f"num_key_value_heads must be positive, got {self.num_key_value_heads}")
         if self.num_attention_heads % self.num_key_value_heads != 0:
             raise ValueError("num_attention_heads must be divisible by num_key_value_heads for GQA")
 

@@ -14,6 +14,7 @@ Evaluation harness benchmarking compression and attention modules on long-sequen
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -341,7 +342,9 @@ def _legacy_main():
     if args.dry_run:
         logger.info("\n[DRY RUN] Planned evaluation sequence:")
         for idx, mod in enumerate(args.modules, 1):
-            logger.info(f"  {idx:2d}. Module: {mod:<25} | Rank: {args.rank} | Output: {args.output_dir}/{mod}/result.json")
+            logger.info(
+                f"  {idx:2d}. Module: {mod:<25} | Rank: {args.rank} | Output: {args.output_dir}/{mod}/result.json"
+            )
         logger.info("\n[DRY RUN COMPLETE] No hardware sweeps executed.")
         return
 
@@ -482,5 +485,5 @@ def _legacy_main():
 
 if __name__ == "__main__":
     # DEPRECATED_ENTRYPOINT
-    pass #
-    main()
+    #
+    _legacy_main()

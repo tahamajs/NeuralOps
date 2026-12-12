@@ -28,24 +28,28 @@ class TestPlotting:
         set_style()
 
     def test_create_comprehensive_plots_smoke(self, tmp_path):
-        df = pd.DataFrame({
-            "model": ["gpt2", "bert", "gpt2", "bert"],
-            "task": ["sst2", "sst2", "mrpc", "mrpc"],
-            "rank": [16, 16, 32, 32],
-            "accuracy": [0.85, 0.88, 0.82, 0.84],
-            "speedup_factor": [1.5, 1.4, 2.0, 1.9],
-            "param_reduction": [0.3, 0.25, 0.5, 0.45],
-        })
+        df = pd.DataFrame(
+            {
+                "model": ["gpt2", "bert", "gpt2", "bert"],
+                "task": ["sst2", "sst2", "mrpc", "mrpc"],
+                "rank": [16, 16, 32, 32],
+                "accuracy": [0.85, 0.88, 0.82, 0.84],
+                "speedup_factor": [1.5, 1.4, 2.0, 1.9],
+                "param_reduction": [0.3, 0.25, 0.5, 0.45],
+            }
+        )
         create_comprehensive_plots(df, output_dir=str(tmp_path))
         target_file = tmp_path / "comprehensive_analysis.png"
         assert target_file.exists()
 
     def test_plot_tradeoff_smoke(self, tmp_path):
-        df = pd.DataFrame({
-            "model": ["gpt2", "bert"],
-            "speedup_factor": [1.5, 2.0],
-            "accuracy": [0.85, 0.80],
-        })
+        df = pd.DataFrame(
+            {
+                "model": ["gpt2", "bert"],
+                "speedup_factor": [1.5, 2.0],
+                "accuracy": [0.85, 0.80],
+            }
+        )
         plot_tradeoff(df, output_dir=str(tmp_path))
         target_file = tmp_path / "tradeoff.png"
         assert target_file.exists()

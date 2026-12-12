@@ -39,7 +39,7 @@ for nb_path in notebook_files:
             clean_lines = []
             for line in source.splitlines():
                 stripped = line.strip()
-                if stripped.startswith("%") or stripped.startswith("!"):
+                if stripped.startswith(("%", "!")):
                     clean_lines.append(f"# {line}")
                 else:
                     clean_lines.append(line)
@@ -48,25 +48,13 @@ for nb_path in notebook_files:
             try:
                 ast.parse(clean_source)
             except SyntaxError as exc:
-                cell_errors.append({
-                    "cell_index": idx,
-                    "line": exc.lineno,
-                    "error": str(exc.msg)
-                })
+                cell_errors.append({"cell_index": idx, "line": exc.lineno, "error": str(exc.msg)})
 
     if cell_errors:
         total_syntax_errors += len(cell_errors)
-        results[nb_name] = {
-            "valid_json": True,
-            "cell_count": nb_cell_count,
-            "syntax_errors": cell_errors
-        }
+        results[nb_name] = {"valid_json": True, "cell_count": nb_cell_count, "syntax_errors": cell_errors}
     else:
-        results[nb_name] = {
-            "valid_json": True,
-            "cell_count": nb_cell_count,
-            "syntax_errors": []
-        }
+        results[nb_name] = {"valid_json": True, "cell_count": nb_cell_count, "syntax_errors": []}
 
 OUTPUT_REPORT.write_text(json.dumps(results, indent=2))
 print(f"Validated {len(notebook_files)} notebooks ({total_cells} cells).")

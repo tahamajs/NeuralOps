@@ -256,9 +256,7 @@ class SimpleSSM(BaseAttention):
         is_dec = bool(_get("is_decoder", False)) or bool(_get("is_causal", False))
         if any(model_type.startswith(pfx) for pfx in dec_prefixes):
             is_dec = True
-        if source_attn is not None and (
-            getattr(source_attn, "is_decoder", False) or hasattr(source_attn, "c_attn")
-        ):
+        if source_attn is not None and (getattr(source_attn, "is_decoder", False) or hasattr(source_attn, "c_attn")):
             is_dec = True
         self.is_decoder = bool(is_dec)
 
@@ -462,9 +460,7 @@ class SimpleSSM(BaseAttention):
                 if b is not None and getattr(target, "bias", None) is not None:
                     b_data = b.data if isinstance(b, nn.Parameter) else b
                     mb = min(target.bias.numel(), b_data.numel())
-                    target.bias.data[:mb].copy_(
-                        b_data[:mb].to(device=target.bias.device, dtype=target.bias.dtype)
-                    )
+                    target.bias.data[:mb].copy_(b_data[:mb].to(device=target.bias.device, dtype=target.bias.dtype))
                 elif getattr(target, "bias", None) is not None:
                     nn.init.zeros_(target.bias)
 
@@ -583,8 +579,10 @@ class SimpleSSM(BaseAttention):
             valid_m = valid_m[:, -L:] if valid_m.size(-1) > L else F.pad(valid_m, (0, L - valid_m.size(-1)), value=True)
 
         past_state_arg = kwargs.get("past_state", kwargs.get("state"))
-        init_state = past_state_arg if isinstance(past_state_arg, torch.Tensor) else (
-            past_key_value if isinstance(past_key_value, torch.Tensor) else None
+        init_state = (
+            past_state_arg
+            if isinstance(past_state_arg, torch.Tensor)
+            else (past_key_value if isinstance(past_key_value, torch.Tensor) else None)
         )
 
         # Execute recurrence and gating in FP32 to prevent FP16 underflow/overflow under AMP

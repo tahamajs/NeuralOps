@@ -47,6 +47,7 @@ def test_resolve_run_dir_uniqueness_and_layout(tmp_path: Path):
 
 def test_concurrent_resolve_run_dir_no_collisions(tmp_path: Path):
     """Verify thread-safe unique run ID generation and folder resolution."""
+
     def _create_run(i: int):
         return StoragePathManager.resolve_run_dir("concurrent_suite", output_root=tmp_path).run_id
 
@@ -185,8 +186,26 @@ def test_dual_commit_persistence_engine(tmp_path: Path):
         "hostname": "workstation-node",
     }
     iterations = [
-        {"step": 1, "mechanism_or_kernel": "flash_attention", "batch_size": 4, "seq_len": 2048, "dtype": "fp16", "latency_ms": 2.5, "vram_mb": 1200.0, "status": "PASSED"},
-        {"step": 2, "mechanism_or_kernel": "flash_attention", "batch_size": 8, "seq_len": 2048, "dtype": "fp16", "latency_ms": 4.8, "vram_mb": 2200.0, "status": "PASSED"},
+        {
+            "step": 1,
+            "mechanism_or_kernel": "flash_attention",
+            "batch_size": 4,
+            "seq_len": 2048,
+            "dtype": "fp16",
+            "latency_ms": 2.5,
+            "vram_mb": 1200.0,
+            "status": "PASSED",
+        },
+        {
+            "step": 2,
+            "mechanism_or_kernel": "flash_attention",
+            "batch_size": 8,
+            "seq_len": 2048,
+            "dtype": "fp16",
+            "latency_ms": 4.8,
+            "vram_mb": 2200.0,
+            "status": "PASSED",
+        },
     ]
 
     success = engine.finalize_run(
@@ -205,13 +224,18 @@ def test_dual_commit_persistence_engine(tmp_path: Path):
     # Verify SQLite ledger records
     conn = sqlite3.connect(str(db_file))
     cur = conn.cursor()
-    run_row = cur.execute("SELECT run_id, benchmark_name, commit_sha, status FROM benchmark_runs WHERE run_id = ?", (ctx.run_id,)).fetchone()
+    run_row = cur.execute(
+        "SELECT run_id, benchmark_name, commit_sha, status FROM benchmark_runs WHERE run_id = ?", (ctx.run_id,)
+    ).fetchone()
     assert run_row is not None
     assert run_row[0] == ctx.run_id
     assert run_row[1] == "e2e_test"
     assert run_row[2] == "abc12345"
 
-    metric_rows = cur.execute("SELECT step, mechanism_or_kernel, latency_p50_ms FROM benchmark_metrics WHERE run_id = ? ORDER BY step", (ctx.run_id,)).fetchall()
+    metric_rows = cur.execute(
+        "SELECT step, mechanism_or_kernel, latency_p50_ms FROM benchmark_metrics WHERE run_id = ? ORDER BY step",
+        (ctx.run_id,),
+    ).fetchall()
     assert len(metric_rows) == 2
     assert metric_rows[0][1] == "flash_attention"
     assert metric_rows[0][2] == 2.5
@@ -293,15 +317,17 @@ def test_sqlite_ledger_query_apis(tmp_path: Path):
             timestamp_start_utc="2026-11-04T10:00:00Z",
             duration_seconds=12.5,
         )
-        ledger.record_benchmark_metrics([
-            {
-                "run_id": "q_run_01",
-                "step": 1,
-                "mechanism_or_kernel": "flash_attn_v2",
-                "latency_p50_ms": 1.25,
-                "peak_vram_mb": 512.0,
-            }
-        ])
+        ledger.record_benchmark_metrics(
+            [
+                {
+                    "run_id": "q_run_01",
+                    "step": 1,
+                    "mechanism_or_kernel": "flash_attn_v2",
+                    "latency_p50_ms": 1.25,
+                    "peak_vram_mb": 512.0,
+                }
+            ]
+        )
 
         run_info = ledger.get_benchmark_run("q_run_01")
         assert run_info is not None
@@ -316,4 +342,3 @@ def test_sqlite_ledger_query_apis(tmp_path: Path):
         runs_list = ledger.list_benchmark_runs(suite="attention")
         assert len(runs_list) == 1
         assert runs_list[0]["run_id"] == "q_run_01"
-

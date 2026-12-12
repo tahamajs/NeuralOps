@@ -61,6 +61,7 @@ def test_export_safetensors_and_load_hf_gpu():
 
         try:
             from safetensors.torch import load_file
+
             try:
                 state_dict = load_file(str(safetensors_file), device="cuda:0")
             except Exception:

@@ -540,10 +540,7 @@ class SVDMamba(BaseAttention):
                     probs_c = torch.nan_to_num(probs_c, nan=0.0)
                     ctx_chunks.append(torch.matmul(probs_c, v_c))
                 attn_out = (
-                    torch.cat(ctx_chunks, dim=2)
-                    .transpose(1, 2)
-                    .contiguous()
-                    .view(batch, seqlen, self.all_head_size)
+                    torch.cat(ctx_chunks, dim=2).transpose(1, 2).contiguous().view(batch, seqlen, self.all_head_size)
                 )
                 attn_out = self.attn_out_proj(attn_out)
             else:

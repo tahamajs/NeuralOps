@@ -90,6 +90,7 @@ operations:
 
 def test_cat3_case5_duplicate_registration():
     from neuralops.operations.weights.svd_aasvd import WeightsCompressAASVDOperation
+
     with pytest.raises(OperationError) as exc:
         register_operation(override=False)(WeightsCompressAASVDOperation)
     assert exc.value.error_code == E_REGISTRY_DUPLICATE

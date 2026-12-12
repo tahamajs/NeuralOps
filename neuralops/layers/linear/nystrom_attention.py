@@ -439,8 +439,7 @@ class NystromAttention(BaseAttention):
                 w_norm = float(torch.linalg.norm(target_mod.weight.data.float()).item())
                 if w_norm < 1e-4:
                     logger.warning(
-                        f"NystromAttention weight verification failed for '{proj_key}': "
-                        f"norm too small ({w_norm:.2e})"
+                        f"NystromAttention weight verification failed for '{proj_key}': norm too small ({w_norm:.2e})"
                     )
                 if self.freeze_base:
                     target_mod.freeze_base_weights()

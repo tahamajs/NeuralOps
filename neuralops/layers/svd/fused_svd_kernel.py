@@ -43,6 +43,7 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+
 @ATTENTION_REGISTRY.register(
     "fused_svd_kernel",
     supports_causal=True,
@@ -540,7 +541,9 @@ class FusedSVDKernelAttention(BaseAttention):
             v = repeat_kv(v, self.kv_repeat)
 
         scale = 1.0 / math.sqrt(max(int(self.head_dim), 1))
-        causal_flag = bool(kwargs.get("is_causal", getattr(self, "is_decoder", False) or getattr(self, "is_causal", False)))
+        causal_flag = bool(
+            kwargs.get("is_causal", getattr(self, "is_decoder", False) or getattr(self, "is_causal", False))
+        )
 
         if not output_attentions and head_mask is None:
             try:
@@ -568,7 +571,11 @@ class FusedSVDKernelAttention(BaseAttention):
                     else:
                         attn_bool = valid_mask[:, None, None, :].expand(B, 1, L, L).clone()
                         if causal_flag and L > 1:
-                            causal_tril = torch.tril(torch.ones((L, L), device=x.device, dtype=torch.bool)).unsqueeze(0).unsqueeze(0)
+                            causal_tril = (
+                                torch.tril(torch.ones((L, L), device=x.device, dtype=torch.bool))
+                                .unsqueeze(0)
+                                .unsqueeze(0)
+                            )
                             attn_bool = attn_bool & causal_tril
                         row_empty = ~attn_bool.any(dim=-1, keepdim=True)
                         if bool(row_empty.any()):

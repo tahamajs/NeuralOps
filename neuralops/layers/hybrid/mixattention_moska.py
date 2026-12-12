@@ -726,7 +726,11 @@ class MixAttentionMoSKA(BaseAttention):
                     if self.is_nested_encoder:
                         output = _sdpa_out
                     else:
-                        if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and _sdpa_out.dtype != self.out_proj.weight.dtype:
+                        if (
+                            not torch.is_autocast_enabled()
+                            and hasattr(self.out_proj, "weight")
+                            and _sdpa_out.dtype != self.out_proj.weight.dtype
+                        ):
                             _sdpa_out = _sdpa_out.to(self.out_proj.weight.dtype)
                         output = self.out_proj(_sdpa_out)
                     output = torch.nan_to_num(output, nan=0.0, posinf=1e4, neginf=-1e4)
@@ -819,7 +823,11 @@ class MixAttentionMoSKA(BaseAttention):
         if self.is_nested_encoder:
             output = out
         else:
-            if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and out.dtype != self.out_proj.weight.dtype:
+            if (
+                not torch.is_autocast_enabled()
+                and hasattr(self.out_proj, "weight")
+                and out.dtype != self.out_proj.weight.dtype
+            ):
                 out = out.to(self.out_proj.weight.dtype)
             output = self.out_proj(out)
 

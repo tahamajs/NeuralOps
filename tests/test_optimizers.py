@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for neuralops.trainer.optimizers package."""
+
 from __future__ import annotations
 
 import pytest
@@ -56,6 +57,7 @@ class TestOptimizerFactories:
         p = nn.Parameter(torch.randn(4, 4))
         try:
             import torch_optimizer
+
             opt_lamb = create_lamb([p], lr=1e-3)
             assert opt_lamb is not None
 
@@ -94,7 +96,7 @@ class TestOptimizerFactories:
         opt = create_muon([p], lr=0.01)
         assert isinstance(opt, Muon)
 
-        loss = (p ** 2).sum()
+        loss = (p**2).sum()
         loss.backward()
         opt.step()
         assert p.grad is not None
@@ -114,7 +116,7 @@ class TestOptimizerFactories:
         opt = create_riemannian_stiefel([w], lr=1e-3)
         assert isinstance(opt, RiemannianStiefelOptimizer)
 
-        loss = (w ** 2).sum()
+        loss = (w**2).sum()
         loss.backward()
         opt.step()
         err = opt.check_orthogonality_error(w)

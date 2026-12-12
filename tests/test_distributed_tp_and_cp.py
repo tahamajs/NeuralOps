@@ -71,18 +71,14 @@ def test_tensor_parallel_recurrent_attention_requires_real_process_group(monkeyp
     """The recurrent TP layer must reject execution without its collectives."""
     B, T, d_model, heads = 2, 8, 32, 4
     x = torch.randn(B, T, d_model)
-    layer = TensorParallelRecurrentAttention(
-        embed_dim=d_model, num_heads=heads, tp_size=2, tp_rank=0
-    )
+    layer = TensorParallelRecurrentAttention(embed_dim=d_model, num_heads=heads, tp_size=2, tp_rank=0)
     monkeypatch.setattr(dist, "is_initialized", lambda: False)
     with pytest.raises(RuntimeError, match="initialized"):
         layer(x)
 
 
 def test_row_parallel_linear_rejects_uninitialized_collective(monkeypatch):
-    layer = RowParallelLinear(
-        in_features=16, out_features=8, tp_size=2, tp_rank=0, input_is_parallel=True
-    )
+    layer = RowParallelLinear(in_features=16, out_features=8, tp_size=2, tp_rank=0, input_is_parallel=True)
     monkeypatch.setattr(dist, "is_initialized", lambda: False)
     with pytest.raises(RuntimeError, match="initialized"):
         layer(torch.randn(2, 4, 8))
@@ -110,7 +106,7 @@ def test_context_parallel_recurrent_scan_exact_parity():
     g.requires_grad_(True)
 
     out_full, s_end_full = compute_chunk_prefix_scan(q, k, v, g=g, init_state=None)
-    loss_full = (out_full ** 2).sum()
+    loss_full = (out_full**2).sum()
     loss_full.backward()
 
     q_grad_full = q.grad.clone()
@@ -118,10 +114,10 @@ def test_context_parallel_recurrent_scan_exact_parity():
     v_grad_full = v.grad.clone()
     g_grad_full = g.grad.clone()
 
-    q_chunks = [q[:, :, p*T_c:(p+1)*T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
-    k_chunks = [k[:, :, p*T_c:(p+1)*T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
-    v_chunks = [v[:, :, p*T_c:(p+1)*T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
-    g_chunks = [g[:, :, p*T_c:(p+1)*T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
+    q_chunks = [q[:, :, p * T_c : (p + 1) * T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
+    k_chunks = [k[:, :, p * T_c : (p + 1) * T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
+    v_chunks = [v[:, :, p * T_c : (p + 1) * T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
+    g_chunks = [g[:, :, p * T_c : (p + 1) * T_c, :].detach().clone().requires_grad_(True) for p in range(W)]
 
     out_chunks = ContextParallelRecurrentScan.apply(q_chunks, k_chunks, v_chunks, g_chunks)
     out_cp = torch.cat(out_chunks, dim=2)
@@ -129,7 +125,7 @@ def test_context_parallel_recurrent_scan_exact_parity():
     forward_diff = (out_cp - out_full).abs().max().item()
     assert forward_diff < 1e-5, f"Forward diff exceeded 1e-5: {forward_diff}"
 
-    loss_cp = (out_cp ** 2).sum()
+    loss_cp = (out_cp**2).sum()
     loss_cp.backward()
 
     q_grad_cp = torch.cat([qc.grad for qc in q_chunks], dim=2)

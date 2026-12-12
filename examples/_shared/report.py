@@ -32,7 +32,11 @@ def table(rows: Sequence[Sequence[Any]], headers: Sequence[str] | None = None) -
     if not rows and not headers:
         return
 
-    all_data = [list(map(str, headers))] + [[str(c) for c in r] for r in rows] if headers else [[str(c) for c in r] for r in rows]
+    all_data = (
+        [list(map(str, headers))] + [[str(c) for c in r] for r in rows]
+        if headers
+        else [[str(c) for c in r] for r in rows]
+    )
     col_widths = [max(len(row[col_idx]) for row in all_data) for col_idx in range(len(all_data[0]))]
 
     if headers:
@@ -48,7 +52,7 @@ def table(rows: Sequence[Sequence[Any]], headers: Sequence[str] | None = None) -
 
 def pass_fail(label: str, passed: bool, details: str | None = None) -> None:
     """Print a standardized PASS/FAIL status line.
-    
+
     Enforces strict boolean type for 'passed' to prevent accidental truthy pass signals.
     """
     if not isinstance(passed, bool):

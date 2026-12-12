@@ -22,6 +22,7 @@ from neuralops.core.exceptions import MissingDependencyError, torch_install_erro
 def test_pipeline_not_torch_free():
     """Verify that 'pipeline' is not included in _TORCH_FREE_SYMBOLS."""
     import neuralops
+
     torch_free = getattr(neuralops, "_TORCH_FREE_SYMBOLS", set())
     assert "pipeline" not in torch_free, "'pipeline' must not be advertised as torch-free"
 

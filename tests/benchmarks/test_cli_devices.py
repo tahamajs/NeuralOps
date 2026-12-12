@@ -26,6 +26,7 @@ def test_device_auto_resolution() -> None:
 
 def test_device_fail_closed_when_accelerator_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     import torch
+
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
 
     with pytest.raises(BackendUnavailableError, match="CUDA device 'cuda:0' was requested"):

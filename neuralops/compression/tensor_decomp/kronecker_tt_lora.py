@@ -121,8 +121,12 @@ class KroneckerTTLoRALayer(nn.Module):
                 u_b, s_b, vt_b = torch.linalg.svd(w_mat, full_matrices=False)
                 r_b = max(1, min(32, len(s_b) // 2))
                 sqrt_s = torch.sqrt(torch.clamp(s_b[:r_b], min=1e-12))
-                self.U_base = nn.Parameter((u_b[:, :r_b] * sqrt_s.unsqueeze(0)).to(device=device, dtype=dtype), requires_grad=False)
-                self.V_base = nn.Parameter((sqrt_s.unsqueeze(1) * vt_b[:r_b, :]).to(device=device, dtype=dtype), requires_grad=False)
+                self.U_base = nn.Parameter(
+                    (u_b[:, :r_b] * sqrt_s.unsqueeze(0)).to(device=device, dtype=dtype), requires_grad=False
+                )
+                self.V_base = nn.Parameter(
+                    (sqrt_s.unsqueeze(1) * vt_b[:r_b, :]).to(device=device, dtype=dtype), requires_grad=False
+                )
         else:
             raise ValueError("Either (U_base, V_base) or base_layer must be provided")
 
@@ -368,7 +372,9 @@ class KroneckerTTLoRALayer(nn.Module):
                 try:
                     from neuralops.ops.triton.low_rank import fused_down_up_gemm_bias_triton
 
-                    base_out = fused_down_up_gemm_bias_triton(x, self.V_base, self.U_base.t().contiguous(), bias=self.bias_param)
+                    base_out = fused_down_up_gemm_bias_triton(
+                        x, self.V_base, self.U_base.t().contiguous(), bias=self.bias_param
+                    )
                 except Exception:
                     base_out = F.linear(F.linear(x, self.V_base), self.U_base, self.bias_param)
         else:
@@ -832,7 +838,7 @@ class KroneckerTTLoRACompressor(BaseCompressor):
 
         self.model._kronecker_tt_lora_compressed = True
         logger.info(
-            "KroneckerTTLoRA: %d compressed, %d fallback. avg_adapter_delta=%.4f, " "param_ratio=%.4f.",
+            "KroneckerTTLoRA: %d compressed, %d fallback. avg_adapter_delta=%.4f, param_ratio=%.4f.",
             len(self.compressed_layers),
             len(self.fallback_layers),
             avg_err,

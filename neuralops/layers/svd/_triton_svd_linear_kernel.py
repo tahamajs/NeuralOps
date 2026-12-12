@@ -678,5 +678,4 @@ def triton_linear_attention(
     return _TritonLinearAttentionAutogradFunction.apply(q, k, v, is_causal, activation_mode, eps)
 
 
-
 __all__ = ["HAS_TRITON", "_TritonLinearAttentionAutogradFunction", "triton_linear_attention"]

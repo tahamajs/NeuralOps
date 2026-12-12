@@ -42,6 +42,7 @@ def test_export_model_safetensors_and_automap():
         assert (exported_dir / "modeling_block.py").exists()
 
         import json
+
         with open(exported_dir / "config.json", "r", encoding="utf-8") as f:
             c_dict = json.load(f)
         assert "auto_map" in c_dict

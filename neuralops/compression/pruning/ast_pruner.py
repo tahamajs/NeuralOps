@@ -279,7 +279,9 @@ class ASTPruner(BaseCompressor):
         self.fallback_to_original = bool(
             kwargs.get(
                 "fallback_to_original",
-                _cfg_get(conf, "ast_fallback_to_original", _cfg_get(conf, "fallback_to_original", fallback_to_original)),
+                _cfg_get(
+                    conf, "ast_fallback_to_original", _cfg_get(conf, "fallback_to_original", fallback_to_original)
+                ),
             )
         )
         self.protect_critical = bool(protect_critical)

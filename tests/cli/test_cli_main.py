@@ -23,11 +23,7 @@ def test_all_subcommands_registered() -> None:
         parser = build_main_parser()
 
     # Extract registered subcommand names from subparsers action
-    subparser_actions = [
-        action
-        for action in parser._actions
-        if action.__class__.__name__ == "_SubParsersAction"
-    ]
+    subparser_actions = [action for action in parser._actions if action.__class__.__name__ == "_SubParsersAction"]
     assert len(subparser_actions) == 1, "Expected exactly one subparser action"
 
     registered_choices = set(subparser_actions[0].choices.keys())

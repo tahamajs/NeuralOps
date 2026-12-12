@@ -17,10 +17,8 @@ import pytest
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from neuralops.attentions.fused_svd_kernel import (HAS_TRITON, FusedSVDLinear,
-                                                   fused_svd_linear)
-from neuralops.attentions.svd_linear_attention import (SVDLinear,
-                                                       SVDLinearAttention)
+from neuralops.attentions.fused_svd_kernel import HAS_TRITON, FusedSVDLinear, fused_svd_linear
+from neuralops.attentions.svd_linear_attention import SVDLinear, SVDLinearAttention
 from neuralops.compression_engine.svd_linear import SVDLinearLayer
 
 
@@ -29,9 +27,7 @@ def test_fused_svd_linear_forward_backward() -> None:
     torch.manual_seed(42)
     B, L, in_dim, out_dim, rank = 2, 16, 64, 128, 16
 
-    layer = FusedSVDLinear(
-        in_features=in_dim, out_features=out_dim, rank=rank, bias=True, use_rms_norm=True
-    )
+    layer = FusedSVDLinear(in_features=in_dim, out_features=out_dim, rank=rank, bias=True, use_rms_norm=True)
     x = torch.randn(B, L, in_dim, requires_grad=True)
 
     out = layer(x)
@@ -53,16 +49,14 @@ def test_fused_svd_linear_no_rms_norm() -> None:
     torch.manual_seed(42)
     B, L, in_dim, out_dim, rank = 2, 8, 32, 64, 16
 
-    layer = FusedSVDLinear(
-        in_features=in_dim, out_features=out_dim, rank=rank, bias=True, use_rms_norm=False
-    )
+    layer = FusedSVDLinear(in_features=in_dim, out_features=out_dim, rank=rank, bias=True, use_rms_norm=False)
     x = torch.randn(B, L, in_dim, requires_grad=True)
 
     out = layer(x)
     assert out.shape == (B, L, out_dim)
     assert torch.isfinite(out).all()
 
-    loss = (out ** 2).sum()
+    loss = (out**2).sum()
     loss.backward()
 
     assert x.grad is not None and torch.isfinite(x.grad).all()
@@ -77,9 +71,7 @@ def test_fused_svd_linear_no_bias() -> None:
     torch.manual_seed(42)
     B, L, in_dim, out_dim, rank = 2, 8, 32, 64, 16
 
-    layer = FusedSVDLinear(
-        in_features=in_dim, out_features=out_dim, rank=rank, bias=False, use_rms_norm=True
-    )
+    layer = FusedSVDLinear(in_features=in_dim, out_features=out_dim, rank=rank, bias=False, use_rms_norm=True)
     x = torch.randn(B, L, in_dim, requires_grad=True)
 
     out = layer(x)
@@ -207,10 +199,10 @@ def test_analytical_vs_reference_gradients() -> None:
     b_ref = b_val.clone().requires_grad_(True)
 
     z_ref = F.linear(x_ref, V_ref)
-    rms_ref = torch.rsqrt(torch.mean(z_ref ** 2, dim=-1, keepdim=True) + eps)
+    rms_ref = torch.rsqrt(torch.mean(z_ref**2, dim=-1, keepdim=True) + eps)
     z_norm_ref = z_ref * rms_ref * w_ref
     y_ref = F.linear(z_norm_ref, U_ref, b_ref)
-    loss_ref = (y_ref ** 2).sum()
+    loss_ref = (y_ref**2).sum()
     loss_ref.backward()
 
     x_test = x_val.clone().requires_grad_(True)
@@ -220,7 +212,7 @@ def test_analytical_vs_reference_gradients() -> None:
     b_test = b_val.clone().requires_grad_(True)
 
     y_test = fused_svd_linear(x_test, V_test, U_test, w_test, b_test, eps=eps, use_rms_norm=True)
-    loss_test = (y_test ** 2).sum()
+    loss_test = (y_test**2).sum()
     loss_test.backward()
 
     assert torch.allclose(y_ref, y_test, atol=1e-10, rtol=1e-10)

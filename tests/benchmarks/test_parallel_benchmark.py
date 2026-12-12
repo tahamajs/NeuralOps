@@ -137,6 +137,7 @@ def test_two_gpu_accuracy_matches_single():
 @pytest.mark.skipif(torch.cuda.device_count() < 2, reason="Requires at least 2 CUDA devices")
 def test_two_gpu_throughput_2x():
     """Verify 2-GPU throughput is >= 1.7x single GPU throughput allowing 15% overhead."""
+
     class BenchmarkMLP(nn.Module):
         def __init__(self) -> None:
             super().__init__()

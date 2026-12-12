@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for production SmoothQuant."""
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F

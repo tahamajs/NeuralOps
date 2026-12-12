@@ -210,10 +210,14 @@ class RotationalSliceGPTINT4Compressor(BaseCompressor):
         r_ratio = _cfg_get(cfg, "rotational_slicegpt_r_ratio", _cfg_get(cfg, "r_ratio", r_ratio))
         lambda_reg = _cfg_get(cfg, "lambda_reg", lambda_reg)
         quant_bits = _cfg_get(cfg, "quant_bits", quant_bits)
-        max_error = kw_max_error if kw_max_error is not None else _cfg_get(
-            cfg,
-            "max_error",
-            adaptive_max_error(r_ratio, 768, 768) if r_ratio is not None else 0.85,
+        max_error = (
+            kw_max_error
+            if kw_max_error is not None
+            else _cfg_get(
+                cfg,
+                "max_error",
+                adaptive_max_error(r_ratio, 768, 768) if r_ratio is not None else 0.85,
+            )
         )
         fallback_to_original = fb if fb is not None else _cfg_get(cfg, "fallback_to_original", fallback_to_original)
         target_attention_only = bool(target_attention_only or _cfg_get(cfg, "target_attention_only", False))

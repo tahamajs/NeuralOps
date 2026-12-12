@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for Sliding Window Triton kernel and fallback."""
+
 import torch
 from neuralops.core.triton_kernels.sliding_window import sliding_window_attention_kernel, sliding_window_pytorch
 

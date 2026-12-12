@@ -18,6 +18,7 @@ Protocol:
      `config.json`, `compression_summary.json`, and a publication-grade `README.md`
      embedding the complete 4-rank Pareto table (`k in [256, 128, 64, 32]`).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,6 +42,7 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_DATASETS_OFFLINE", "1")
 
 import torch
+
 torch.set_num_threads(1)
 from torch.utils.data import DataLoader, TensorDataset
 
@@ -69,6 +71,7 @@ def _atomic_write_text(dest_path: Path, content: str) -> None:
     tmp_path = dest_path.with_suffix(f".tmp.{os.getpid()}_{uuid.uuid4().hex[:6]}")
     tmp_path.write_text(content, encoding="utf-8")
     tmp_path.replace(dest_path)
+
 
 TEACHER_BASELINE_ACC = 91.63
 
@@ -110,7 +113,9 @@ def extract_compressor_ast_metadata() -> dict[str, dict[str, str]]:
                                     "class_name": node.name,
                                     "family": family,
                                     "module_path": str(py.relative_to(REPO_ROOT)),
-                                    "docstring": _clean_docstring(raw_doc, f"NeuralOps {key} model compression engine."),
+                                    "docstring": _clean_docstring(
+                                        raw_doc, f"NeuralOps {key} model compression engine."
+                                    ),
                                 }
     return meta
 
@@ -184,8 +189,12 @@ def build_compressor_readme(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Materialize & package 82 Compressed BERT-SST2 showcase checkpoints for HF Hub.")
-    parser.add_argument("--ledger", default="/home/tahamajlesi.ut/NeuralOps/results/bert_compressor_zoo/multirank_lora_ledger.jsonl")
+    parser = argparse.ArgumentParser(
+        description="Materialize & package 82 Compressed BERT-SST2 showcase checkpoints for HF Hub."
+    )
+    parser.add_argument(
+        "--ledger", default="/home/tahamajlesi.ut/NeuralOps/results/bert_compressor_zoo/multirank_lora_ledger.jsonl"
+    )
     parser.add_argument("--teacher_path", default="/dev/shm/bert_sst2_teacher")
     parser.add_argument("--cache_path", default="/tmp/sst2_train_tokens.pt")
     parser.add_argument("--val_cache_path", default="/tmp/sst2_val_cache.pt")
@@ -214,14 +223,19 @@ def main() -> None:
     meta_map = extract_compressor_ast_metadata()
 
     from transformers import AutoTokenizer, BertForSequenceClassification
+
     tokenizer = AutoTokenizer.from_pretrained(args.teacher_path, local_files_only=True)
     base_teacher = BertForSequenceClassification.from_pretrained(args.teacher_path, local_files_only=True)
     base_state = {k: v.detach().cpu().clone() for k, v in base_teacher.state_dict().items()}
 
     vc = torch.load(args.val_cache_path, map_location="cpu")
-    val_loader = DataLoader(TensorDataset(vc["input_ids"], vc["attention_mask"], vc["labels"]), batch_size=128, shuffle=False)
+    val_loader = DataLoader(
+        TensorDataset(vc["input_ids"], vc["attention_mask"], vc["labels"]), batch_size=128, shuffle=False
+    )
     tc = torch.load(args.cache_path, map_location="cpu")
-    train_loader = DataLoader(TensorDataset(tc["input_ids"], tc["attention_mask"], tc["labels"]), batch_size=64, shuffle=True)
+    train_loader = DataLoader(
+        TensorDataset(tc["input_ids"], tc["attention_mask"], tc["labels"]), batch_size=64, shuffle=True
+    )
 
     delta_keywords = (
         "compress",
@@ -297,9 +311,8 @@ def main() -> None:
                 is_head = k.startswith(("classifier.", "bert.pooler.", "pooler."))
                 is_new_or_reshaped = base_v is None or tuple(v_cpu.shape) != tuple(base_v.shape)
                 has_comp_kw = any(term in k.lower() for term in delta_keywords)
-                is_modified_val = (
-                    not is_new_or_reshaped
-                    and (v_cpu.dtype != base_v.dtype or not torch.equal(v_cpu, base_v))
+                is_modified_val = not is_new_or_reshaped and (
+                    v_cpu.dtype != base_v.dtype or not torch.equal(v_cpu, base_v)
                 )
                 if is_head or is_new_or_reshaped or has_comp_kw or is_modified_val:
                     delta_state[k] = (v_cpu.half() if v_cpu.is_floating_point() else v_cpu).clone().contiguous()
@@ -311,6 +324,7 @@ def main() -> None:
                 ops_list.append({"op": "lora", "rank": 8})
 
             from safetensors.torch import save_file
+
             save_file(delta_state, str(comp_dir / "attention_weights.safetensors"))
             manifest = extract_surgical_manifest(student)
             manifest.update(
@@ -367,7 +381,15 @@ def main() -> None:
 
             readme = build_compressor_readme(comp_key, showcase, ranks_list, meta_map.get(comp_key, {}), comp_dir)
             _atomic_write_text(comp_dir / "README.md", readme)
-            logger.info("[%d/%d] Packaged %s (Acc=%.2f%%, Ratio=%.2fx) -> %s", idx, len(by_comp), comp_key, showcase.get("healed_acc", zero_acc), ratio, comp_dir)
+            logger.info(
+                "[%d/%d] Packaged %s (Acc=%.2f%%, Ratio=%.2fx) -> %s",
+                idx,
+                len(by_comp),
+                comp_key,
+                showcase.get("healed_acc", zero_acc),
+                ratio,
+                comp_dir,
+            )
         except Exception as e:
             logger.error("[%d/%d] Failed packaging %s: %s", idx, len(by_comp), comp_key, e)
         finally:

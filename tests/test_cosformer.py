@@ -14,14 +14,15 @@ from types import SimpleNamespace
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.cosformer import (CosformerAttention, _rotate_half,
-                                            inject_cosformer)
+from neuralops.attentions.cosformer import CosformerAttention, _rotate_half, inject_cosformer
 from neuralops.core.registry import ATTENTION_REGISTRY
+
 
 def test_registry():
     assert "cosformer" in ATTENTION_REGISTRY.list_available()
     assert "cosformer_attention" in ATTENTION_REGISTRY.list_available()
     assert issubclass(ATTENTION_REGISTRY.get("cosformer"), CosformerAttention)
+
 
 def test_forward_bidirectional():
     cfg = MockConfig(is_decoder=False)
@@ -33,6 +34,7 @@ def test_forward_bidirectional():
     assert attn is None
     assert not torch.isnan(out).any()
 
+
 def test_forward_causal():
     cfg = MockConfig(is_decoder=True)
     layer = CosformerAttention(config=cfg, d_model=64, num_heads=4)
@@ -41,11 +43,13 @@ def test_forward_causal():
     assert out.shape == (2, 16, 64)
     assert not torch.isnan(out).any()
 
+
 def test_rotate_half_odd_dimension():
     x = torch.randn(2, 4, 15)
     rot = _rotate_half(x)
     assert rot.shape == x.shape
     assert torch.allclose(rot[..., 14], x[..., 14])
+
 
 def test_copy_weights_distilbert():
     class MockDistilBertAttn(nn.Module):
@@ -62,6 +66,7 @@ def test_copy_weights_distilbert():
     layer.copy_weights(mock)
     assert torch.allclose(layer.q_proj.weight, mock.q_lin.weight)
     assert torch.allclose(layer.out_proj.weight, mock.out_lin.weight)
+
 
 def test_copy_weights_roberta_nested():
     class MockRobertaSelf(nn.Module):
@@ -89,6 +94,7 @@ def test_copy_weights_roberta_nested():
     assert layer.is_nested_encoder
     assert torch.allclose(layer.q_proj.weight, mock.self.query.weight)
 
+
 def test_copy_weights_gpt2():
     class MockGPT2Attn(nn.Module):
         def __init__(self):
@@ -103,6 +109,7 @@ def test_copy_weights_gpt2():
     assert layer.q_proj.weight.shape == (64, 64)
     assert layer.out_proj.weight.shape == (64, 64)
 
+
 def test_copy_weights_missing_raises():
     class IncompleteAttn(nn.Module):
         def __init__(self):
@@ -114,6 +121,7 @@ def test_copy_weights_missing_raises():
     layer = CosformerAttention(config=cfg, d_model=64, num_heads=4)
     with pytest.raises(RuntimeError):
         layer.copy_weights(mock)
+
 
 def test_inject_cosformer_single_layer():
     class MockAttn(nn.Module):
@@ -134,6 +142,7 @@ def test_inject_cosformer_single_layer():
     ret = inject_cosformer(layer=layer, model_config=cfg, layer_idx=0, total_layers=6)
     assert isinstance(ret, CosformerAttention)
     assert layer.attention is ret
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

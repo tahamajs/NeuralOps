@@ -601,8 +601,18 @@ class HGRN2GatedOuterBlock(BaseAttention):
         H, d = self.num_heads, self.head_dim
 
         q = self.q_proj(hidden_states.to(self.q_proj.weight.dtype)).view(B, L, H, d).transpose(1, 2).contiguous()
-        k = self.k_proj(hidden_states.to(self.k_proj.weight.dtype)).view(B, L, self.num_kv_heads, d).transpose(1, 2).contiguous()
-        v = self.v_proj(hidden_states.to(self.v_proj.weight.dtype)).view(B, L, self.num_kv_heads, d).transpose(1, 2).contiguous()
+        k = (
+            self.k_proj(hidden_states.to(self.k_proj.weight.dtype))
+            .view(B, L, self.num_kv_heads, d)
+            .transpose(1, 2)
+            .contiguous()
+        )
+        v = (
+            self.v_proj(hidden_states.to(self.v_proj.weight.dtype))
+            .view(B, L, self.num_kv_heads, d)
+            .transpose(1, 2)
+            .contiguous()
+        )
 
         if self.num_kv_heads != self.num_heads:
             k = repeat_kv(k, self.num_key_value_groups)

@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for FP8 and INT8 attention."""
+
 import torch
 from neuralops.core.quantized_attention import (
     fp8_scaled_attention,

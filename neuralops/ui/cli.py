@@ -210,9 +210,7 @@ def cmd_ui(args: argparse.Namespace) -> int:
     try:
         import uvicorn
     except ImportError:
-        logger.error(
-            "Error: 'uvicorn' is required to launch the Web UI. Install with: pip install 'neuralops[ui]'"
-        )
+        logger.error("Error: 'uvicorn' is required to launch the Web UI. Install with: pip install 'neuralops[ui]'")
         return 1
 
     app = create_app(auth_credentials=auth_creds)

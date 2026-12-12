@@ -63,11 +63,13 @@ def toy_calibration_loader(
     device: str = "cpu",
 ) -> list[dict[str, torch.Tensor]]:
     """Return a list of synthetic token batches specifically for activation calibration."""
-    return list(toy_dataloader(
-        num_batches=num_batches,
-        batch_size=batch_size,
-        seq_len=seq_len,
-        vocab_size=vocab_size,
-        seed=seed,
-        device=device,
-    ))
+    return list(
+        toy_dataloader(
+            num_batches=num_batches,
+            batch_size=batch_size,
+            seq_len=seq_len,
+            vocab_size=vocab_size,
+            seed=seed,
+            device=device,
+        )
+    )

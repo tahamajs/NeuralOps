@@ -179,7 +179,8 @@ class GLAttention(BaseAttention):
             has_out = any(hasattr(src, a) for a in ("dense", "out_proj", "out_lin", "c_proj", "o_proj"))
             is_nested = False
             if (
-                cls_name in (
+                cls_name
+                in (
                     "BertSelfAttention",
                     "RobertaSelfAttention",
                     "XLMRobertaSelfAttention",
@@ -274,17 +275,17 @@ class GLAttention(BaseAttention):
             if attention_mask is not None:
                 if attention_mask.dim() == 2:
                     mask = (
-                        (attention_mask > 0)
-                        if not attention_mask.dtype.is_floating_point
-                        else (attention_mask > -1e4)
-                    ).unsqueeze(1).unsqueeze(2)
+                        (
+                            (attention_mask > 0)
+                            if not attention_mask.dtype.is_floating_point
+                            else (attention_mask > -1e4)
+                        )
+                        .unsqueeze(1)
+                        .unsqueeze(2)
+                    )
                     scores = scores.masked_fill(~mask, 0.0)
                 elif attention_mask.dim() == 4:
-                    mask = (
-                        (attention_mask > -1e4)
-                        if attention_mask.dtype.is_floating_point
-                        else attention_mask.bool()
-                    )
+                    mask = (attention_mask > -1e4) if attention_mask.dtype.is_floating_point else attention_mask.bool()
                     scores = scores.masked_fill(~mask, 0.0)
             den = scores.sum(dim=-1, keepdim=True).clamp(min=1e-4)
             attn = scores / den

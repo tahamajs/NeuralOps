@@ -9,6 +9,7 @@ def test_finetune_adamw_step():
         def __init__(self):
             super().__init__()
             self.linear = nn.Linear(8, 2)
+
         def forward(self, input_ids, attention_mask=None, labels=None):
             logits = self.linear(input_ids.float())
             loss = nn.functional.cross_entropy(logits, labels) if labels is not None else None

@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Smoke tests for loss functions in neuralops.trainer.losses."""
+
 import pytest
 import torch
 
@@ -13,6 +14,7 @@ import torch
 class TestLosses:
     def test_focal_loss(self):
         from neuralops.trainer import FocalLoss
+
         loss_fn = FocalLoss()
         logits = torch.randn(4, 2)
         labels = torch.tensor([0, 1, 0, 1])
@@ -22,6 +24,7 @@ class TestLosses:
 
     def test_label_smoothing_loss(self):
         from neuralops.trainer import LabelSmoothingLoss
+
         loss_fn = LabelSmoothingLoss(smoothing=0.1)
         logits = torch.randn(4, 2)
         labels = torch.tensor([0, 1, 0, 1])
@@ -30,6 +33,7 @@ class TestLosses:
 
     def test_dice_loss(self):
         from neuralops.trainer import DiceLoss
+
         loss_fn = DiceLoss()
         logits = torch.randn(4, 2)
         labels = torch.tensor([0, 1, 0, 1])
@@ -38,6 +42,7 @@ class TestLosses:
 
     def test_poly_loss(self):
         from neuralops.trainer import PolyLoss
+
         loss_fn = PolyLoss()
         logits = torch.randn(4, 2)
         labels = torch.tensor([0, 1, 0, 1])
@@ -46,6 +51,7 @@ class TestLosses:
 
     def test_contrastive_loss(self):
         from neuralops.trainer import ContrastiveLoss
+
         loss_fn = ContrastiveLoss()
         embeddings = torch.randn(2, 4, 128)
         labels = torch.tensor([0.0, 1.0, 0.0, 1.0])

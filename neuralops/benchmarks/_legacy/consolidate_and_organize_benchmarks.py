@@ -17,6 +17,7 @@ Orchestrates, categorizes, and formats all empirical benchmark data:
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 

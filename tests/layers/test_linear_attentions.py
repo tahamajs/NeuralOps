@@ -182,16 +182,25 @@ def test_linear_attention_causal_masking(mod_name: str) -> None:
 
     step0_diff = (out1[:, 0, :] - out2[:, 0, :]).abs().max().item()
     assert step0_diff < 1e-5, (
-        f"Causal violation in {mod_name}: step 0 changed by {step0_diff:.6e} "
-        "when mutating token at step N-1."
+        f"Causal violation in {mod_name}: step 0 changed by {step0_diff:.6e} when mutating token at step N-1."
     )
 
 
-@pytest.mark.parametrize("mod_name", [
-    "cosformer", "gla_attention", "performer_attention", "linformer_attention",
-    "gated_delta_net", "hgrn2_gated_layer", "factorised_matrix_state", "svd_linear_attention",
-    "simple_ssm", "mamba_block"
-])
+@pytest.mark.parametrize(
+    "mod_name",
+    [
+        "cosformer",
+        "gla_attention",
+        "performer_attention",
+        "linformer_attention",
+        "gated_delta_net",
+        "hgrn2_gated_layer",
+        "factorised_matrix_state",
+        "svd_linear_attention",
+        "simple_ssm",
+        "mamba_block",
+    ],
+)
 def test_linear_attention_autograd_backward(mod_name: str) -> None:
     """Verify autograd backward stability and gradient flow."""
     B, H, N, D = 2, 8, 64, 64

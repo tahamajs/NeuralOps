@@ -431,9 +431,7 @@ class XAttention(XAttentionWeightTransferMixin, BaseAttention):
 
             k_valid_blk = k_valid.view(B, 1, num_k_blocks, bsz, 1)
             k_blk_counts = k_valid_blk.sum(dim=3)
-            K_blocks = (K_f_pad.view(B, H, num_k_blocks, bsz, d) * k_valid_blk).sum(dim=3) / k_blk_counts.clamp(
-                min=1.0
-            )
+            K_blocks = (K_f_pad.view(B, H, num_k_blocks, bsz, d) * k_valid_blk).sum(dim=3) / k_blk_counts.clamp(min=1.0)
             k_blk_has_valid = (k_blk_counts > 0).view(B, 1, 1, num_k_blocks)
 
             coarse_scores = torch.matmul(Q_blocks * scale, K_blocks.transpose(-1, -2).contiguous())
@@ -517,9 +515,7 @@ class XAttention(XAttentionWeightTransferMixin, BaseAttention):
 
             attn_valid = torch.ones((1, 1, N_q, N_k), device=device, dtype=torch.bool)
             if block_mask is not None:
-                expanded_bm = block_mask.repeat_interleave(bsz, dim=2).repeat_interleave(bsz, dim=3)[
-                    :, :, :N_q, :N_k
-                ]
+                expanded_bm = block_mask.repeat_interleave(bsz, dim=2).repeat_interleave(bsz, dim=3)[:, :, :N_q, :N_k]
                 attn_valid = attn_valid & expanded_bm
 
             if self.is_decoder and (N_q > 1 or past_len > 0):
@@ -569,9 +565,7 @@ class XAttention(XAttentionWeightTransferMixin, BaseAttention):
         else:
             out_w_dtype = self.out_proj.weight.dtype if hasattr(self.out_proj, "weight") else dtype
             ctx_in = (
-                context
-                if (torch.is_autocast_enabled() or context.dtype == out_w_dtype)
-                else context.to(out_w_dtype)
+                context if (torch.is_autocast_enabled() or context.dtype == out_w_dtype) else context.to(out_w_dtype)
             )
             scale_dt = ctx_in.dtype if not torch.is_autocast_enabled() else dtype
             output = self.out_proj(ctx_in) * self.lora_output_scale.to(scale_dt)
@@ -585,11 +579,12 @@ class XAttention(XAttentionWeightTransferMixin, BaseAttention):
             output = output * v_m.unsqueeze(-1).to(output.dtype)
 
         if output_attentions:
-            return output.to(dtype), (new_past_key_value if self.is_decoder else None), (
-                attn.to(dtype) if attn is not None else None
+            return (
+                output.to(dtype),
+                (new_past_key_value if self.is_decoder else None),
+                (attn.to(dtype) if attn is not None else None),
             )
         return output.to(dtype), (new_past_key_value if self.is_decoder else None)
-
 
 
 __all__ = [

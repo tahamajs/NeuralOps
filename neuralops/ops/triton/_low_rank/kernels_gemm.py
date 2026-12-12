@@ -492,4 +492,3 @@ def triton_fused_lowrank_sparse_gemm(
     )
 
     return y.view(*orig_shape[:-1], N)
-

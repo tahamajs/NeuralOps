@@ -51,6 +51,7 @@ class TestKnownBugs:
         from neuralops.evaluation.eval_all_models_datasets import (
             apply_module_to_model as shim_apply,
         )
+
         assert callable(shim_apply)
 
     def test_legacy_runner_shims_work(self):

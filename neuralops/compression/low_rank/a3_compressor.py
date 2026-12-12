@@ -869,7 +869,7 @@ class A3Compressor(BaseCompressor):
                 )
                 return None, best_err, r_ceiling
             logger.warning(
-                "A3: %s exceeds max_error (%.3f > %.3f) at r=%d; " "fallback_to_original=False → compressing anyway.",
+                "A3: %s exceeds max_error (%.3f > %.3f) at r=%d; fallback_to_original=False → compressing anyway.",
                 name,
                 best_err,
                 self.max_error,
@@ -1006,7 +1006,7 @@ class A3Compressor(BaseCompressor):
                     logger.error("A3: LayerNorm recalibration FAILED: %s", e)
                     if not self.allow_ln_failure:
                         raise RuntimeError(
-                            f"LayerNorm recalibration failed: {e}; " f"set allow_ln_failure=True to bypass."
+                            f"LayerNorm recalibration failed: {e}; set allow_ln_failure=True to bypass."
                         ) from e
             else:
                 logger.info("A3: LayerNorm recalibration skipped (no calibration data).")

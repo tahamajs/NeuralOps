@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Unit tests for neuralops.config dataclasses and utilities."""
+
 from __future__ import annotations
 
 import dataclasses

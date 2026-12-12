@@ -27,14 +27,17 @@ from neuralops.trainer import PiSSALinear
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-@pytest.mark.parametrize("attn_type", [
-    "linear_attention",
-    "cosformer",
-    "gla_attention",
-    "mamba_block",
-    "hgrn2_gated_outer",
-    "gated_delta_net",
-])
+@pytest.mark.parametrize(
+    "attn_type",
+    [
+        "linear_attention",
+        "cosformer",
+        "gla_attention",
+        "mamba_block",
+        "hgrn2_gated_outer",
+        "gated_delta_net",
+    ],
+)
 def test_9_1_export_model_and_config(attn_type):
     cfg = NeuralOpsConfig(
         vocab_size=128,
@@ -60,7 +63,6 @@ def test_9_1_export_model_and_config(attn_type):
 
 
 @pytest.mark.parametrize("rank", [2, 4, 8, 16])
-
 def test_9_2_merge_for_inference_algebraic_identity(rank):
     base_linear = nn.Linear(32, 32).to(DEVICE)
     pissa = PiSSALinear(base_linear, rank=rank)

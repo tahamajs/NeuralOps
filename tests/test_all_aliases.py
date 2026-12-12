@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Test all deprecated aliases work."""
+
 import json
 import warnings
 import pytest

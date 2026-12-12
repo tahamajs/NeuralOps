@@ -35,6 +35,7 @@ from neuralops.layers.svd._triton_svd_linear_kernel import (
 
 logger = logging.getLogger(__name__)
 
+
 class SVDLinearProjection(nn.Module):
     r"""
     Genuine SVD Low-Rank Linear Layer: W \approx U @ V.

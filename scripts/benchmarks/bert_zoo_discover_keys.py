@@ -15,6 +15,7 @@ registered key. Writes two JSON files:
 
 Exit code: 0 always (skipped keys are not fatal).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -27,6 +28,7 @@ import time
 import traceback
 import uuid
 from pathlib import Path
+from typing import Any
 
 import torch
 
@@ -37,11 +39,12 @@ logger = logging.getLogger("bert_zoo_discover")
 
 EMBED_DIM = 768
 NUM_HEADS = 12
-SEQ_LEN = 16   # small probe input
+SEQ_LEN = 16  # small probe input
 BATCH = 2
 
 
 import subprocess
+
 
 def probe_attention(key: str, device: torch.device) -> str | None:
     """
@@ -87,10 +90,16 @@ with torch.no_grad():
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Discover instantiable NeuralOps attention keys")
-    parser.add_argument("--output", default="results/bert_attention_zoo/registry_keys.json",
-                        help="Path to write the valid keys JSON list")
-    parser.add_argument("--skipped_output", default="results/bert_attention_zoo/skipped_keys.json",
-                        help="Path to write the skipped keys JSON list")
+    parser.add_argument(
+        "--output",
+        default="results/bert_attention_zoo/registry_keys.json",
+        help="Path to write the valid keys JSON list",
+    )
+    parser.add_argument(
+        "--skipped_output",
+        default="results/bert_attention_zoo/skipped_keys.json",
+        help="Path to write the skipped keys JSON list",
+    )
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -100,6 +109,7 @@ def main() -> None:
         sys.exit(3)
 
     from neuralops.layers import ATTENTION_REGISTRY
+
     all_keys = sorted(ATTENTION_REGISTRY.keys())
     logger.info(f"Registry total: {len(all_keys)} keys")
     logger.info(f"Device: {device}")
@@ -109,7 +119,7 @@ def main() -> None:
 
     t0 = time.time()
     for i, key in enumerate(all_keys):
-        logger.info(f"[{i+1:03d}/{len(all_keys):03d}] Probing: {key}")
+        logger.info(f"[{i + 1:03d}/{len(all_keys):03d}] Probing: {key}")
         err = probe_attention(key, device)
         if err is None:
             valid_keys.append(key)

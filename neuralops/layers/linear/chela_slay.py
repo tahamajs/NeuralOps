@@ -33,8 +33,6 @@ logger = logging.getLogger(__name__)
 from .chela_slay.kernels import triton, tl, HAS_TRITON
 from .chela_slay.utils import _safe_getattr, _safe_int, _safe_float
 
-        return default
-
 
 def _resolve_attr(cfg: Any, *keys: str) -> Any:
     for k in keys:
@@ -878,9 +876,7 @@ class ChelaSlayAttention(BaseAttention):
         Guarantees that the linear attention denominator is always positive and stable.
         """
         if self.yat_proj.shape[0] != x.shape[-1]:
-            raise RuntimeError(
-                f"ChelaSlay: yat_proj shape {tuple(self.yat_proj.shape)} " f"vs x last dim {x.shape[-1]}."
-            )
+            raise RuntimeError(f"ChelaSlay: yat_proj shape {tuple(self.yat_proj.shape)} vs x last dim {x.shape[-1]}.")
         proj = torch.matmul(x, self.yat_proj.to(x.device, x.dtype))
         scale = math.sqrt(2.0 / float(self.feature_dim))
         cos_shifted = (torch.cos(proj) + 1.0) * 0.5

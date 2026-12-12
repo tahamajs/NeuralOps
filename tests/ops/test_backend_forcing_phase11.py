@@ -141,6 +141,7 @@ def test_force_cu_backend_missing_fail_closed():
 def test_force_cu_execution_failure_fail_closed():
     """Verify that when a CUDA kernel crashes, forced backend raises RuntimeError rather than falling back to CPU."""
     reset_dispatch_stats()
+
     def broken_cuda_kernel(x):
         raise RuntimeError("CUDA out of memory or device side assert")
 
@@ -163,6 +164,7 @@ def test_force_cu_execution_failure_fail_closed():
 def test_force_cu_simulated_unavailable():
     """Simulate torch.cuda.is_available()=False and verify that forcing cuda does not silently use PyTorch."""
     reset_dispatch_stats()
+
     def cuda_only_kernel(x):
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA is not available on this platform.")

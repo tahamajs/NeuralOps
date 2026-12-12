@@ -175,7 +175,16 @@ def print_summary_table(tasks_metrics: dict[str, dict[str, float]], module_name:
 
 def _import_dependencies() -> bool:
     """Verify presence of lm-eval and internal framework modules."""
-    global torch, AutoModelForCausalLM, AutoTokenizer, ATTENTION_REGISTRY, COMPRESSOR_REGISTRY, apply_module_to_model, HFLM, simple_evaluate, _HAS_LM_EVAL
+    global \
+        torch, \
+        AutoModelForCausalLM, \
+        AutoTokenizer, \
+        ATTENTION_REGISTRY, \
+        COMPRESSOR_REGISTRY, \
+        apply_module_to_model, \
+        HFLM, \
+        simple_evaluate, \
+        _HAS_LM_EVAL
 
     try:
         from lm_eval import simple_evaluate as _simple_evaluate

@@ -31,10 +31,21 @@ def test_attentions():
     config = Config()
 
     names = [
-        "bam_umoe", "moe_deltakv_paged", "compressed_mha", "mixattention_moska",
-        "wgqa", "gqa", "oha", "block_transformer_hiba", "progressive_token_pruning",
-        "nasc_attention", "nha_attention", "token_compressed_attention",
-        "reap_moe", "samba_moe", "expert_choice_moe"
+        "bam_umoe",
+        "moe_deltakv_paged",
+        "compressed_mha",
+        "mixattention_moska",
+        "wgqa",
+        "gqa",
+        "oha",
+        "block_transformer_hiba",
+        "progressive_token_pruning",
+        "nasc_attention",
+        "nha_attention",
+        "token_compressed_attention",
+        "reap_moe",
+        "samba_moe",
+        "expert_choice_moe",
     ]
 
     for name in names:
@@ -62,5 +73,6 @@ def test_attentions():
         except Exception as e:
             print(f"[{name}] ERROR: {e}")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     test_attentions()

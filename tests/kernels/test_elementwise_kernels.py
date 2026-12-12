@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for elementwise kernels."""
+
 import torch
 import torch.nn.functional as F
 from neuralops.core.triton_kernels.elementwise import fused_swiglu, fused_fast_gelu

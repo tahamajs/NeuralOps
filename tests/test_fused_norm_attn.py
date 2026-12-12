@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for FusedNormAttention."""
+
 import torch
 import torch.nn as nn
 from neuralops.core.fused_norm_attention import FusedNormAttention

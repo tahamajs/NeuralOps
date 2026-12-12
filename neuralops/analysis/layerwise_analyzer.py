@@ -337,7 +337,7 @@ def estimate_intrinsic_dimension(hidden_states: np.ndarray, k: int = 5) -> float
     if hidden_states.ndim == 1:
         return 1.0
     if hidden_states.ndim != 2:
-        raise ValueError("hidden_states must have shape [samples, features], " f"got {hidden_states.shape}")
+        raise ValueError(f"hidden_states must have shape [samples, features], got {hidden_states.shape}")
     N, D = hidden_states.shape
     if N == 0 or D == 0:
         return 0.0

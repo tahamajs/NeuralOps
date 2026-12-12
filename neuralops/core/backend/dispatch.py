@@ -205,6 +205,5 @@ def dispatch(op_name: str, *args: Any, backend: Optional[str] = None, **kwargs: 
             )
         except RuntimeError as exc:
             raise KernelNotAvailableError(
-                f"Operation '{op_name}' could not be dispatched: {exc}. "
-                f"Available backends: {available_backends()}"
+                f"Operation '{op_name}' could not be dispatched: {exc}. Available backends: {available_backends()}"
             ) from exc

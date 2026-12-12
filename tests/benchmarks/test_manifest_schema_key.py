@@ -49,5 +49,10 @@ def test_manifest_uses_dollar_schema_key(tmp_path: Path) -> None:
         manifest_data = json.load(f)
 
     assert "$schema" in manifest_data, f"Expected '$schema' key in manifest, keys found: {list(manifest_data.keys())}"
-    assert "" not in manifest_data, f"Empty string key '' must not exist in manifest, keys found: {list(manifest_data.keys())}"
-    assert manifest_data["$schema"] == "https://raw.githubusercontent.com/tahamajs/NeuralOps/main/schemas/benchmark_manifest_v1.json"
+    assert "" not in manifest_data, (
+        f"Empty string key '' must not exist in manifest, keys found: {list(manifest_data.keys())}"
+    )
+    assert (
+        manifest_data["$schema"]
+        == "https://raw.githubusercontent.com/tahamajs/NeuralOps/main/schemas/benchmark_manifest_v1.json"
+    )

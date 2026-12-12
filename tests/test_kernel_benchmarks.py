@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for kernel benchmark harness."""
+
 from neuralops.benchmarks.kernel_benchmark import benchmark_kernel, run_attention_kernel_benchmarks
 
 

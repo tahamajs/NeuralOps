@@ -102,6 +102,7 @@ def test_dispatch_fail_closed_cpu_tensor_when_cuda_forced():
     Passing a CPU tensor while forcing 'cuda' backend MUST raise a RuntimeError.
     Silent fallback to CPU or silent failure is strictly banned.
     """
+
     # Dummy operators
     def dummy_cuda_fn(x):
         if not x.is_cuda:

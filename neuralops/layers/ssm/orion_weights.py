@@ -16,6 +16,7 @@ import torch.nn as nn
 
 logger = logging.getLogger(__name__)
 
+
 def copy_weights(self, src: Any) -> None:
     if src is None:
         return

@@ -229,7 +229,7 @@ class GatedDeltaNetBlock(BaseAttention):
                         )
                     else:
                         logger.warning(
-                            "GatedDeltaNetBlock: cannot match Q rows (%d) " "to K rows (%d) for MHA transfer.",
+                            "GatedDeltaNetBlock: cannot match Q rows (%d) to K rows (%d) for MHA transfer.",
                             q_rows,
                             k_rows,
                         )
@@ -284,7 +284,7 @@ class GatedDeltaNetBlock(BaseAttention):
                         w_norm = float(torch.linalg.norm(w.data.float()).item())
                         if w_norm < 1e-4:
                             logger.warning(
-                                "GatedDeltaNetBlock: '%s' weight has near-zero " "Frobenius norm (%.2e).",
+                                "GatedDeltaNetBlock: '%s' weight has near-zero Frobenius norm (%.2e).",
                                 name,
                                 w_norm,
                             )
@@ -534,14 +534,14 @@ def inject_gated_deltanet_block(
             target.self_attn = new_block
         else:
             logger.error(
-                "inject_gated_deltanet_block: no writable attention attribute " "on %s",
+                "inject_gated_deltanet_block: no writable attention attribute on %s",
                 target.__class__.__name__,
             )
             return None
 
-        assert (
-            new_block.is_nested_encoder == new_block.deltanet.is_nested_encoder
-        ), "GatedDeltaNetBlock nested flag desynced"
+        assert new_block.is_nested_encoder == new_block.deltanet.is_nested_encoder, (
+            "GatedDeltaNetBlock nested flag desynced"
+        )
 
         return new_block
 

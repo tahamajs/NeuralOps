@@ -19,9 +19,7 @@ def parse_yaml_string(content: str) -> BenchmarkConfig:
     try:
         raw: Any = yaml.safe_load(content)
         if not isinstance(raw, dict):
-            raise ConfigValidationError(
-                f"Expected YAML mapping at root, got {type(raw).__name__}"
-            )
+            raise ConfigValidationError(f"Expected YAML mapping at root, got {type(raw).__name__}")
         return BenchmarkConfig(**raw)
     except ValidationError as e:
         raise ConfigValidationError(f"Configuration validation failed:\n{e}") from e

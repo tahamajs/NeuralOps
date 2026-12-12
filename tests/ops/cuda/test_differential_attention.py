@@ -10,6 +10,7 @@ from torch.amp import autocast
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.differential_attention import differential_attention
 
+
 def test_differential_attention_cpu_fallback():
     B, H, L, D = 2, 4, 16, 32
     q1 = torch.randn(B, H, L, D)
@@ -21,6 +22,7 @@ def test_differential_attention_cpu_fallback():
     assert out.shape == (B, H, L, D)
     assert not torch.isnan(out).any()
 
+
 def test_differential_attention_top_level_dispatch():
     B, H, L, D = 1, 2, 8, 16
     q1 = torch.randn(B, H, L, D)
@@ -30,6 +32,7 @@ def test_differential_attention_top_level_dispatch():
     v = torch.randn(B, H, L, D)
     out = noc.differential_attention(q1, k1, q2, k2, v)
     assert out.shape == (B, H, L, D)
+
 
 def test_differential_attention_compliance():
     base = Path("neuralops/ops/cuda/differential_attention")

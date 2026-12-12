@@ -84,6 +84,7 @@ def test_register_neuralops_with_huggingface():
     register_neuralops_with_huggingface()
     try:
         import transformers.modeling_utils as hf_utils
+
         if hasattr(hf_utils, "ALL_ATTENTION_FUNCTIONS"):
             assert "neuralops_cosformer" in hf_utils.ALL_ATTENTION_FUNCTIONS
     except ImportError:

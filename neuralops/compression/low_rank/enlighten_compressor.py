@@ -477,8 +477,7 @@ class ENLightenCompressor(BaseCompressor):
         )
 
         logger.info(
-            "ENLighten compression complete: %d compressed, %d fallback. "
-            "Avg error: %.4f, Effective Param Ratio: %.4f",
+            "ENLighten compression complete: %d compressed, %d fallback. Avg error: %.4f, Effective Param Ratio: %.4f",
             len(self.compressed_layers),
             len(self.fallback_layers),
             avg_err,

@@ -1,5 +1,5 @@
-
 import logging
+
 logger = logging.getLogger(__name__)
 #!/usr/bin/env python3
 # Copyright (c) 2024-2026, Taha Majlesi
@@ -174,7 +174,9 @@ for m_info in MODELS:
         )
         del model
     except Exception as e:
-        logger.info(f"| {'Dense Baseline':<24} | {'FAILED':<15} | {'-':<20} | {'-':<15} | {str(e)[:15]:<15} |", flush=True)
+        logger.info(
+            f"| {'Dense Baseline':<24} | {'FAILED':<15} | {'-':<20} | {'-':<15} | {str(e)[:15]:<15} |", flush=True
+        )
 
     # 2. Evaluate Candidates with Attention Surgery
     for meth_name, attn_key, _ in METHODS[1:]:

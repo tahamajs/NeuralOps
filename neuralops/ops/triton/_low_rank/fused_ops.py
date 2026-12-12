@@ -30,6 +30,7 @@ from neuralops.ops.triton._types import (
     triton,
 )
 
+
 def fused_linformer_seq_proj_pytorch(
     proj_mat: torch.Tensor,
     seq_tensor: torch.Tensor,
@@ -405,5 +406,3 @@ def fused_int4_lut_dequant_matmul_pytorch(
     if bias is not None:
         out = out + bias
     return out
-
-

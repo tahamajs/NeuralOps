@@ -130,9 +130,7 @@ class LearnedBlockRouter(nn.Module):
                     h = torch.nan_to_num(h, nan=0.0, posinf=1.0, neginf=-1.0)
             block_logits = h
         except (RuntimeError, Exception) as exc:
-            logger.warning(
-                "LearnedBlockRouter cuBLAS/forward error: %s. Falling back to FP32 calculation.", exc
-            )
+            logger.warning("LearnedBlockRouter cuBLAS/forward error: %s. Falling back to FP32 calculation.", exc)
             with torch.no_grad():
                 h_fp32 = q_rep.float().contiguous()
                 for layer in self.router:
@@ -567,7 +565,11 @@ class NativeSparseAttention(BaseAttention):
         return_mask = return_mask or kwargs.get("return_mask", False)
 
         x_in = hidden_states
-        if not torch.is_autocast_enabled() and hasattr(self.q_proj, "weight") and x_in.dtype != self.q_proj.weight.dtype:
+        if (
+            not torch.is_autocast_enabled()
+            and hasattr(self.q_proj, "weight")
+            and x_in.dtype != self.q_proj.weight.dtype
+        ):
             x_in = x_in.to(self.q_proj.weight.dtype)
 
         q_raw = self.q_proj(x_in).contiguous()
@@ -638,13 +640,15 @@ class NativeSparseAttention(BaseAttention):
                     is_causal=_is_causal,
                     dropout_p=self.dropout.p if self.training else 0.0,
                 )
-                _sdpa_out = (
-                    _sdpa_out.to(compute_dtype).transpose(1, 2).contiguous().view(B, L, self.all_head_size)
-                )
+                _sdpa_out = _sdpa_out.to(compute_dtype).transpose(1, 2).contiguous().view(B, L, self.all_head_size)
                 _sdpa_out = torch.nan_to_num(_sdpa_out, nan=0.0, posinf=1e4, neginf=-1e4)
                 if getattr(self, "is_nested_encoder", False):
                     return _sdpa_out, None
-                if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and _sdpa_out.dtype != self.out_proj.weight.dtype:
+                if (
+                    not torch.is_autocast_enabled()
+                    and hasattr(self.out_proj, "weight")
+                    and _sdpa_out.dtype != self.out_proj.weight.dtype
+                ):
                     _sdpa_out = _sdpa_out.to(self.out_proj.weight.dtype)
                 return self.out_proj(_sdpa_out), None
             except Exception as exc:
@@ -801,7 +805,11 @@ class NativeSparseAttention(BaseAttention):
         if self.is_nested_encoder:
             output = context
         else:
-            if not torch.is_autocast_enabled() and hasattr(self.out_proj, "weight") and context.dtype != self.out_proj.weight.dtype:
+            if (
+                not torch.is_autocast_enabled()
+                and hasattr(self.out_proj, "weight")
+                and context.dtype != self.out_proj.weight.dtype
+            ):
                 context = context.to(self.out_proj.weight.dtype)
             output = self.out_proj(context)
 

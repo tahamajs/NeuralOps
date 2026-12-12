@@ -57,8 +57,6 @@ def test_import_neuralops_without_torch() -> None:
         check=False,
     )
 
-    assert result.returncode == 0, (
-        f"Subprocess failed.\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
-    )
+    assert result.returncode == 0, f"Subprocess failed.\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     assert "version=" in result.stdout
     assert "GUARD_OK" in result.stdout

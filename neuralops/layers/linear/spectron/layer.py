@@ -17,14 +17,17 @@ from .linear import LowRankSparseLinear
 log = logging.getLogger(__name__)
 logger = log
 
+
 def _autocast_off(x: torch.Tensor):
     import contextlib
+
     if hasattr(torch, "autocast") and x.device.type in ("cuda", "cpu"):
         try:
             return torch.autocast(device_type=x.device.type, enabled=False)
         except Exception:
             pass
     return contextlib.nullcontext()
+
 
 @ATTENTION_REGISTRY.register("spectron", supports_causal=True, supports_gqa=True)
 class SpectronAttention(BaseAttention):
@@ -92,7 +95,20 @@ class SpectronAttention(BaseAttention):
             self.is_decoder = bool(is_decoder)
         else:
             _mt = str(_cfg_get(model_config, "model_type", "") or "").lower()
-            _dec_pfx = ("gpt", "qwen", "llama", "mistral", "gemma", "phi", "opt", "bloom", "falcon", "olmo", "mpt", "stablelm")
+            _dec_pfx = (
+                "gpt",
+                "qwen",
+                "llama",
+                "mistral",
+                "gemma",
+                "phi",
+                "opt",
+                "bloom",
+                "falcon",
+                "olmo",
+                "mpt",
+                "stablelm",
+            )
             self.is_decoder = (
                 bool(_cfg_get(model_config, "is_decoder", False))
                 or bool(_cfg_get(model_config, "causal", False))
@@ -127,8 +143,14 @@ class SpectronAttention(BaseAttention):
         self.o_up = nn.Linear(self.ranks["o"], self.hidden_size, bias=True)
 
         for mod in (
-            self.q_down, self.q_up, self.k_down, self.k_up,
-            self.v_down, self.v_up, self.o_down, self.o_up,
+            self.q_down,
+            self.q_up,
+            self.k_down,
+            self.k_up,
+            self.v_down,
+            self.v_up,
+            self.o_down,
+            self.o_up,
         ):
             nn.init.orthogonal_(mod.weight)
             if mod.bias is not None:
@@ -170,7 +192,11 @@ class SpectronAttention(BaseAttention):
             self.register_parameter("o_sparse", None)
 
         dropout_p = _cfg_get(
-            model_config, "dropout", _cfg_get(model_config, "hidden_dropout_prob", _cfg_get(model_config, "attention_probs_dropout_prob", dropout)),
+            model_config,
+            "dropout",
+            _cfg_get(
+                model_config, "hidden_dropout_prob", _cfg_get(model_config, "attention_probs_dropout_prob", dropout)
+            ),
         )
         self.dropout = nn.Dropout(float(dropout_p) if dropout_p is not None else 0.1)
 
@@ -179,7 +205,13 @@ class SpectronAttention(BaseAttention):
             self.copy_weights(src_attn)
 
     def _factorise_and_set(
-        self, W: torch.Tensor, bias: torch.Tensor | None, down: nn.Linear, up: nn.Linear, rank: int, whitening_L: torch.Tensor | None = None,
+        self,
+        W: torch.Tensor,
+        bias: torch.Tensor | None,
+        down: nn.Linear,
+        up: nn.Linear,
+        rank: int,
+        whitening_L: torch.Tensor | None = None,
     ) -> None:
         with torch.no_grad():
             W_f = W.float()
@@ -224,8 +256,16 @@ class SpectronAttention(BaseAttention):
             w_v, b_v = None, None
             w_o, b_o = None, None
             src_cls_name = getattr(old_attn, "__class__", type(old_attn)).__name__
-            has_out_proj = any(hasattr(old_attn, a) for a in ("dense", "out_proj", "c_proj", "out_lin", "o_proj", "wo", "o", "proj"))
-            if src_cls_name in ("BertSelfAttention", "RobertaSelfAttention", "XLMRobertaSelfAttention", "ElectraSelfAttention", "DebertaSelfAttention") or (hasattr(old_attn, "query") and not has_out_proj):
+            has_out_proj = any(
+                hasattr(old_attn, a) for a in ("dense", "out_proj", "c_proj", "out_lin", "o_proj", "wo", "o", "proj")
+            )
+            if src_cls_name in (
+                "BertSelfAttention",
+                "RobertaSelfAttention",
+                "XLMRobertaSelfAttention",
+                "ElectraSelfAttention",
+                "DebertaSelfAttention",
+            ) or (hasattr(old_attn, "query") and not has_out_proj):
                 self.is_nested_encoder = True
             if hasattr(old_attn, "self") and hasattr(old_attn, "output"):
                 self.is_nested_encoder = True
@@ -240,7 +280,12 @@ class SpectronAttention(BaseAttention):
                 weight = getattr(base_c, "weight", getattr(c_attn_mod, "weight", None))
                 if weight is not None:
                     weight = weight.data.clone()
-                    is_conv1d = ((c_attn_mod.__class__.__name__ == "Conv1D") or (base_c.__class__.__name__ == "Conv1D") or hasattr(c_attn_mod, "nf") or hasattr(base_c, "nf"))
+                    is_conv1d = (
+                        (c_attn_mod.__class__.__name__ == "Conv1D")
+                        or (base_c.__class__.__name__ == "Conv1D")
+                        or hasattr(c_attn_mod, "nf")
+                        or hasattr(base_c, "nf")
+                    )
                     if is_conv1d or (weight.dim() == 2 and weight.shape[1] == 3 * self.hidden_size):
                         weight = weight.t().contiguous()
                     bias = getattr(base_c, "bias", getattr(c_attn_mod, "bias", None))
@@ -288,44 +333,88 @@ class SpectronAttention(BaseAttention):
                 except Exception as e:
                     log.debug("UniversalAdapter fallback failed: %s", e)
             missing = []
-            if w_q is None: missing.append("query")
-            if w_k is None: missing.append("key")
-            if w_v is None: missing.append("value")
+            if w_q is None:
+                missing.append("query")
+            if w_k is None:
+                missing.append("key")
+            if w_v is None:
+                missing.append("value")
             if missing:
                 logger.warning("Spectron: missing %s; keeping random init.", missing)
                 return
+
             def _orient(w, out_dim, in_dim):
-                if w.shape == (out_dim, in_dim): return w
-                if w.shape == (in_dim, out_dim): return w.t().contiguous()
+                if w.shape == (out_dim, in_dim):
+                    return w
+                if w.shape == (in_dim, out_dim):
+                    return w.t().contiguous()
                 return w
+
             w_q = _orient(w_q, self.q_head_size, self.hidden_size)
-            self._factorise_and_set(w_q, b_q, self.q_down, self.q_up, self.ranks["q"], whitening_L=self.whitening.get("q", None))
+            self._factorise_and_set(
+                w_q, b_q, self.q_down, self.q_up, self.ranks["q"], whitening_L=self.whitening.get("q", None)
+            )
             if w_k.shape[0] == self.kv_head_size:
                 w_k = _orient(w_k, self.kv_head_size, self.hidden_size)
-                self._factorise_and_set(w_k, b_k, self.k_down, self.k_up, self.ranks["k"], whitening_L=self.whitening.get("k", None))
+                self._factorise_and_set(
+                    w_k, b_k, self.k_down, self.k_up, self.ranks["k"], whitening_L=self.whitening.get("k", None)
+                )
             else:
                 rep = max(1, w_k.shape[0] // self.kv_head_size)
                 w_k_pooled = w_k.view(self.num_kv_heads, rep, self.head_dim, -1).mean(dim=1).view(self.kv_head_size, -1)
-                b_k_pooled = (b_k.view(self.num_kv_heads, rep, self.head_dim).mean(dim=1).view(-1) if b_k is not None else None)
-                self._factorise_and_set(w_k_pooled, b_k_pooled, self.k_down, self.k_up, self.ranks["k"], whitening_L=self.whitening.get("k", None))
+                b_k_pooled = (
+                    b_k.view(self.num_kv_heads, rep, self.head_dim).mean(dim=1).view(-1) if b_k is not None else None
+                )
+                self._factorise_and_set(
+                    w_k_pooled,
+                    b_k_pooled,
+                    self.k_down,
+                    self.k_up,
+                    self.ranks["k"],
+                    whitening_L=self.whitening.get("k", None),
+                )
             if w_v.shape[0] == self.kv_head_size:
                 w_v = _orient(w_v, self.kv_head_size, self.hidden_size)
-                self._factorise_and_set(w_v, b_v, self.v_down, self.v_up, self.ranks["v"], whitening_L=self.whitening.get("v", None))
+                self._factorise_and_set(
+                    w_v, b_v, self.v_down, self.v_up, self.ranks["v"], whitening_L=self.whitening.get("v", None)
+                )
             else:
                 rep = max(1, w_v.shape[0] // self.kv_head_size)
                 w_v_pooled = w_v.view(self.num_kv_heads, rep, self.head_dim, -1).mean(dim=1).view(self.kv_head_size, -1)
-                b_v_pooled = (b_v.view(self.num_kv_heads, rep, self.head_dim).mean(dim=1).view(-1) if b_v is not None else None)
-                self._factorise_and_set(w_v_pooled, b_v_pooled, self.v_down, self.v_up, self.ranks["v"], whitening_L=self.whitening.get("v", None))
+                b_v_pooled = (
+                    b_v.view(self.num_kv_heads, rep, self.head_dim).mean(dim=1).view(-1) if b_v is not None else None
+                )
+                self._factorise_and_set(
+                    w_v_pooled,
+                    b_v_pooled,
+                    self.v_down,
+                    self.v_up,
+                    self.ranks["v"],
+                    whitening_L=self.whitening.get("v", None),
+                )
             if w_o is not None and not self.is_nested_encoder:
                 w_o = _orient(w_o, self.hidden_size, self.q_head_size)
-                self._factorise_and_set(w_o, b_o, self.o_down, self.o_up, self.ranks["o"], whitening_L=self.whitening.get("o", None))
-            if hasattr(old_attn, "is_decoder"): self.is_decoder = bool(old_attn.is_decoder)
-            elif hasattr(old_attn, "c_attn") or "gpt" in old_attn.__class__.__name__.lower(): self.is_decoder = True
+                self._factorise_and_set(
+                    w_o, b_o, self.o_down, self.o_up, self.ranks["o"], whitening_L=self.whitening.get("o", None)
+                )
+            if hasattr(old_attn, "is_decoder"):
+                self.is_decoder = bool(old_attn.is_decoder)
+            elif hasattr(old_attn, "c_attn") or "gpt" in old_attn.__class__.__name__.lower():
+                self.is_decoder = True
 
-    def _linear_proj(self, x: torch.Tensor, down: nn.Linear, up: nn.Linear, lora_A: nn.Parameter | None, lora_B: nn.Parameter | None, sparse_w: nn.Parameter | None) -> torch.Tensor:
+    def _linear_proj(
+        self,
+        x: torch.Tensor,
+        down: nn.Linear,
+        up: nn.Linear,
+        lora_A: nn.Parameter | None,
+        lora_B: nn.Parameter | None,
+        sparse_w: nn.Parameter | None,
+    ) -> torch.Tensor:
         if x.is_cuda and x.dtype in (torch.float16, torch.bfloat16):
             try:
                 from neuralops.ops.cuda.low_rank_svd import fused_lowrank_gated_gemm
+
                 base = fused_lowrank_gated_gemm(x, down.weight, up.weight, bias=up.bias)
                 if self.lora_rank > 0 and lora_A is not None and lora_B is not None:
                     base = base + F.linear(F.linear(x, lora_A.to(x.dtype)), lora_B.to(x.dtype)) * self.scaling
@@ -335,15 +424,20 @@ class SpectronAttention(BaseAttention):
             except Exception:
                 try:
                     from neuralops.ops.triton._types import FORCE_PYTORCH_FALLBACK
+
                     if not FORCE_PYTORCH_FALLBACK:
                         from neuralops.ops.triton.low_rank import fused_down_up_gemm_bias_triton
-                        base = fused_down_up_gemm_bias_triton(x, down.weight.t().contiguous(), up.weight.t().contiguous(), up.bias)
+
+                        base = fused_down_up_gemm_bias_triton(
+                            x, down.weight.t().contiguous(), up.weight.t().contiguous(), up.bias
+                        )
                         if self.lora_rank > 0 and lora_A is not None and lora_B is not None:
                             base = base + F.linear(F.linear(x, lora_A.to(x.dtype)), lora_B.to(x.dtype)) * self.scaling
                         if self.add_sparse and sparse_w is not None:
                             base = base + F.linear(x, sparse_w.to(x.dtype))
                         return base
-                except Exception: pass
+                except Exception:
+                    pass
         out = up(down(x))
         if self.lora_rank > 0 and lora_A is not None and lora_B is not None:
             a, b = lora_A.to(x.dtype), lora_B.to(x.dtype)
@@ -377,13 +471,16 @@ class SpectronAttention(BaseAttention):
         Q = Q.view(B, N, self.num_heads, self.head_dim).transpose(1, 2).contiguous()
         K = K.view(B, kv_len, self.num_kv_heads, self.head_dim).transpose(1, 2).contiguous()
         V = V.view(B, kv_len, self.num_kv_heads, self.head_dim).transpose(1, 2).contiguous()
-        if position_embeddings is None: position_embeddings = kwargs.get("position_embeddings")
+        if position_embeddings is None:
+            position_embeddings = kwargs.get("position_embeddings")
         if position_embeddings is not None and not is_cross:
             cos, sin = position_embeddings
             past_len = 0
             if past_key_value is not None:
-                if isinstance(past_key_value, (tuple, list)) and len(past_key_value) >= 1: past_len = past_key_value[0].shape[-2]
-                elif hasattr(past_key_value, "key_cache") and past_key_value.key_cache: past_len = past_key_value.key_cache[0].shape[-2]
+                if isinstance(past_key_value, (tuple, list)) and len(past_key_value) >= 1:
+                    past_len = past_key_value[0].shape[-2]
+                elif hasattr(past_key_value, "key_cache") and past_key_value.key_cache:
+                    past_len = past_key_value.key_cache[0].shape[-2]
             cos, sin = cos[..., past_len : past_len + N, :], sin[..., past_len : past_len + N, :]
             Q, K = apply_rotary_pos_emb(Q, K, cos, sin)
         if self.num_kv_heads < self.num_heads:
@@ -394,53 +491,76 @@ class SpectronAttention(BaseAttention):
         eff_mask = encoder_attention_mask if is_cross else attention_mask
         if eff_mask is None and head_mask is None and not output_attentions:
             try:
-                context = F.scaled_dot_product_attention(Q, K, V, is_causal=is_causal, dropout_p=self.dropout.p if self.training else 0.0)
+                context = F.scaled_dot_product_attention(
+                    Q, K, V, is_causal=is_causal, dropout_p=self.dropout.p if self.training else 0.0
+                )
                 context = context.transpose(1, 2).contiguous().view(B, N, self.all_head_size)
-            except Exception: context = None
+            except Exception:
+                context = None
         if context is None:
             scores = torch.matmul(Q.float(), K.float().transpose(-2, -1).contiguous()) * scale
             if is_causal:
-                causal = torch.triu(torch.full((N, kv_len), float("-inf"), device=scores.device, dtype=torch.float32), diagonal=1 + max(0, kv_len - N)).unsqueeze(0).unsqueeze(0)
+                causal = (
+                    torch.triu(
+                        torch.full((N, kv_len), float("-inf"), device=scores.device, dtype=torch.float32),
+                        diagonal=1 + max(0, kv_len - N),
+                    )
+                    .unsqueeze(0)
+                    .unsqueeze(0)
+                )
                 scores = scores + causal
             if eff_mask is not None:
-                if eff_mask.dim() == 2: scores = scores + (eff_mask.unsqueeze(1).unsqueeze(2).float() - 1.0) * 10000.0
-                elif eff_mask.dim() == 3: scores = scores + eff_mask.unsqueeze(1).float()
-                elif eff_mask.dim() == 4: scores = scores + eff_mask.float()
+                if eff_mask.dim() == 2:
+                    scores = scores + (eff_mask.unsqueeze(1).unsqueeze(2).float() - 1.0) * 10000.0
+                elif eff_mask.dim() == 3:
+                    scores = scores + eff_mask.unsqueeze(1).float()
+                elif eff_mask.dim() == 4:
+                    scores = scores + eff_mask.float()
             scores = torch.nan_to_num(scores, nan=-1e4, posinf=1e4, neginf=-1e4)
             attn_weights = F.softmax(scores, dim=-1).to(hidden_states.dtype)
             attn_weights = torch.nan_to_num(attn_weights, nan=0.0)
             attn_weights = self.dropout(attn_weights)
             if head_mask is not None:
                 hm = head_mask.to(attn_weights.dtype)
-                if hm.dim() == 1: hm = hm.view(1, -1, 1, 1)
-                elif hm.dim() == 2: hm = hm.view(hm.shape[0], hm.shape[1], 1, 1)
-                elif hm.dim() == 3: hm = hm.unsqueeze(1)
+                if hm.dim() == 1:
+                    hm = hm.view(1, -1, 1, 1)
+                elif hm.dim() == 2:
+                    hm = hm.view(hm.shape[0], hm.shape[1], 1, 1)
+                elif hm.dim() == 3:
+                    hm = hm.unsqueeze(1)
                 attn_weights = attn_weights * hm
             context = torch.matmul(attn_weights, V).transpose(1, 2).contiguous().view(B, N, self.all_head_size)
         context = torch.nan_to_num(context, nan=0.0, posinf=1e4, neginf=-1e4)
-        if self.is_nested_encoder: output = context
-        else: output = self._linear_proj(context, self.o_down, self.o_up, self.o_lora_A, self.o_lora_B, self.o_sparse)
+        if self.is_nested_encoder:
+            output = context
+        else:
+            output = self._linear_proj(context, self.o_down, self.o_up, self.o_lora_A, self.o_lora_B, self.o_sparse)
         return output, (attn_weights if output_attentions else None)
 
     def total_sparse_l1(self) -> torch.Tensor:
-        if not self.add_sparse: return torch.zeros((), device=self.q_down.weight.device)
+        if not self.add_sparse:
+            return torch.zeros((), device=self.q_down.weight.device)
         total = torch.zeros((), device=self.q_down.weight.device)
         for s in (self.q_sparse, self.k_sparse, self.v_sparse, self.o_sparse):
-            if s is not None: total = total + s.abs().sum()
+            if s is not None:
+                total = total + s.abs().sum()
         return total
 
     def prune_all_sparse(self, sparsity: float) -> None:
         with torch.no_grad():
             for s in (self.q_sparse, self.k_sparse, self.v_sparse, self.o_sparse):
-                if s is None or s.numel() == 0: continue
+                if s is None or s.numel() == 0:
+                    continue
                 keep = int(s.numel() * (1.0 - sparsity))
                 if keep <= 0:
                     s.zero_()
                     continue
-                if keep >= s.numel(): continue
+                if keep >= s.numel():
+                    continue
                 flat = s.abs().view(-1)
                 kth = torch.kthvalue(flat, s.numel() - keep).values
                 s.mul_(s.abs() >= kth)
+
 
 def inject_spectron(
     layer: Any = None,
@@ -457,24 +577,48 @@ def inject_spectron(
         logger.warning("inject_spectron: max recursion depth exceeded.")
         return None
     target = layer if layer is not None else model
-    if target is None: target = kwargs.get("model", kwargs.get("layer"))
-    if target is None: return None
+    if target is None:
+        target = kwargs.get("model", kwargs.get("layer"))
+    if target is None:
+        return None
     cfg = model_config if model_config is not None else getattr(target, "config", None)
     layer_list = None
-    for path in (("distilbert", "transformer", "layer"), ("roberta", "encoder", "layer"), ("bert", "encoder", "layer"), ("transformer", "h"), ("model", "layers"), ("encoder", "layer"), ("layers",), ("h",)):
+    for path in (
+        ("distilbert", "transformer", "layer"),
+        ("roberta", "encoder", "layer"),
+        ("bert", "encoder", "layer"),
+        ("transformer", "h"),
+        ("model", "layers"),
+        ("encoder", "layer"),
+        ("layers",),
+        ("h",),
+    ):
         obj = target
         ok = True
         for p in path:
-            if hasattr(obj, p): obj = getattr(obj, p)
-            else: ok = False; break
+            if hasattr(obj, p):
+                obj = getattr(obj, p)
+            else:
+                ok = False
+                break
         if ok and isinstance(obj, (nn.ModuleList, list)):
-            layer_list = obj; break
+            layer_list = obj
+            break
     if layer_list is not None:
         n_injected = 0
         tot = len(layer_list)
         for idx, lyr in enumerate(layer_list):
-            res = inject_spectron(layer=lyr, model_config=cfg, comp_config=comp_config, layer_idx=idx, total_layers=tot, _depth=_depth + 1, **kwargs)
-            if res is not None: n_injected += 1
+            res = inject_spectron(
+                layer=lyr,
+                model_config=cfg,
+                comp_config=comp_config,
+                layer_idx=idx,
+                total_layers=tot,
+                _depth=_depth + 1,
+                **kwargs,
+            )
+            if res is not None:
+                n_injected += 1
         return target if n_injected > 0 else None
     src_attn = old_attn
     if src_attn is None:
@@ -482,38 +626,63 @@ def inject_spectron(
             if hasattr(target, attr):
                 cand = getattr(target, attr)
                 if isinstance(cand, nn.Module) and cand is not target:
-                    src_attn = getattr(cand, "self", cand); break
-    if src_attn is None: src_attn = target
-    if isinstance(src_attn, SpectronAttention) or "Spectron" in src_attn.__class__.__name__: return None
-    if cfg is None: cfg = getattr(src_attn, "config", None) or getattr(target, "config", None)
+                    src_attn = getattr(cand, "self", cand)
+                    break
+    if src_attn is None:
+        src_attn = target
+    if isinstance(src_attn, SpectronAttention) or "Spectron" in src_attn.__class__.__name__:
+        return None
+    if cfg is None:
+        cfg = getattr(src_attn, "config", None) or getattr(target, "config", None)
     h_size = _cfg_get(cfg, "hidden_size", _cfg_get(cfg, "dim", kwargs.get("hidden_size", 768)))
     rank = _cfg_get(comp_config, "svd_rank", _cfg_get(comp_config, "rank", kwargs.pop("rank", min(64, h_size))))
     ranks = kwargs.pop("ranks", None)
-    if ranks is None: ranks = {"q": rank, "k": rank, "v": rank, "o": rank}
+    if ranks is None:
+        ranks = {"q": rank, "k": rank, "v": rank, "o": rank}
     lr = _cfg_get(comp_config, "lora_rank", kwargs.get("lora_rank", 16))
     dropout = _cfg_get(comp_config, "dropout", kwargs.get("dropout", 0.1))
     whitening = kwargs.pop("whitening", None)
     try:
-        new_attn = SpectronAttention(config=cfg, old_attn=src_attn, ranks=ranks, lora_rank=lr, dropout=dropout, whitening=whitening, **kwargs)
+        new_attn = SpectronAttention(
+            config=cfg, old_attn=src_attn, ranks=ranks, lora_rank=lr, dropout=dropout, whitening=whitening, **kwargs
+        )
         p = next(src_attn.parameters(), None)
-        if p is not None: new_attn.to(device=p.device, dtype=p.dtype)
+        if p is not None:
+            new_attn.to(device=p.device, dtype=p.dtype)
     except Exception as e:
-        logger.error("Spectron inject failed: %s", e); return None
+        logger.error("Spectron inject failed: %s", e)
+        return None
     if hasattr(target, "attention"):
-        if hasattr(target.attention, "self"): new_attn.is_nested_encoder = True; target.attention.self = new_attn
-        else: new_attn.is_nested_encoder = False; target.attention = new_attn
-    elif hasattr(target, "attn"): new_attn.is_nested_encoder = False; target.attn = new_attn
-    elif hasattr(target, "self_attn"): new_attn.is_nested_encoder = False; target.self_attn = new_attn
-    elif hasattr(target, "self"): new_attn.is_nested_encoder = True; target.self = new_attn
+        if hasattr(target.attention, "self"):
+            new_attn.is_nested_encoder = True
+            target.attention.self = new_attn
+        else:
+            new_attn.is_nested_encoder = False
+            target.attention = new_attn
+    elif hasattr(target, "attn"):
+        new_attn.is_nested_encoder = False
+        target.attn = new_attn
+    elif hasattr(target, "self_attn"):
+        new_attn.is_nested_encoder = False
+        target.self_attn = new_attn
+    elif hasattr(target, "self"):
+        new_attn.is_nested_encoder = True
+        target.self = new_attn
     return new_attn
 
-try: from transformers import TrainerCallback as _HFTrainerCallback
-except ImportError: _HFTrainerCallback = object
+
+try:
+    from transformers import TrainerCallback as _HFTrainerCallback
+except ImportError:
+    _HFTrainerCallback = object
+
 
 class SparsePruningCallback(_HFTrainerCallback):
     def __init__(self, model: Any, prune_freq: int = 200, final_sparsity: float = 0.7):
         self.model, self.prune_freq, self.final_sparsity = model, prune_freq, final_sparsity
+
     def on_step_end(self, args, state, control, **kwargs):
         if state.global_step > 0 and state.global_step % self.prune_freq == 0:
             for m in self.model.modules():
-                if isinstance(m, SpectronAttention) and m.add_sparse: m.prune_all_sparse(self.final_sparsity)
+                if isinstance(m, SpectronAttention) and m.add_sparse:
+                    m.prune_all_sparse(self.final_sparsity)

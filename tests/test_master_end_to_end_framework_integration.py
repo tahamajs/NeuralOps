@@ -36,13 +36,16 @@ from neuralops.core._attention_surgery import heal_replaced_model
 
 class ToyTransformer(nn.Module):
     """Simple multi-layer transformer model for integration testing."""
+
     def __init__(self, vocab_size=100, hidden_size=64, num_layers=2):
         super().__init__()
         self.embed = nn.Embedding(vocab_size, hidden_size)
-        self.layers = nn.ModuleList([
-            nn.TransformerEncoderLayer(d_model=hidden_size, nhead=4, dim_feedforward=128, batch_first=True)
-            for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [
+                nn.TransformerEncoderLayer(d_model=hidden_size, nhead=4, dim_feedforward=128, batch_first=True)
+                for _ in range(num_layers)
+            ]
+        )
         self.head = nn.Linear(hidden_size, vocab_size)
 
     def forward(self, input_ids):
@@ -81,9 +84,7 @@ def test_master_end_to_end_framework_integration():
     print("[Pillar 3] Compression completed.")
 
     print("[Pillar 4] Verifying 6-Pillar Distillation interface...")
-    dummy_dataloader = [
-        (torch.randint(0, 100, (2, 16), device=device), torch.randint(0, 100, (2, 16), device=device))
-    ]
+    dummy_dataloader = [(torch.randint(0, 100, (2, 16), device=device), torch.randint(0, 100, (2, 16), device=device))]
     try:
         distill(student=model, teacher=model, dataset=dummy_dataloader, epochs=1)
     except Exception as e:

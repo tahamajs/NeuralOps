@@ -167,4 +167,4 @@ def diagnose_error(
     if not auto_format:
         return f"{diagnosis}\n{recommendation}"
 
-    return f"[bold red]DIAGNOSIS:[/] {diagnosis}\n" f"[bold cyan]RECOMMENDATION:[/] {recommendation}"
+    return f"[bold red]DIAGNOSIS:[/] {diagnosis}\n[bold cyan]RECOMMENDATION:[/] {recommendation}"

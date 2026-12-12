@@ -10,8 +10,8 @@ from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.lola_attention import (LoLAAttention,
-                                                 inject_lola_attention)
+from neuralops.attentions.lola_attention import LoLAAttention, inject_lola_attention
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -20,6 +20,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -27,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -41,12 +44,14 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_lola_basic():
     cfg = MockConfig()
     attn = LoLAAttention(config=cfg, rank=16)
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_lola_lora_trainable():
     cfg = MockConfig(lora_rank=8)
@@ -56,6 +61,7 @@ def test_lola_lora_trainable():
     assert attn.q_proj.lora_A.requires_grad is True
     assert attn.q_proj.lora_B.requires_grad is True
 
+
 def test_lola_distilbert_weight_copy():
     cfg = MockConfig()
     old_attn = DummyDistilBertAttention(64)
@@ -63,6 +69,7 @@ def test_lola_distilbert_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_lola_roberta_weight_copy():
     cfg = MockConfig()
@@ -73,6 +80,7 @@ def test_lola_roberta_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_lola_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
     old_attn = DummyGPT2Attention(64)
@@ -82,8 +90,11 @@ def test_lola_gpt2_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_lola_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = LoLAAttention(config=cfg, rank=16, pretrained_attn=old_attn)
     assert attn.kv_repeat == 2
@@ -92,6 +103,7 @@ def test_lola_qwen_gqa_and_rope():
     sin = torch.randn(2, 8, 16)
     out, _ = attn(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
+
 
 def test_lola_inject_safe():
     class DummyLayer(nn.Module):
@@ -106,6 +118,7 @@ def test_lola_inject_safe():
     out, _ = layer.attention(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_lola_config_none_safe():
     attn = LoLAAttention(config=None, rank=16, hidden_size=64, num_heads=4)
     assert attn.hidden_size == 64
@@ -113,6 +126,7 @@ def test_lola_config_none_safe():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_lola_base_layer_peft_unwrapping():
     class DummyLoRALikeWrapper(nn.Module):
@@ -142,10 +156,12 @@ def test_lola_base_layer_peft_unwrapping():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_lola_no_output_scale():
     cfg = MockConfig()
     attn = LoLAAttention(config=cfg, rank=16)
     assert not hasattr(attn, "output_scale")
+
 
 def test_lola_qwen3_5_head_dim():
     class Qwen35Config:
@@ -166,8 +182,10 @@ def test_lola_qwen3_5_head_dim():
     out, _ = attn(x)
     assert out.shape == (2, 4, 1024)
 
+
 def test_lola_lowrank_cache_batch_and_heads():
     from neuralops.attentions.lola_attention import LowRankCache
+
     cache = LowRankCache(max_len=16, low_rank_k=4)
     B, H, N, D = 2, 4, 8, 16
     K = torch.randn(B, H, N, D)
@@ -184,6 +202,7 @@ def test_lola_lowrank_cache_batch_and_heads():
     k_empty, v_empty = cache.get_cached()
     assert k_empty is None and v_empty is None
 
+
 def test_lola_causal_mask_enforcement():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
     attn = LoLAAttention(config=cfg, rank=16)
@@ -193,6 +212,7 @@ def test_lola_causal_mask_enforcement():
     for i in range(6):
         for j in range(i + 1, 6):
             assert torch.all(weights[:, :, i, j] == 0.0)
+
 
 def test_lola_4d_masks():
     cfg = MockConfig()
@@ -208,6 +228,7 @@ def test_lola_4d_masks():
     float_mask[:, :, :, 3] = -10000.0
     out_float, _ = attn(x, attention_mask=float_mask)
     assert out_float.shape == (2, 4, 64)
+
 
 def test_lola_nested_encoder_injection():
     class DummyBertSelf(nn.Module):

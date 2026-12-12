@@ -17,6 +17,7 @@ healing curriculum:
   - Export: Self-contained HuggingFace checkpoint with config auto_map & Model Card
   - Asynchronous background HuggingFace upload to Hooshaai/bert-comp-{slug}-wiki
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,8 +42,10 @@ import torch.nn.functional as F
 # PyTorch 1.12 compatibility with modern HuggingFace Accelerate
 try:
     _orig_named_parameters = nn.Module.named_parameters
+
     def _compat_named_parameters(self, prefix="", recurse=True, remove_duplicate=True):
         return _orig_named_parameters(self, prefix=prefix, recurse=recurse)
+
     nn.Module.named_parameters = _compat_named_parameters
 except Exception:
     pass
@@ -81,6 +84,7 @@ def _atomic_write_text(dest_path: Path, content: str) -> None:
     tmp_path.write_text(content, encoding="utf-8")
     tmp_path.replace(dest_path)
 
+
 MASK_PROB = 0.15
 
 
@@ -118,7 +122,11 @@ class InMemoryWikiTextDataset(Dataset):
         ids[mask_token_mask] = self.mask_id
         if random_token_mask.any():
             count = random_token_mask.sum().item()
-            rand_words = torch.randint(0, self.vocab_size, (count,), generator=g) if g else torch.randint(0, self.vocab_size, (count,))
+            rand_words = (
+                torch.randint(0, self.vocab_size, (count,), generator=g)
+                if g
+                else torch.randint(0, self.vocab_size, (count,))
+            )
             ids[random_token_mask] = rand_words
 
         labels[~mask] = -100
@@ -128,6 +136,7 @@ class InMemoryWikiTextDataset(Dataset):
 
 def load_and_tokenize_corpus(tokenizer: Any, dataset_name: str = "wikitext-2-raw-v1", seq_len: int = 128):
     from datasets import load_dataset
+
     logger.info("Loading %s dataset...", dataset_name)
     raw = load_dataset("wikitext", dataset_name)
 
@@ -181,7 +190,7 @@ def fast_gram_covariance_loss(s_hidden: torch.Tensor, t_hidden: torch.Tensor) ->
 def compute_fast_6pillar_loss(student_out: Any, teacher_out: Any, labels: torch.Tensor, temperature: float = 2.0):
     s_logits, t_logits = student_out.logits, teacher_out.logits
     tau = temperature
-    mask = (labels != -100)
+    mask = labels != -100
 
     if mask.any():
         s_sub = s_logits[mask]
@@ -210,7 +219,9 @@ def compute_fast_6pillar_loss(student_out: Any, teacher_out: Any, labels: torch.
     return total_loss
 
 
-def write_self_contained_comp_checkpoint(student_model: nn.Module, tokenizer: Any, out_dir: Path, comp_key: str, metrics: dict[str, Any]):
+def write_self_contained_comp_checkpoint(
+    student_model: nn.Module, tokenizer: Any, out_dir: Path, comp_key: str, metrics: dict[str, Any]
+):
     out_dir.mkdir(parents=True, exist_ok=True)
     student_model.save_pretrained(str(out_dir))
     tokenizer.save_pretrained(str(out_dir))
@@ -226,6 +237,7 @@ def write_self_contained_comp_checkpoint(student_model: nn.Module, tokenizer: An
 
     # Publication-Grade Model Card
     from neuralops.hub.compressor_zoo import generate_compressor_model_card_markdown
+
     repo_id = f"Hooshaai/bert-comp-{comp_key.replace('_', '-')}-wiki"
     card_md = generate_compressor_model_card_markdown(
         compressor_name=comp_key,
@@ -370,7 +382,12 @@ def train_single_compressor(
 
     logger.info(
         "[%s] Post-KD Evaluation: PPL=%.2f (Δ=%.2f) | Acc=%.2f%% (Δ=%+.2f%%) | Param Reduction=%.2fx",
-        comp_key, post_ppl, post_ppl - pre_ppl, post_acc, post_acc - pre_acc, param_reduction
+        comp_key,
+        post_ppl,
+        post_ppl - pre_ppl,
+        post_acc,
+        post_acc - pre_acc,
+        param_reduction,
     )
 
     result = {
@@ -399,18 +416,22 @@ def train_single_compressor(
     if sst2_teacher_dir.exists():
         try:
             from transformers import BertForSequenceClassification
+
             cls_model = BertForSequenceClassification.from_pretrained(str(sst2_teacher_dir)).to(device)
             if hasattr(student, "bert"):
                 cls_model.bert = student.bert
             cls_model.eval()
             import datasets
+
             sst2_val = datasets.load_dataset("glue", "sst2", split="validation")
             corr = 0
             tot = 0
             with torch.no_grad():
                 for b_idx in range(0, len(sst2_val), 128):
                     b_chunk = sst2_val[b_idx : b_idx + 128]
-                    b_inp = tokenizer(b_chunk["sentence"], padding=True, truncation=True, max_length=128, return_tensors="pt").to(device)
+                    b_inp = tokenizer(
+                        b_chunk["sentence"], padding=True, truncation=True, max_length=128, return_tensors="pt"
+                    ).to(device)
                     b_lbl = torch.tensor(b_chunk["label"], device=device)
                     b_preds = cls_model(**b_inp).logits.argmax(dim=-1)
                     corr += (b_preds == b_lbl).sum().item()

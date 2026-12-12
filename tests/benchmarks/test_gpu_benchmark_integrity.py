@@ -160,6 +160,7 @@ def test_compressor_module_adapter_lifecycle_and_metrics():
 
 def test_compressor_module_adapter_fail_closed_no_svd_substitution(monkeypatch):
     """Verify strict fail-closed: broken compressor fails with FAILED, never generic SVD."""
+
     class BrokenCompressor:
         def __init__(self, *args, **kwargs):
             raise RuntimeError("forced compressor surgery abort")

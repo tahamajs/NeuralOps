@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for unified modular surgical delta serialization, loading, and Model Cards."""
+
 from __future__ import annotations
 
 import json
@@ -305,7 +306,12 @@ def test_vlm_24_layer_and_llama_22_layer_delta_exclusion(tmp_path: Path) -> None
         trained_param_names=trained_vlm,
         anchor_prefixes=anch_pref_vlm,
         operations=[{"op": "replace_attention", "attn_key": "alibi", "pattern": "hybrid_3_1"}],
-        metadata={"pattern": "hybrid_3_1", "total_layers": 24, "surgeried_layers": surgeried_vlm, "anchor_layers": anchor_vlm},
+        metadata={
+            "pattern": "hybrid_3_1",
+            "total_layers": 24,
+            "surgeried_layers": surgeried_vlm,
+            "anchor_layers": anchor_vlm,
+        },
     )
     vlm_sd = load_file(str(vlm_dir / "attention_weights.safetensors"))
     assert vlm_info["saved_tensor_count"] == len(vlm_sd)
@@ -358,7 +364,12 @@ def test_vlm_24_layer_and_llama_22_layer_delta_exclusion(tmp_path: Path) -> None
         trained_param_names=trained_llama,
         anchor_prefixes=anch_pref_llama,
         operations=[{"op": "replace_attention", "attn_key": "alibi", "pattern": "hybrid_3_1"}],
-        metadata={"pattern": "hybrid_3_1", "total_layers": 22, "surgeried_layers": surgeried_llama, "anchor_layers": anchor_llama},
+        metadata={
+            "pattern": "hybrid_3_1",
+            "total_layers": 22,
+            "surgeried_layers": surgeried_llama,
+            "anchor_layers": anchor_llama,
+        },
     )
     llama_sd = load_file(str(llama_dir / "attention_weights.safetensors"))
     assert not any(k.startswith(("model.embed_tokens.", "lm_head.")) for k in llama_sd)
@@ -473,8 +484,26 @@ def test_qwen_compressor_delta_and_bert_pareto_card(tmp_path: Path) -> None:
     assert any(m["type"] == "compression_ratio" for m in q_fm["model-index"][0]["results"][0]["metrics"])
 
     ranks = [
-        {"rank": 128, "status": "PASSED", "ratio": 1.25, "orig_params": 109483778, "comp_params": 87587022, "zero_shot_acc": 88.0, "healed_acc": 88.0, "lora_healed": False},
-        {"rank": 64, "status": "PASSED", "ratio": 1.65, "orig_params": 109483778, "comp_params": 66353804, "zero_shot_acc": 79.1, "healed_acc": 89.2, "lora_healed": True},
+        {
+            "rank": 128,
+            "status": "PASSED",
+            "ratio": 1.25,
+            "orig_params": 109483778,
+            "comp_params": 87587022,
+            "zero_shot_acc": 88.0,
+            "healed_acc": 88.0,
+            "lora_healed": False,
+        },
+        {
+            "rank": 64,
+            "status": "PASSED",
+            "ratio": 1.65,
+            "orig_params": 109483778,
+            "comp_params": 66353804,
+            "zero_shot_acc": 79.1,
+            "healed_acc": 89.2,
+            "lora_healed": True,
+        },
     ]
     best = select_showcase_rank(ranks)
     assert best is not None and best["rank"] == 64

@@ -136,8 +136,12 @@ def test_no_instance_attr_outside_init():
         attrs_after = set(mod.__dict__.keys())
         new_attrs = attrs_after - attrs_before
 
-        filtered_new = {a for a in new_attrs if not a.startswith("_torch") and not a.startswith("_is_full_backward_hook")}
-        assert len(filtered_new) == 0, f"Module '{name}' dynamically set instance attributes outside __init__: {filtered_new}"
+        filtered_new = {
+            a for a in new_attrs if not a.startswith("_torch") and not a.startswith("_is_full_backward_hook")
+        }
+        assert len(filtered_new) == 0, (
+            f"Module '{name}' dynamically set instance attributes outside __init__: {filtered_new}"
+        )
 
 
 def test_neuralops_imports():
@@ -207,8 +211,7 @@ def test_zero_dead_code_and_shadowed_defs():
         p
         for p in repo_root.rglob("*.py")
         if not any(
-            part in p.parts
-            for part in (".git", "__pycache__", "build", "dist", ".venv", "venv", "archive", "_archive")
+            part in p.parts for part in (".git", "__pycache__", "build", "dist", ".venv", "venv", "archive", "_archive")
         )
     )
     assert len(py_files) > 100, f"Expected >100 Python source files, got {len(py_files)}"
@@ -251,7 +254,9 @@ def test_zero_dead_code_and_shadowed_defs():
                                 break
 
     assert len(shadowed_defs) == 0, f"Found {len(shadowed_defs)} shadowed definitions:\n" + "\n".join(shadowed_defs)
-    assert len(unreachable_stmts) == 0, f"Found {len(unreachable_stmts)} unreachable statements:\n" + "\n".join(unreachable_stmts)
+    assert len(unreachable_stmts) == 0, f"Found {len(unreachable_stmts)} unreachable statements:\n" + "\n".join(
+        unreachable_stmts
+    )
 
 
 CANONICAL_TRITON_KERNEL_FILES: list[str] = [
@@ -289,9 +294,7 @@ def test_canonical_counts():
     assert len(list_attentions()) == 125, (
         f"Expected exactly 125 live attention mechanisms, got {len(list_attentions())}"
     )
-    assert len(COMPRESSOR_REGISTRY) == 72, (
-        f"Expected exactly 72 compression engines, got {len(COMPRESSOR_REGISTRY)}"
-    )
+    assert len(COMPRESSOR_REGISTRY) == 72, f"Expected exactly 72 compression engines, got {len(COMPRESSOR_REGISTRY)}"
 
 
 def test_triton_kernels_count():
@@ -328,6 +331,4 @@ def test_version_consistency():
     assert neuralops.__version__ == pyproject_version, (
         f"Version mismatch: neuralops.__version__ ({neuralops.__version__}) != pyproject.toml ({pyproject_version})"
     )
-    assert neuralops.__version__ in readme_content, (
-        f"Version {neuralops.__version__} is not documented in README.md"
-    )
+    assert neuralops.__version__ in readme_content, f"Version {neuralops.__version__} is not documented in README.md"

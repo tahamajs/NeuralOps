@@ -143,7 +143,9 @@ def run_demonstration(
 
     # Verify global batch size invariant
     batch_invariant_ok = effective_batch >= target_global_batch_size or micro_batch == target_global_batch_size
-    pass_fail("Global Batch Size Invariant Check", batch_invariant_ok, f"{effective_batch} >= {target_global_batch_size}")
+    pass_fail(
+        "Global Batch Size Invariant Check", batch_invariant_ok, f"{effective_batch} >= {target_global_batch_size}"
+    )
 
     # 4. Execute multi-epoch training run
     train_results = trainer.train()
@@ -160,13 +162,15 @@ def run_demonstration(
     headers = ["Epoch", "Train Loss", "Micro-Batch Size", "Accumulation Steps", "Effective Batch Size"]
     rows = []
     for h in history:
-        rows.append([
-            f"Epoch {h['epoch']}",
-            f"{h['train_loss']:.4f}",
-            str(micro_batch),
-            str(accum_steps),
-            str(effective_batch),
-        ])
+        rows.append(
+            [
+                f"Epoch {h['epoch']}",
+                f"{h['train_loss']:.4f}",
+                str(micro_batch),
+                str(accum_steps),
+                str(effective_batch),
+            ]
+        )
 
     print()
     table(rows, headers=headers)
@@ -178,7 +182,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="auto", help="Execution device: auto, cpu, or cuda[:index]")
     parser.add_argument("--global-batch-size", type=int, default=16, help="Target global effective batch size")
-    parser.add_argument("--micro-batch-size", type=int, default=0, help="Starting micro-batch size (0 for dynamic AutoMax search)")
+    parser.add_argument(
+        "--micro-batch-size", type=int, default=0, help="Starting micro-batch size (0 for dynamic AutoMax search)"
+    )
     parser.add_argument("--epochs", type=int, default=2, help="Number of training epochs")
     args = parser.parse_args()
 

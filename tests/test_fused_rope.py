@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for fused RoPE embedding."""
+
 import torch
 from neuralops.core.utils.rope import fused_rope_embedding, apply_rotary_pos_emb
 

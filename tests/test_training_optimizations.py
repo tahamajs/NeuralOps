@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for Phase 7 training optimizations."""
+
 import torch
 import torch.nn as nn
 from neuralops.trainer.trainer import (

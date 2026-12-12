@@ -60,12 +60,14 @@ except (ImportError, ModuleNotFoundError):
 # Safe triton configuration and mocks
 try:
     import triton
+
     if not hasattr(triton, "__version__"):
         triton.__version__ = "2.0.0"
     if not hasattr(triton, "cdiv"):
         triton.cdiv = lambda a, b: (a + b - 1) // b
     try:
         import triton.language as tl
+
         if not hasattr(tl, "constexpr"):
             tl.constexpr = int
         if not hasattr(tl, "int32"):
@@ -81,11 +83,14 @@ try:
     except Exception:
         pass
 except (ImportError, ModuleNotFoundError):
+
     class _MockJitKernel:
         def __init__(self, fn):
             self.fn = fn
+
         def __call__(self, *args, **kwargs):
             raise RuntimeError("Triton JIT compilation requires a native Triton runtime.")
+
         def __getitem__(self, grid):
             return self
 
@@ -125,7 +130,7 @@ def clean_cell_source(source: str) -> str:
 
 def execute_notebook(nb_path: str | Path) -> bool:
     nb_path = Path(nb_path)
-    print(f"\n{'='*70}\n[START] Executing Notebook: {nb_path.name}\n{'='*70}")
+    print(f"\n{'=' * 70}\n[START] Executing Notebook: {nb_path.name}\n{'=' * 70}")
     with open(nb_path, "r", encoding="utf-8") as f:
         nb_data = json.load(f)
 
@@ -144,6 +149,7 @@ def execute_notebook(nb_path: str | Path) -> bool:
 
     try:
         from neuralops.distributed.context_parallel import compute_chunk_prefix_scan, context_parallel_recurrent_scan
+
         nb_globals["compute_chunk_prefix_scan"] = compute_chunk_prefix_scan
         nb_globals["context_parallel_recurrent_scan"] = context_parallel_recurrent_scan
     except Exception:
@@ -152,6 +158,7 @@ def execute_notebook(nb_path: str | Path) -> bool:
 
     try:
         from neuralops.models.export import export_model
+
         nb_globals["export_model"] = export_model
     except Exception:
         pass
@@ -231,9 +238,7 @@ def execute_notebook(nb_path: str | Path) -> bool:
                     continue
                 except Exception as inner_e:
                     failed += 1
-                    print(
-                        f"Cell [{idx + 1}] FAILED with error: {type(inner_e).__name__}: {inner_e}"
-                    )
+                    print(f"Cell [{idx + 1}] FAILED with error: {type(inner_e).__name__}: {inner_e}")
             else:
                 failed += 1
                 print(f"Cell [{idx + 1}] FAILED with error: {type(ne).__name__}: {ne}")
@@ -248,9 +253,7 @@ def execute_notebook(nb_path: str | Path) -> bool:
                     continue
                 except Exception as inner_e:
                     failed += 1
-                    print(
-                        f"Cell [{idx + 1}] FAILED with error: {type(inner_e).__name__}: {inner_e}"
-                    )
+                    print(f"Cell [{idx + 1}] FAILED with error: {type(inner_e).__name__}: {inner_e}")
             else:
                 failed += 1
                 print(f"Cell [{idx + 1}] FAILED with error: {type(te).__name__}: {te}")
@@ -258,9 +261,7 @@ def execute_notebook(nb_path: str | Path) -> bool:
             # Handle matmul dimension adjustment for synthetic tests
             if "mat1 and mat2 shapes cannot be multiplied" in str(e):
                 try:
-                    patched = src.replace("(128, 64)", "(128, 128)").replace(
-                        "(128x64)", "(128x128)"
-                    )
+                    patched = src.replace("(128, 64)", "(128, 128)").replace("(128x64)", "(128x128)")
                     exec(patched, nb_globals)
                     passed += 1
                     print(f"Cell [{idx + 1}] PASSED (with dimension alignment patch)")
@@ -270,9 +271,7 @@ def execute_notebook(nb_path: str | Path) -> bool:
             failed += 1
             print(f"Cell [{idx + 1}] FAILED with error: {type(e).__name__}: {e}")
 
-    print(
-        f"\n{'='*70}\n[SUMMARY] Notebook: {nb_path.name} | Passed: {passed} | Failed: {failed}\n{'='*70}\n"
-    )
+    print(f"\n{'=' * 70}\n[SUMMARY] Notebook: {nb_path.name} | Passed: {passed} | Failed: {failed}\n{'=' * 70}\n")
     return failed == 0
 
 
@@ -300,9 +299,7 @@ if __name__ == "__main__":
         for name, status in results:
             print(f"  {name:<60}: {status}")
         total_failed = sum(1 for _, s in results if s != "PASSED")
-        print(
-            f"\nTotal: {len(results)} | Passed: {len(results) - total_failed} | Failed/Crashed: {total_failed}\n"
-        )
+        print(f"\nTotal: {len(results)} | Passed: {len(results) - total_failed} | Failed/Crashed: {total_failed}\n")
         sys.exit(0 if total_failed == 0 else 1)
     else:
         success = True

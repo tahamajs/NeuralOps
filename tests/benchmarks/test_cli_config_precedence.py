@@ -19,12 +19,17 @@ from neuralops.cli.core.errors import ConfigurationError
 
 def test_config_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     cfg_file = tmp_path / "test_cfg.json"
-    cfg_file.write_text(json.dumps({
-        "warmup": 10,
-        "iters": 50,
-        "batch_sizes": [4],
-        "device": "cpu",
-    }), encoding="utf-8")
+    cfg_file.write_text(
+        json.dumps(
+            {
+                "warmup": 10,
+                "iters": 50,
+                "batch_sizes": [4],
+                "device": "cpu",
+            }
+        ),
+        encoding="utf-8",
+    )
 
     monkeypatch.setenv("NEURALOPS_DEVICE", "cpu")
     monkeypatch.setenv("NEURALOPS_PRECISION", "bfloat16")
@@ -56,9 +61,14 @@ def test_config_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
 
 def test_config_rejects_unknown_keys(tmp_path: Path) -> None:
     cfg_file = tmp_path / "invalid_cfg.json"
-    cfg_file.write_text(json.dumps({
-        "unknown_invented_flag": 123,
-    }), encoding="utf-8")
+    cfg_file.write_text(
+        json.dumps(
+            {
+                "unknown_invented_flag": 123,
+            }
+        ),
+        encoding="utf-8",
+    )
 
     args = argparse.Namespace(config=str(cfg_file))
     with pytest.raises(ConfigurationError, match="Unknown configuration key"):

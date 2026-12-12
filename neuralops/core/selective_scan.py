@@ -234,7 +234,7 @@ def selective_scan(
             return _mamba_scan_fn(u, delta, A, B, C, D, z, delta_bias, delta_softplus)
         except Exception as e:
             logger.warning(
-                "mamba_ssm CUDA selective_scan failed (%s); " "trying Level 1/2 NeuralOps fallback.",
+                "mamba_ssm CUDA selective_scan failed (%s); trying Level 1/2 NeuralOps fallback.",
                 e,
             )
 

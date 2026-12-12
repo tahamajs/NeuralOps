@@ -120,6 +120,8 @@ class TestBenchmarkRegistryExtended:
         assert len(glue_names) > 0
 
     def test_load_unregistered_fallback(self):
-        res = load_benchmark_dataset("nonexistent_dataset_xyz", use_synthetic=True, max_samples=3, return_dataloader=False)
+        res = load_benchmark_dataset(
+            "nonexistent_dataset_xyz", use_synthetic=True, max_samples=3, return_dataloader=False
+        )
         assert len(res) == 3
         assert "text" in res[0]

@@ -17,4 +17,3 @@ def test_serving_functional_execution():
     assert isinstance(res, dict)
     assert "ttft_ms" in res
     assert "throughput_tokens_per_sec" in res
-

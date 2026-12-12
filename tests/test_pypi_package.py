@@ -68,7 +68,5 @@ def test_pip_install_and_import():
             capture_output=True,
             text=True,
         )
-        assert res_verify.returncode == 0, (
-            f"Verification script failed inside isolated venv: {res_verify.stderr}"
-        )
+        assert res_verify.returncode == 0, f"Verification script failed inside isolated venv: {res_verify.stderr}"
         assert res_verify.stdout.strip() == "1.4.3"

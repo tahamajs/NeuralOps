@@ -11,9 +11,7 @@ import types
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.salt_attention import (SALTAttention, SALTLinear,
-                                                 apply_rotary_pos_emb,
-                                                 inject_salt_attention)
+from neuralops.attentions.salt_attention import SALTAttention, SALTLinear, apply_rotary_pos_emb, inject_salt_attention
 from neuralops.core.utils.rope import _rotate_half
 
 

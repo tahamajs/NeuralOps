@@ -58,6 +58,7 @@ from neuralops.core.registry import COMPRESSOR_REGISTRY
 # 1. Custom Causal Linear Attention Module
 # =====================================================================
 
+
 @neuralops.register_custom_attention("my_causal_linear")
 class MyCausalLinearAttention(nn.Module):
     """
@@ -98,15 +99,19 @@ class MyCausalLinearAttention(nn.Module):
 
         if is_causal:
             # Sequential recurrence: S_t = S_{t-1} + k_t^T @ v_t
-            S = past_state.clone() if past_state is not None else torch.zeros(b, h, dh, dh, device=hidden_states.device, dtype=hidden_states.dtype)
+            S = (
+                past_state.clone()
+                if past_state is not None
+                else torch.zeros(b, h, dh, dh, device=hidden_states.device, dtype=hidden_states.dtype)
+            )
             outputs: list[torch.Tensor] = []
             for step in range(t):
                 k_t = phi_k[:, :, step : step + 1, :]  # (B, H, 1, dh)
-                v_t = v[:, :, step : step + 1, :]      # (B, H, 1, dh)
+                v_t = v[:, :, step : step + 1, :]  # (B, H, 1, dh)
                 q_t = phi_q[:, :, step : step + 1, :]  # (B, H, 1, dh)
 
                 S = S + (k_t.transpose(-1, -2) @ v_t)
-                o_t = q_t @ S                          # (B, H, 1, dh)
+                o_t = q_t @ S  # (B, H, 1, dh)
                 outputs.append(o_t)
 
             out = torch.cat(outputs, dim=2)
@@ -125,6 +130,7 @@ class MyCausalLinearAttention(nn.Module):
 # =====================================================================
 # 2. Custom Compressor Registration
 # =====================================================================
+
 
 @COMPRESSOR_REGISTRY.register("my_svd_variant")
 class MySVDVariantCompressor(nn.Module):
@@ -157,6 +163,7 @@ class MySVDVariantCompressor(nn.Module):
 # =====================================================================
 # Verification Steps
 # =====================================================================
+
 
 def verify_causality() -> bool:
     """Verify that perturbing future token input[t+5] does not change output[t]."""

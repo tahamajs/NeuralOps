@@ -14,11 +14,21 @@ D = 64
 import pytest
 
 MODULES_TO_TEST = [
-    "mamba", "mamba_svd_flash", "spectral_mamba", "upi_stuffed_mamba",
-    "simple_ssm", "decay_linear_attention", "decay_linear_attention",
-    "factorised_matrix_state", "soa_fused_attention", "soa_attn",
-    "leka_v1", "leka_v2", "leka_v3"
+    "mamba",
+    "mamba_svd_flash",
+    "spectral_mamba",
+    "upi_stuffed_mamba",
+    "simple_ssm",
+    "decay_linear_attention",
+    "decay_linear_attention",
+    "factorised_matrix_state",
+    "soa_fused_attention",
+    "soa_attn",
+    "leka_v1",
+    "leka_v2",
+    "leka_v3",
 ]
+
 
 @pytest.mark.parametrize("module_name", MODULES_TO_TEST)
 def test_module(module_name):
@@ -42,15 +52,26 @@ def test_module(module_name):
     except Exception as e:
         print(f"{module_name} failed: {e}")
 
+
 def main():
     modules_to_test = [
-        "mamba", "mamba_svd_flash", "spectral_mamba", "upi_stuffed_mamba",
-        "simple_ssm", "decay_linear_attention", "decay_linear_attention",
-        "factorised_matrix_state", "soa_fused_attention", "soa_attn",
-        "leka_v1", "leka_v2", "leka_v3"
+        "mamba",
+        "mamba_svd_flash",
+        "spectral_mamba",
+        "upi_stuffed_mamba",
+        "simple_ssm",
+        "decay_linear_attention",
+        "decay_linear_attention",
+        "factorised_matrix_state",
+        "soa_fused_attention",
+        "soa_attn",
+        "leka_v1",
+        "leka_v2",
+        "leka_v3",
     ]
     for m in modules_to_test:
         test_module(m)
+
 
 if __name__ == "__main__":
     main()

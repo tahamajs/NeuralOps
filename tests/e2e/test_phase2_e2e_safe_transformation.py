@@ -29,20 +29,30 @@ class E2ETransformerModel(nn.Module):
 
     def __init__(self) -> None:
         super().__init__()
-        self.config = type("Config", (), {
-            "hidden_size": 64,
-            "num_hidden_layers": 2,
-            "model_type": "distilbert",
-        })()
-        self.transformer = nn.ModuleDict({
-            "layer": nn.ModuleList([
-                nn.ModuleDict({
-                    "attention": nn.Linear(64, 64),
-                    "intermediate": nn.Linear(64, 64),
-                })
-                for _ in range(2)
-            ])
-        })
+        self.config = type(
+            "Config",
+            (),
+            {
+                "hidden_size": 64,
+                "num_hidden_layers": 2,
+                "model_type": "distilbert",
+            },
+        )()
+        self.transformer = nn.ModuleDict(
+            {
+                "layer": nn.ModuleList(
+                    [
+                        nn.ModuleDict(
+                            {
+                                "attention": nn.Linear(64, 64),
+                                "intermediate": nn.Linear(64, 64),
+                            }
+                        )
+                        for _ in range(2)
+                    ]
+                )
+            }
+        )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         for layer in self.transformer["layer"]:

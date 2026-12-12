@@ -28,11 +28,7 @@ def test_no_none_exports():
 def test_all_modules_exported():
     """Verify that every .py file in neuralops/evaluation/ (except __init__.py) is exported."""
     eval_dir = Path(ev.__file__).parent
-    eval_py_files = {
-        f.stem
-        for f in eval_dir.glob("*.py")
-        if f.stem not in ("__init__", "__main__")
-    }
+    eval_py_files = {f.stem for f in eval_dir.glob("*.py") if f.stem not in ("__init__", "__main__")}
 
     assert eval_py_files.issubset(set(ev._MODULE_EXPORTS.keys())), (
         f"Missing modules in _MODULE_EXPORTS: {eval_py_files - set(ev._MODULE_EXPORTS.keys())}"

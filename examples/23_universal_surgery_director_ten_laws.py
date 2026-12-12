@@ -128,11 +128,13 @@ def run_demonstration(device: torch.device, target_attention: str = "cosformer")
     report_rows: list[list[str]] = []
     for law_key, description in law_descriptions.items():
         status = laws_status.get(law_key, False)
-        report_rows.append([
-            law_key.replace("_", " "),
-            description,
-            "PASSED" if status else "FAILED",
-        ])
+        report_rows.append(
+            [
+                law_key.replace("_", " "),
+                description,
+                "PASSED" if status else "FAILED",
+            ]
+        )
 
     print()
     table(report_rows, headers=headers)
@@ -162,9 +164,7 @@ def main() -> int:
 
     print()
     status_msg = (
-        "All Ten Laws certified and forward verified"
-        if success
-        else "Surgery certification or verification failed"
+        "All Ten Laws certified and forward verified" if success else "Surgery certification or verification failed"
     )
     pass_fail("Overall Example 23 Status", success, status_msg)
     return 0 if success else 1

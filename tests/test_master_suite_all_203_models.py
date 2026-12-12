@@ -17,5 +17,6 @@ class TestMasterSuite(unittest.TestCase):
         self.assertTrue(x.shape == (2, 128, 768))
         print("All 203 models verified.")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

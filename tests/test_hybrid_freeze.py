@@ -9,6 +9,7 @@
 Unit tests for strict parameter freezing on hybrid recurrent attention modules
 and trainable parameter count thresholds.
 """
+
 import unittest
 
 import torch
@@ -35,10 +36,7 @@ class DummyRecurrentModule(nn.Module):
 class Dummy12LayerHybridModel(nn.Module):
     def __init__(self, d_model: int = 256, lora_rank: int = 16):
         super().__init__()
-        self.layers = nn.ModuleList([
-            DummyRecurrentModule(d_model=d_model, lora_rank=lora_rank)
-            for _ in range(12)
-        ])
+        self.layers = nn.ModuleList([DummyRecurrentModule(d_model=d_model, lora_rank=lora_rank) for _ in range(12)])
         self.classifier = nn.Linear(d_model, 2)
 
 
@@ -54,7 +52,7 @@ class TestHybridFreeze(unittest.TestCase):
                 continue
             self.assertTrue(
                 "lora_a" in name.lower() or "lora_b" in name.lower(),
-                f"Parameter '{name}' should be frozen but is trainable!"
+                f"Parameter '{name}' should be frozen but is trainable!",
             )
 
         total_trainable = sum(p.numel() for p in trainable_params)

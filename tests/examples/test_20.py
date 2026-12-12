@@ -17,9 +17,7 @@ from pathlib import Path
 def test_20_example_deleted():
     """Verify that fake Example 20 has been permanently removed."""
     example_path = Path("examples/20_long_context_niah_eval.py")
-    assert not example_path.exists(), (
-        f"{example_path} should be deleted because it fabricated NIAH via torch.randn."
-    )
+    assert not example_path.exists(), f"{example_path} should be deleted because it fabricated NIAH via torch.randn."
 
 
 def test_20_audit_verdict_documented():

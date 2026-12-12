@@ -535,7 +535,7 @@ def execute_benchmark_cli(args: argparse.Namespace) -> int:
             if getattr(config, "attention_sweep", None):
                 sw = config.attention_sweep
                 print(
-                    f'Attention sweep mechanisms: {len(sw.mechanisms) if sw.mechanisms != ["all"] else "all (131 registered)"}'
+                    f"Attention sweep mechanisms: {len(sw.mechanisms) if sw.mechanisms != ['all'] else 'all (131 registered)'}"
                 )
             return 0
 

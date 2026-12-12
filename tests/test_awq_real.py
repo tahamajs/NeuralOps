@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for production AWQ quantizer."""
+
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.quantization.awq import AWQQuantizer, quantize_model_awq

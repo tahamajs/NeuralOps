@@ -392,21 +392,18 @@ class MoDeGPTCompressor(BaseCompressor):
 
         name_l = name.lower()
         leaf_l = name_l.rsplit(".", 1)[-1]
-        if (
-            any(
-                skip in name_l
-                for skip in (
-                    "classifier",
-                    "score",
-                    "lm_head",
-                    "pooler",
-                    "embed",
-                    "router",
-                    "logits_processor",
-                )
+        if any(
+            skip in name_l
+            for skip in (
+                "classifier",
+                "score",
+                "lm_head",
+                "pooler",
+                "embed",
+                "router",
+                "logits_processor",
             )
-            or leaf_l in ("gate", "moe_gate", "shared_expert_gate")
-        ):
+        ) or leaf_l in ("gate", "moe_gate", "shared_expert_gate"):
             return False
 
         cls_name = module.__class__.__name__.lower()

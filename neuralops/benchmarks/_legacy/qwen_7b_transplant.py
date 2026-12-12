@@ -12,6 +12,7 @@ End-to-End Surgical Attention Transplant and Micro-Healing on Qwen2.5-7B-Instruc
 from __future__ import annotations
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -230,7 +231,9 @@ def main() -> None:
     attn_target = cached_attn_out[0]
     with torch.no_grad():
         attn_in = model.model.layers[target_layer_idx].input_layernorm(H_in)
-    logger.info(f"Captured teacher attention input shape: {tuple(attn_in.shape)}, output shape: {tuple(attn_target.shape)}")
+    logger.info(
+        f"Captured teacher attention input shape: {tuple(attn_in.shape)}, output shape: {tuple(attn_target.shape)}"
+    )
 
     # 4. In-Place Transplant Surgery
     logger.info(f"\n[4/6] Surgically transplanting layer {target_layer_idx} to '{args.target_attention}'...")
@@ -307,7 +310,7 @@ def main() -> None:
             best_state = {k: v.clone() for k, v in student_attn.state_dict().items()}
 
         logger.info(
-            f"Step {step+1:02d}/{args.heal_steps:02d} | "
+            f"Step {step + 1:02d}/{args.heal_steps:02d} | "
             f"Total Loss: {loss.item():.6f} | "
             f"MSE: {loss_fro.item():.6f} | "
             f"Cosine: {(1.0 - loss_cos.item()):.4f}"

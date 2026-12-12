@@ -47,13 +47,25 @@ from neuralops.core.cuda_kernels.layernorm.layernorm_autograd import layernorm, 
 from neuralops.core.cuda_kernels.fast_gelu.fast_gelu_autograd import fast_gelu, fast_gelu_pytorch_ref
 from neuralops.core.cuda_kernels.swiglu.swiglu_autograd import swiglu, swiglu_pytorch_ref
 from neuralops.core.cuda_kernels.softplus.softplus_autograd import fused_softplus, fused_softplus_pytorch_ref
-from neuralops.core.cuda_kernels.fused_dropout_add.dropout_add_autograd import fused_dropout_add, fused_dropout_add_pytorch_ref
-from neuralops.core.cuda_kernels.rms_variance_match.rms_variance_match_autograd import rms_variance_match, rms_variance_match_pytorch_ref
+from neuralops.core.cuda_kernels.fused_dropout_add.dropout_add_autograd import (
+    fused_dropout_add,
+    fused_dropout_add_pytorch_ref,
+)
+from neuralops.core.cuda_kernels.rms_variance_match.rms_variance_match_autograd import (
+    rms_variance_match,
+    rms_variance_match_pytorch_ref,
+)
 from neuralops.core.cuda_kernels.cosformer import cosformer_linear_attention, cosformer_linear_attention_pytorch_ref
-from neuralops.core.cuda_kernels.fused_ce.fused_ce_autograd import fused_cross_entropy as cuda_fused_cross_entropy, fused_cross_entropy_pytorch_ref
+from neuralops.core.cuda_kernels.fused_ce.fused_ce_autograd import (
+    fused_cross_entropy as cuda_fused_cross_entropy,
+    fused_cross_entropy_pytorch_ref,
+)
 from neuralops.core.cuda_kernels.entmax_bisect.entmax_bisect_autograd import entmax_bisect, entmax_bisect_pytorch_ref
 from neuralops.core.cuda_kernels.bitonic_topk.bitonic_topk_autograd import bitonic_topk, bitonic_topk_pytorch_ref
-from neuralops.core.cuda_kernels.fused_norm_linear.norm_linear_autograd import fused_norm_linear, fused_norm_linear_pytorch_ref
+from neuralops.core.cuda_kernels.fused_norm_linear.norm_linear_autograd import (
+    fused_norm_linear,
+    fused_norm_linear_pytorch_ref,
+)
 from neuralops.core.cuda_kernels.sparse_attention import block_sparse_attn, block_sparse_attn_pytorch_ref
 
 from neuralops.core.triton_kernels.differential_attention import (
@@ -85,9 +97,12 @@ from neuralops.core.triton_kernels.fused_kd import fused_kd_loss
 from neuralops.core.triton_kernels.fused_rope import fused_rope_embedding
 from neuralops.core.triton_kernels.paged_attention import paged_attention_kernel, paged_attention_pytorch
 from neuralops.core.triton_kernels import (
-    linear_attn, linear_attn_pytorch_fallback,
-    low_rank, low_rank_pytorch_fallback,
-    gqa, gqa_pytorch_fallback
+    linear_attn,
+    linear_attn_pytorch_fallback,
+    low_rank,
+    low_rank_pytorch_fallback,
+    gqa,
+    gqa_pytorch_fallback,
 )
 
 

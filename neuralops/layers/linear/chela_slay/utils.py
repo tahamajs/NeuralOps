@@ -1,3 +1,6 @@
+from typing import Any
+
+
 def _safe_getattr(obj: Any, key: str, default: Any = None) -> Any:
     if obj is None:
         return default

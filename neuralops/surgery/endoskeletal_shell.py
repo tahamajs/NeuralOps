@@ -764,9 +764,7 @@ class EndoskeletalShell(nn.Module):
                     break
             if isinstance(layers_attr, (nn.ModuleList, list, tuple, nn.ModuleDict, dict)):
                 items = (
-                    layers_attr.items()
-                    if isinstance(layers_attr, (dict, nn.ModuleDict))
-                    else enumerate(layers_attr)
+                    layers_attr.items() if isinstance(layers_attr, (dict, nn.ModuleDict)) else enumerate(layers_attr)
                 )
                 for idx_key, layer in items:
                     idx = int(idx_key) if str(idx_key).isdigit() else len(candidate_specs)

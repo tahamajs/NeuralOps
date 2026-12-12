@@ -19,6 +19,7 @@ Protocol:
   3. 100% In-Memory RAM Resident / Zero-Network:
      Operates entirely from /dev/shm (RAM) and /tmp/sst2_val_cache.pt with zero network I/O.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -42,6 +43,7 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
 import os
+
 os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -52,6 +54,7 @@ os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["HF_DATASETS_OFFLINE"] = "1"
 
 import torch
+
 torch.set_num_threads(1)
 import torch.nn as nn
 
@@ -79,6 +82,7 @@ def append_ledger_record_atomic(dest_path: Path | str, record: dict[str, Any]) -
 
 class SimpleLoRALinear(nn.Module):
     """Zero-overhead lightweight LoRA adapter for fast healing."""
+
     def __init__(self, base_layer: nn.Module, r: int = 8, alpha: float = 16.0, device: torch.device | None = None):
         super().__init__()
         self.base_layer = base_layer
@@ -108,9 +112,7 @@ class SimpleLoRALinear(nn.Module):
             self.lora_A = nn.Parameter(
                 torch.randn(r, in_f, device=target_device, dtype=target_dtype) * (1.0 / math.sqrt(r))
             )
-            self.lora_B = nn.Parameter(
-                torch.zeros(out_f, r, device=target_device, dtype=target_dtype)
-            )
+            self.lora_B = nn.Parameter(torch.zeros(out_f, r, device=target_device, dtype=target_dtype))
             self.has_lora = True
         else:
             self.has_lora = False
@@ -356,6 +358,7 @@ def main():
 
     # Load artifacts ONCE from RAM
     from transformers import BertForSequenceClassification
+
     base_teacher = BertForSequenceClassification.from_pretrained(args.teacher_path, local_files_only=True)
     orig_params = sum(p.numel() for p in base_teacher.parameters())
 
@@ -407,8 +410,15 @@ def main():
                 delta_zero = round(zero_acc - base_acc, 2)
                 eval_time = round(time.time() - t0, 2)
 
-                logger.info("[%s | rank=%d] Zero-Shot Acc: %.2f%% (Delta: %+.2f%%) | Ratio: %.2fx | Time: %.1fs",
-                            key, k, zero_acc, delta_zero, ratio, eval_time)
+                logger.info(
+                    "[%s | rank=%d] Zero-Shot Acc: %.2f%% (Delta: %+.2f%%) | Ratio: %.2fx | Time: %.1fs",
+                    key,
+                    k,
+                    zero_acc,
+                    delta_zero,
+                    ratio,
+                    eval_time,
+                )
 
                 record = {
                     "compressor": key,
@@ -427,7 +437,12 @@ def main():
 
                 # Targeted LoRA recovery if accuracy dropped by >2.0%
                 if delta_zero < -2.0 and ratio > 1.10:
-                    logger.info("[%s | rank=%d] Accuracy dropped >2.0%% (%+.2f%%). Triggering LoRA Healing...", key, k, delta_zero)
+                    logger.info(
+                        "[%s | rank=%d] Accuracy dropped >2.0%% (%+.2f%%). Triggering LoRA Healing...",
+                        key,
+                        k,
+                        delta_zero,
+                    )
                     lora_layers = attach_lora_to_linear_layers(student, r=8, device=device)
                     ensure_all_tensors_on_device(student, device)
 
@@ -442,8 +457,14 @@ def main():
                     record["healed_acc"] = round(healed_acc, 2)
                     record["healed_loss"] = round(healed_loss, 4)
                     record["delta_healed"] = round(healed_acc - base_acc, 2)
-                    logger.info("[%s | rank=%d] LoRA Healing Complete: %.2f%% -> %.2f%% (Teacher Parity: %+.2f%%)",
-                                key, k, zero_acc, healed_acc, record["delta_healed"])
+                    logger.info(
+                        "[%s | rank=%d] LoRA Healing Complete: %.2f%% -> %.2f%% (Teacher Parity: %+.2f%%)",
+                        key,
+                        k,
+                        zero_acc,
+                        healed_acc,
+                        record["delta_healed"],
+                    )
 
                 append_ledger_record_atomic(ledger_path, record)
 
@@ -458,7 +479,7 @@ def main():
                 }
                 append_ledger_record_atomic(ledger_path, fail_rec)
             finally:
-                if 'student' in locals():
+                if "student" in locals():
                     del student
                 if device.type == "cuda":
                     torch.cuda.empty_cache()

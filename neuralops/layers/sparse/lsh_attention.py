@@ -425,9 +425,7 @@ class LSHAttention(BaseAttention):
 
         missing = [k for k, (w, _) in extracted.items() if w is None and (k != "o" or not self.is_nested_encoder)]
         if missing:
-            raise RuntimeError(
-                f"LSHAttention.copy_weights: missing mandatory projections {missing} " f"from {cls_name}."
-            )
+            raise RuntimeError(f"LSHAttention.copy_weights: missing mandatory projections {missing} from {cls_name}.")
 
         def _orient(w, in_dim):
             if w.dim() == 2 and w.shape[1] != in_dim and w.shape[0] == in_dim:

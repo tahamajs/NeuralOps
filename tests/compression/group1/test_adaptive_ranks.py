@@ -27,8 +27,7 @@ import torch
 import torch.nn as nn
 
 from neuralops.compression.svd.aa_svd_compressor import SVDLinear
-from neuralops.compression.svd.adaptive_ranks import (
-    AdaptiveRanksCompressor, _cfg_get, adaptive_ranks_factory)
+from neuralops.compression.svd.adaptive_ranks import AdaptiveRanksCompressor, _cfg_get, adaptive_ranks_factory
 
 
 class FakeConv1D(nn.Module):
@@ -128,10 +127,12 @@ class TestAdaptiveRanksExtra(unittest.TestCase):
         linear_base = nn.Linear(32, 64)
         conv_base = FakeConv1D(nf=32, nx=64)
 
-        model = nn.ModuleDict({
-            "layer_linear": FakeLoRALinear(linear_base),
-            "layer_conv": FakeLoRALinear(conv_base),
-        })
+        model = nn.ModuleDict(
+            {
+                "layer_linear": FakeLoRALinear(linear_base),
+                "layer_conv": FakeLoRALinear(conv_base),
+            }
+        )
 
         compressor = AdaptiveRanksCompressor(
             model,
@@ -142,11 +143,15 @@ class TestAdaptiveRanksExtra(unittest.TestCase):
         )
         compressed_model, stats = compressor.compress()
 
-        self.assertIsInstance(getattr(compressed_model.layer_linear, 'base_layer', compressed_model.layer_linear), SVDLinear)
+        self.assertIsInstance(
+            getattr(compressed_model.layer_linear, "base_layer", compressed_model.layer_linear), SVDLinear
+        )
         self.assertEqual(compressed_model.layer_linear.base_layer.in_features, 32)
         self.assertEqual(compressed_model.layer_linear.base_layer.out_features, 64)
 
-        self.assertIsInstance(getattr(compressed_model.layer_conv, 'base_layer', compressed_model.layer_conv), SVDLinear)
+        self.assertIsInstance(
+            getattr(compressed_model.layer_conv, "base_layer", compressed_model.layer_conv), SVDLinear
+        )
         self.assertEqual(compressed_model.layer_conv.base_layer.in_features, 64)
         self.assertEqual(compressed_model.layer_conv.base_layer.out_features, 32)
 

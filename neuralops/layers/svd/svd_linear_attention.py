@@ -626,7 +626,7 @@ class SVDLinearAttention(SVDLinearWeightsMixin, SVDLinearKernelsMixin, SVDLinear
 
         if output.shape[-1] != hidden_states.shape[-1]:
             raise RuntimeError(
-                f"SVDLinearAttention: output dim {output.shape[-1]} != " f"input hidden dim {hidden_states.shape[-1]}"
+                f"SVDLinearAttention: output dim {output.shape[-1]} != input hidden dim {hidden_states.shape[-1]}"
             )
 
         attn_out = attn_probs if output_attentions else None

@@ -443,7 +443,9 @@ class DobiSVDCompressor(BaseCompressor):
 
         if not target_layers and self.target_attention_only:
             self.target_attention_only = False
-            target_layers = [(name, mod) for name, mod in self.model.named_modules() if self._is_target_module(name, mod)]
+            target_layers = [
+                (name, mod) for name, mod in self.model.named_modules() if self._is_target_module(name, mod)
+            ]
 
         if not target_layers:
             logger.warning("Dobi-SVD: No compressible linear layers found.")

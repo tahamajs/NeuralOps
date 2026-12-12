@@ -26,9 +26,9 @@ import math
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.factorised_matrix_state import (
-    FactorisedMatrixState, inject_factorised_matrix_state)
+from neuralops.attentions.factorised_matrix_state import FactorisedMatrixState, inject_factorised_matrix_state
 from neuralops.core.utils.rope import _rotate_half
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim: int = 64):
@@ -37,6 +37,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim: int = 64):
         super().__init__()
@@ -44,11 +45,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim: int = 64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim: int = 64, num_kv_heads: int = 2, head_dim: int = 16):
@@ -58,6 +61,7 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_basic_forward():
     cfg = MockConfig()
     fms = FactorisedMatrixState(config=cfg)
@@ -65,6 +69,7 @@ def test_basic_forward():
     out, _ = fms(x)
     assert out.shape == (2, 16, 64)
     assert not torch.isnan(out).any()
+
 
 def test_causal_forward():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -74,6 +79,7 @@ def test_causal_forward():
     out, _ = fms(x)
     assert out.shape == (2, 32, 64)
     assert not torch.isnan(out).any()
+
 
 def test_chunked_scan_equivalence():
     """Verify chunked linear scan produces numerically consistent results with small chunk size."""
@@ -90,6 +96,7 @@ def test_chunked_scan_equivalence():
     diff = (y_c32 - y_c64).abs().max().item()
     assert diff < 1e-4, f"Chunked scan outputs differ across chunk sizes: diff={diff}"
 
+
 def test_long_sequence_linear_scaling():
     """Test that chunked linear scan handles long sequences without OOM."""
     cfg = MockConfig()
@@ -97,6 +104,7 @@ def test_long_sequence_linear_scaling():
     x = torch.randn(1, 256, 64)
     out, _ = fms(x)
     assert out.shape == (1, 256, 64)
+
 
 def test_distilbert_weight_copy():
     cfg = MockConfig()
@@ -107,6 +115,7 @@ def test_distilbert_weight_copy():
     out, _ = fms(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_roberta_weight_copy_and_nested_bypass():
     cfg = MockConfig()
     old_attn = DummyRobertaAttention(64)
@@ -115,6 +124,7 @@ def test_roberta_weight_copy_and_nested_bypass():
     x = torch.randn(2, 8, 64)
     out, _ = fms(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
@@ -125,8 +135,11 @@ def test_gpt2_weight_copy():
     out, _ = fms(x)
     assert out.shape == (2, 16, 64)
 
+
 def test_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     fms = FactorisedMatrixState(config=cfg, pretrained_attn=old_attn)
     assert fms.kv_repeat == 2
@@ -135,6 +148,7 @@ def test_qwen_gqa_and_rope():
     sin = torch.randn(2, 8, 16)
     out, _ = fms(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
+
 
 def test_missing_weights_raises():
     class BrokenAttn(nn.Module):
@@ -146,11 +160,13 @@ def test_missing_weights_raises():
     with pytest.raises(RuntimeError, match="missing mandatory projections"):
         FactorisedMatrixState(config=cfg, pretrained_attn=BrokenAttn())
 
+
 def test_odd_head_dimension_rotate_half():
     """Verify _rotate_half handles odd dimension without shape mismatch."""
     x = torch.randn(2, 4, 8, 17)
     rot = _rotate_half(x)
     assert rot.shape == x.shape
+
 
 def test_lr_symmetry_breaking():
     """Verify L is non-zero (Kaiming uniform) and R is zero initially, allowing gradients into L."""
@@ -158,6 +174,7 @@ def test_lr_symmetry_breaking():
     fms = FactorisedMatrixState(config=cfg)
     assert fms.L.norm().item() > 0.1, "L should have non-zero initial norm"
     assert fms.R.norm().item() == 0.0, "R should start at zero"
+
 
 if __name__ == "__main__":
     test_basic_forward()

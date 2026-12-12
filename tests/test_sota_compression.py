@@ -25,11 +25,12 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from neuralops.compression_engine.dynamic_rank import (
-    DynamicEntropySVDCompressor, DynamicSVDLinear, allocate_entropy_ranks,
-    compute_singular_entropy)
-from neuralops.compression_engine.res_svd import (ResSVDCompressor,
-                                                  ResSVDLinear,
-                                                  SpectralResidualLoRA)
+    DynamicEntropySVDCompressor,
+    DynamicSVDLinear,
+    allocate_entropy_ranks,
+    compute_singular_entropy,
+)
+from neuralops.compression_engine.res_svd import ResSVDCompressor, ResSVDLinear, SpectralResidualLoRA
 from neuralops.core.registry import COMPRESSOR_REGISTRY
 
 
@@ -62,9 +63,7 @@ class ToyMultiLayerModel(nn.Module):
 
     def __init__(self, num_layers: int = 3, hidden_size: int = 64) -> None:
         super().__init__()
-        self.blocks = nn.ModuleList(
-            [ToyTransformerBlock(hidden_size=hidden_size) for _ in range(num_layers)]
-        )
+        self.blocks = nn.ModuleList([ToyTransformerBlock(hidden_size=hidden_size) for _ in range(num_layers)])
         self.head = nn.Linear(hidden_size, 10)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -84,7 +83,6 @@ class TestDynamicEntropySVD(unittest.TestCase):
         self.seq_len = 16
         self.hidden_dim = 64
         self.x = torch.randn(self.batch_size, self.seq_len, self.hidden_dim)
-
 
     def test_singular_entropy_uniform_spectrum(self) -> None:
         """Uniform singular spectrum should achieve maximal entropy ln(K)."""
@@ -126,7 +124,6 @@ class TestDynamicEntropySVD(unittest.TestCase):
         zeros_mat = torch.zeros(32, 32)
         entropy = compute_singular_entropy(zeros_mat)
         self.assertEqual(entropy, 0.0)
-
 
     def test_rank_allocation_proportional_and_bounded(self) -> None:
         """Higher entropy layers must receive higher rank, respecting [min_rank, max_rank]."""
@@ -191,7 +188,6 @@ class TestDynamicEntropySVD(unittest.TestCase):
             self.assertGreaterEqual(r, 4)
             self.assertLessEqual(r, 32)
 
-
     def test_dynamic_svd_linear_forward_and_backward(self) -> None:
         """Factorized DynamicSVDLinear computes correct shapes and supports autograd."""
         in_f = 64
@@ -233,7 +229,6 @@ class TestDynamicEntropySVD(unittest.TestCase):
         svd_layer = DynamicSVDLinear.from_linear(dense, rank=16, covariance=cov)
         out = svd_layer(self.x)
         self.assertEqual(out.shape, (self.batch_size, self.seq_len, 64))
-
 
     def test_dynamic_entropy_svd_compressor_end_to_end(self) -> None:
         """End-to-end compression of multi-layer model with calibration data."""
@@ -277,7 +272,6 @@ class TestResSVD(unittest.TestCase):
         self.out_dim = 64
         self.x = torch.randn(self.batch_size, self.seq_len, self.in_dim)
         self.dense = nn.Linear(self.in_dim, self.out_dim, bias=True)
-
 
     def test_res_svd_linear_construction_and_grad_freeze(self) -> None:
         """ResSVDLinear freezes base weights and enables grad on adapter matrices."""
@@ -378,7 +372,6 @@ class TestResSVD(unittest.TestCase):
         self.assertTrue(res_layer.lora_A.requires_grad)
         out = res_layer(self.x)
         self.assertEqual(out.shape, (self.batch_size, self.seq_len, self.out_dim))
-
 
     def test_res_svd_compressor_end_to_end(self) -> None:
         """End-to-end compression with ResSVDCompressor and parameter stats check."""

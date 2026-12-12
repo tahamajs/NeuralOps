@@ -17,7 +17,11 @@ def test_import_kernels_does_not_eagerly_load_110_modules() -> None:
     # Ensure fresh state for neuralops.kernels if possible
     import neuralops.kernels
 
-    cuda_ops = [k for k in sys.modules if k.startswith("neuralops.ops.cuda.") and not k.endswith(("_map", "_bindings", "_fallback", "_utils"))]
+    cuda_ops = [
+        k
+        for k in sys.modules
+        if k.startswith("neuralops.ops.cuda.") and not k.endswith(("_map", "_bindings", "_fallback", "_utils"))
+    ]
     assert len(cuda_ops) < 10, f"Too many ops.cuda submodules loaded eagerly: {len(cuda_ops)} ({cuda_ops[:10]})"
 
 

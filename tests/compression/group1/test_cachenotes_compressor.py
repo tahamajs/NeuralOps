@@ -16,6 +16,7 @@ Verifies:
 6. CacheNotesKVCache prunes sequence length while strictly preserving sink tokens.
 7. Factory works with comp_config=None and returns compression_stats.
 """
+
 from __future__ import annotations
 
 import unittest
@@ -24,8 +25,12 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from neuralops.compression.kv_cache.cachenotes_compressor import (
-    CacheNotesCompressor, CacheNotesKVCache, CacheNotesLoRALinear,
-    CompressionPlanningTokens, cachenotes_factory)
+    CacheNotesCompressor,
+    CacheNotesKVCache,
+    CacheNotesLoRALinear,
+    CompressionPlanningTokens,
+    cachenotes_factory,
+)
 from transformers.pytorch_utils import Conv1D
 
 

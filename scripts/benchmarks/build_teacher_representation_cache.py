@@ -19,6 +19,7 @@ Guarantees:
   - 100% identical, deterministic distillation targets across all 110 attentions and 82 compressors.
   - Complete immunity to network drops on isolated cluster compute nodes.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -39,8 +40,10 @@ os.environ["TRANSFORMERS_OFFLINE"] = "1"
 # Compatibility monkey-patch
 try:
     _orig_named_parameters = nn.Module.named_parameters
+
     def _compat_named_parameters(self, prefix="", recurse=True, remove_duplicate=True):
         return _orig_named_parameters(self, prefix=prefix, recurse=recurse)
+
     nn.Module.named_parameters = _compat_named_parameters
 except Exception:
     pass
@@ -91,7 +94,11 @@ def precompute_and_cache(
     dataset = TensorDataset(all_input_ids, all_attention_mask, all_labels)
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, pin_memory=(device.type == "cuda"))
 
-    logger.info("Pre-computing teacher representations and layer-wise attention targets on %s across %d batches...", device, len(loader))
+    logger.info(
+        "Pre-computing teacher representations and layer-wise attention targets on %s across %d batches...",
+        device,
+        len(loader),
+    )
     cached_layer_inputs = [[] for _ in range(12)]
     cached_layer_attn_outputs = [[] for _ in range(12)]
     cached_last_hidden = []
@@ -123,7 +130,10 @@ def precompute_and_cache(
                 tok_per_sec = ((b_idx + 1) * batch_size * seq_len) / max(elapsed, 0.001)
                 logger.info(
                     "Cached [%d/%d] batches (%.1fs elapsed, %.0f tok/s)",
-                    b_idx + 1, len(loader), elapsed, tok_per_sec,
+                    b_idx + 1,
+                    len(loader),
+                    elapsed,
+                    tok_per_sec,
                 )
 
     full_layer_inputs = torch.stack([torch.cat(l_list, dim=0) for l_list in cached_layer_inputs], dim=0)
@@ -147,7 +157,9 @@ def precompute_and_cache(
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
-    cache_mb = (full_layer_inputs.numel() * 2 + full_attn_outputs.numel() * 2 + full_last_hidden.numel() * 2) / (1024 * 1024)
+    cache_mb = (full_layer_inputs.numel() * 2 + full_attn_outputs.numel() * 2 + full_last_hidden.numel() * 2) / (
+        1024 * 1024
+    )
     logger.info("Saving cache payload to %s (Size: %.2f MB)...", out_file, cache_mb)
     tmp_file = out_file.with_suffix(f".tmp.{os.getpid()}_{uuid.uuid4().hex[:6]}")
     torch.save(cache_payload, str(tmp_file))

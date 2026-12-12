@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for production Wanda pruning."""
+
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.pruning.wanda import wanda_prune_layer, wanda_prune_model

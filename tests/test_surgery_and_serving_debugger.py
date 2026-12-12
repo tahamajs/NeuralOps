@@ -164,6 +164,7 @@ def test_paged_cache_empty_defragment():
 
 def test_serving_adapter_empty_generated_ids_dtype():
     """Verify TGIServingAdapter does not cause dtype promotion to float when generated_ids is empty."""
+
     class EchoModel(nn.Module):
         def forward(self, input_ids, **kwargs):
             # Enforce that input_ids is strictly integer dtype

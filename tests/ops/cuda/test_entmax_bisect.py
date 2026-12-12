@@ -9,16 +9,19 @@ import torch
 import neuralops.ops.cuda as noc
 from neuralops.ops.cuda.entmax_bisect import entmax_bisect
 
+
 def test_entmax_bisect_cpu_fallback():
     scores = torch.randn(2, 16, 16)
     out = entmax_bisect(scores)
     assert out.shape == scores.shape
     assert not torch.isnan(out).any()
 
+
 def test_entmax_bisect_top_level_dispatch():
     scores = torch.randn(1, 8, 8)
     out = noc.entmax_bisect(scores)
     assert out.shape == scores.shape
+
 
 def test_entmax_bisect_compliance():
     base = Path("neuralops/ops/cuda/entmax_bisect")

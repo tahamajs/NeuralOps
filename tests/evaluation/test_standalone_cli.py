@@ -36,16 +36,8 @@ def test_eval_flags_match() -> None:
     standalone_parser = _build_parser()
     eval_cmd_parser = build_eval_parser()
 
-    standalone_options = {
-        opt
-        for action in standalone_parser._actions
-        for opt in action.option_strings
-    }
-    canonical_options = {
-        opt
-        for action in eval_cmd_parser._actions
-        for opt in action.option_strings
-    }
+    standalone_options = {opt for action in standalone_parser._actions for opt in action.option_strings}
+    canonical_options = {opt for action in eval_cmd_parser._actions for opt in action.option_strings}
 
     # All canonical options must be present in standalone parser
     missing_in_standalone = canonical_options - standalone_options

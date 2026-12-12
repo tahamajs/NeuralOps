@@ -160,7 +160,9 @@ def migrate_legacy_results(
             entry = dict(r)
             entry["step"] = i + 1
             if "mechanism_or_kernel" not in entry:
-                entry["mechanism_or_kernel"] = entry.get("module") or entry.get("kernel") or entry.get("name") or "legacy_kernel"
+                entry["mechanism_or_kernel"] = (
+                    entry.get("module") or entry.get("kernel") or entry.get("name") or "legacy_kernel"
+                )
             normalized_records.append(entry)
 
         engine.finalize_run(

@@ -102,4 +102,3 @@ def test_asvd_attention_basic():
     out, weights = attn(x, output_attentions=True)
     assert out.shape == (2, 8, 64)
     assert torch.isfinite(out).all()
-

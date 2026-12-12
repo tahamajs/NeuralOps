@@ -219,7 +219,7 @@ class PCAActivationAwareSVDCompressor(BaseCompressor):
                     self.model(*calib_inputs)
         except Exception as e:
             logger.warning(
-                "Forward pass during calibration raised %s. " "Covariances may be incomplete.",
+                "Forward pass during calibration raised %s. Covariances may be incomplete.",
                 e,
             )
         finally:
@@ -462,7 +462,9 @@ class PCAActivationAwareSVDCompressor(BaseCompressor):
             with torch.no_grad():
                 dev = self.target_device
                 if hasattr(self.model, "config") and hasattr(self.model.config, "vocab_size"):
-                    dummy = torch.randint(0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long)
+                    dummy = torch.randint(
+                        0, min(100, self.model.config.vocab_size), (1, 8), device=dev, dtype=torch.long
+                    )
                     try:
                         self.model(input_ids=dummy)
                     except Exception:
@@ -519,7 +521,7 @@ class PCAActivationAwareSVDCompressor(BaseCompressor):
         self.stats = stats
 
         logger.info(
-            "PCA-ASVD: %d layers factorized, avg recon error %.4f, " "params %d -> %d (%.2fx compression)",
+            "PCA-ASVD: %d layers factorized, avg recon error %.4f, params %d -> %d (%.2fx compression)",
             sliced_layers_count,
             avg_err,
             total_params_before,

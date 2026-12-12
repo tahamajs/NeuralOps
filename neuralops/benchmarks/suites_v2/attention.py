@@ -254,7 +254,9 @@ class AttentionBenchmark(AbstractBaseBenchmark):
             step += 1
 
     def generate_summary(self) -> ExecutionSummary:
-        duration = _sanitize_float(torch.cuda.Event(enable_timing=True) - getattr(self, "start_time", torch.cuda.Event(enable_timing=True)))
+        duration = _sanitize_float(
+            torch.cuda.Event(enable_timing=True) - getattr(self, "start_time", torch.cuda.Event(enable_timing=True))
+        )
         total = len(self.results_table)
         passed = sum(1 for r in self.results_table if r.get("status") == "PASS")
         failed_oom = sum(1 for r in self.results_table if r.get("status") == "FAILED_OOM")
@@ -425,6 +427,7 @@ class AttentionBenchmarkSuite:
                         )
                         records.append(record)
         return records
+
 
 __all__ = [
     "AttentionBenchmark",

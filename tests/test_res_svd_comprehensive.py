@@ -10,8 +10,8 @@ from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.res_svd import (ResSVDAttention, inject_res_svd,
-                                          inject_res_svd_attention)
+from neuralops.attentions.res_svd import ResSVDAttention, inject_res_svd, inject_res_svd_attention
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -20,6 +20,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -27,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -41,12 +44,14 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_res_svd_basic():
     cfg = MockConfig()
     attn = ResSVDAttention(config=cfg, rank=8, base_rank=6, residual_rank=2)
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_res_svd_trainable_lora_weights():
     cfg = MockConfig()
@@ -56,6 +61,7 @@ def test_res_svd_trainable_lora_weights():
     assert attn.query.lora_A.requires_grad is True
     assert attn.query.lora_B.requires_grad is True
 
+
 def test_res_svd_distilbert_weight_copy():
     cfg = MockConfig()
     old_attn = DummyDistilBertAttention(64)
@@ -63,6 +69,7 @@ def test_res_svd_distilbert_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_res_svd_roberta_weight_copy():
     cfg = MockConfig()
@@ -73,6 +80,7 @@ def test_res_svd_roberta_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_res_svd_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
     old_attn = DummyGPT2Attention(64)
@@ -82,8 +90,11 @@ def test_res_svd_gpt2_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_res_svd_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = ResSVDAttention(config=cfg, rank=8, base_rank=6, residual_rank=2, pretrained_attn=old_attn)
     assert attn.kv_repeat == 2
@@ -93,6 +104,7 @@ def test_res_svd_qwen_gqa_and_rope():
     out, _ = attn(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
 
+
 def test_res_svd_inject_safe():
     class DummyLayer(nn.Module):
         def __init__(self):
@@ -100,7 +112,9 @@ def test_res_svd_inject_safe():
             self.attention = DummyDistilBertAttention(64)
 
     layer = DummyLayer()
-    res = inject_res_svd(layer=layer, model_config=MockConfig(), old_attn=layer.attention, rank=8, base_rank=6, residual_rank=2)
+    res = inject_res_svd(
+        layer=layer, model_config=MockConfig(), old_attn=layer.attention, rank=8, base_rank=6, residual_rank=2
+    )
     assert res is not None
     x = torch.randn(2, 8, 64)
     out, _ = layer.attention(x)

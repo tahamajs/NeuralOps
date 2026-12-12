@@ -165,7 +165,7 @@ tags:
 
     tags_replacement = "tags:\n" + "\n".join(f"  - {t}" for t in all_tags) + "\n"
     if tags_match:
-        frontmatter = frontmatter[:tags_match.start()] + tags_replacement + frontmatter[tags_match.end():]
+        frontmatter = frontmatter[: tags_match.start()] + tags_replacement + frontmatter[tags_match.end() :]
     else:
         frontmatter += "\n" + tags_replacement
 
@@ -317,15 +317,9 @@ def audit_readme_compliance(content: str) -> dict[str, Any]:
 
 def audit_catalog_completeness(base_dir: Path) -> dict[str, Any]:
     """Audit the completeness of all Hugging Face model cards in `base_dir`."""
-    discovered_dirs = [
-        p.parent
-        for p in base_dir.glob("*/*/upload_success.json")
-    ]
+    discovered_dirs = [p.parent for p in base_dir.glob("*/*/upload_success.json")]
     if not discovered_dirs:
-        discovered_dirs = [
-            d for d in base_dir.glob("*/*")
-            if d.is_dir() and (d / "README.md").exists()
-        ]
+        discovered_dirs = [d for d in base_dir.glob("*/*") if d.is_dir() and (d / "README.md").exists()]
 
     results: list[dict[str, Any]] = []
     compliant_count = 0
@@ -344,13 +338,15 @@ def audit_catalog_completeness(base_dir: Path) -> dict[str, Any]:
                 pass
 
         if not readme_path.exists():
-            results.append({
-                "model": model_dir.name,
-                "repo_id": repo_id,
-                "readme_exists": False,
-                "status": "MISSING_README",
-                "compliance": {},
-            })
+            results.append(
+                {
+                    "model": model_dir.name,
+                    "repo_id": repo_id,
+                    "readme_exists": False,
+                    "status": "MISSING_README",
+                    "compliance": {},
+                }
+            )
             continue
 
         content = readme_path.read_text(encoding="utf-8")
@@ -362,13 +358,15 @@ def audit_catalog_completeness(base_dir: Path) -> dict[str, Any]:
         if error_file.exists():
             status += " (HAD_UPLOAD_ERROR)"
 
-        results.append({
-            "model": model_dir.name,
-            "repo_id": repo_id,
-            "readme_exists": True,
-            "status": status,
-            "compliance": compliance,
-        })
+        results.append(
+            {
+                "model": model_dir.name,
+                "repo_id": repo_id,
+                "readme_exists": True,
+                "status": status,
+                "compliance": compliance,
+            }
+        )
 
     total = len(discovered_dirs)
     completeness_pct = (compliant_count / total * 100.0) if total > 0 else 0.0
@@ -392,7 +390,9 @@ def print_completeness_report(audit_result: dict[str, Any]) -> None:
     print(f"Fully Compliant Model Cards:  {audit_result['compliant_models']}")
     print(f"Catalog Completeness Score:   {audit_result['completeness_pct']:.2f}%")
     print("-" * 80)
-    print(f"{'Model Key':<28} | {'Loader':<6} | {'0MB VRAM':<8} | {'RTX 3090':<8} | {'Metrics':<7} | {'Tags':<5} | Status")
+    print(
+        f"{'Model Key':<28} | {'Loader':<6} | {'0MB VRAM':<8} | {'RTX 3090':<8} | {'Metrics':<7} | {'Tags':<5} | Status"
+    )
     print("-" * 80)
 
     for item in audit_result["models"]:
@@ -402,16 +402,24 @@ def print_completeness_report(audit_result: dict[str, Any]) -> None:
         h_flag = "✅" if comp.get("hardware_telemetry") else "❌"
         m_flag = "✅" if comp.get("evaluation_metrics") else "❌"
         t_flag = "✅" if comp.get("mandatory_tags") else "❌"
-        print(f"{item['model']:<28} | {l_flag:<6} | {v_flag:<8} | {h_flag:<8} | {m_flag:<7} | {t_flag:<5} | {item['status']}")
+        print(
+            f"{item['model']:<28} | {l_flag:<6} | {v_flag:<8} | {h_flag:<8} | {m_flag:<7} | {t_flag:<5} | {item['status']}"
+        )
 
     print("=" * 80 + "\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Upgrade Hugging Face Model Card READMEs Across Zoos")
-    parser.add_argument("--base_dir", default=None, help="Results base directory (defaults to ./results or cluster path)")
-    parser.add_argument("--push_hub", type=int, default=0, help="1 to push updated READMEs to Hugging Face Hub, 0 for local dry-run")
-    parser.add_argument("--audit_only", type=int, default=0, help="1 to only audit and print catalog completeness report")
+    parser.add_argument(
+        "--base_dir", default=None, help="Results base directory (defaults to ./results or cluster path)"
+    )
+    parser.add_argument(
+        "--push_hub", type=int, default=0, help="1 to push updated READMEs to Hugging Face Hub, 0 for local dry-run"
+    )
+    parser.add_argument(
+        "--audit_only", type=int, default=0, help="1 to only audit and print catalog completeness report"
+    )
     parser.add_argument("--limit", type=int, default=0, help="Limit number of uploads (0 = all)")
     parser.add_argument("--max_retries", type=int, default=5, help="Maximum retry attempts for network/rate limits")
     parser.add_argument("--base_delay", type=float, default=2.0, help="Base retry delay in seconds")
@@ -439,6 +447,7 @@ def main() -> None:
     if args.push_hub:
         try:
             from huggingface_hub import HfApi
+
             api = HfApi()
             user = retry_hf_api_call(
                 lambda: api.whoami().get("name"),
@@ -464,10 +473,7 @@ def main() -> None:
         if markers:
             targets = [m.parent for m in markers]
         else:
-            targets = [
-                d for d in base_dir_path.glob("*/*")
-                if d.is_dir() and (d / "README.md").exists()
-            ]
+            targets = [d for d in base_dir_path.glob("*/*") if d.is_dir() and (d / "README.md").exists()]
 
     logger.info("Identified %d model directories to process across %s", len(targets), base_dir_path)
 
@@ -531,7 +537,9 @@ def main() -> None:
             except Exception as exc:
                 logger.error("Failed pushing %s: %s", repo_id, exc)
 
-    logger.info("Upgrade complete: %d local READMEs updated, %d pushed to Hugging Face Hub.", updated_count, pushed_count)
+    logger.info(
+        "Upgrade complete: %d local READMEs updated, %d pushed to Hugging Face Hub.", updated_count, pushed_count
+    )
 
     # Print final audit report
     audit_res = audit_catalog_completeness(base_dir_path)

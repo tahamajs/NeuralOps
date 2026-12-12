@@ -22,10 +22,9 @@ from neuralops.core.registry import COMPRESSOR_REGISTRY
 class DummyMoE(nn.Module):
     def __init__(self, d: int = 128, num_experts: int = 2):
         super().__init__()
-        self.experts = nn.ModuleList([
-            nn.Sequential(nn.Linear(d, d), nn.ReLU(), nn.Linear(d, d))
-            for _ in range(num_experts)
-        ])
+        self.experts = nn.ModuleList(
+            [nn.Sequential(nn.Linear(d, d), nn.ReLU(), nn.Linear(d, d)) for _ in range(num_experts)]
+        )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         out = 0.0

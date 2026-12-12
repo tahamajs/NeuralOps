@@ -118,8 +118,7 @@ def _find_target_modules(model: nn.Module) -> List[Tuple[str, nn.Module]]:
         if any(kw in lower_name for kw in attn_keywords):
             # check if it's a leaf attention block
             has_sub_attn = any(
-                any(kw in sub_name.lower() for kw in attn_keywords)
-                for sub_name, _ in module.named_children()
+                any(kw in sub_name.lower() for kw in attn_keywords) for sub_name, _ in module.named_children()
             )
             if not has_sub_attn or hasattr(module, "q_proj") or hasattr(module, "q_lin"):
                 attn_modules.append((name, module))

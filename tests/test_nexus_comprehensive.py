@@ -10,8 +10,8 @@ from .testing_utils import MockConfig, DummyDistilBertAttention
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.attentions.nexus import (NEXUSAttention, NEXUSConfig,
-                                        inject_nexus_attention)
+from neuralops.attentions.nexus import NEXUSAttention, NEXUSConfig, inject_nexus_attention
+
 
 class DummyRobertaSelfAttention(nn.Module):
     def __init__(self, dim=64):
@@ -20,6 +20,7 @@ class DummyRobertaSelfAttention(nn.Module):
         self.key = nn.Linear(dim, dim)
         self.value = nn.Linear(dim, dim)
 
+
 class DummyRobertaAttention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
@@ -27,11 +28,13 @@ class DummyRobertaAttention(nn.Module):
         self.output = nn.Module()
         self.output.dense = nn.Linear(dim, dim)
 
+
 class DummyGPT2Attention(nn.Module):
     def __init__(self, dim=64):
         super().__init__()
         self.c_attn = nn.Linear(dim, 3 * dim)
         self.c_proj = nn.Linear(dim, dim)
+
 
 class DummyQwenAttention(nn.Module):
     def __init__(self, dim=64, num_kv_heads=2, head_dim=16):
@@ -41,6 +44,7 @@ class DummyQwenAttention(nn.Module):
         self.v_proj = nn.Linear(dim, num_kv_heads * head_dim)
         self.o_proj = nn.Linear(dim, dim)
 
+
 def test_nexus_basic():
     cfg = MockConfig()
     ncfg = NEXUSConfig(block_size=4, top_k_blocks=2, rff_features=16)
@@ -48,6 +52,7 @@ def test_nexus_basic():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_nexus_trainable_lora_weights():
     cfg = MockConfig(lora_rank=8)
@@ -57,6 +62,7 @@ def test_nexus_trainable_lora_weights():
     assert attn.query.lora_A.requires_grad is True
     assert attn.query.lora_B.requires_grad is True
 
+
 def test_nexus_distilbert_weight_copy():
     cfg = MockConfig()
     ncfg = NEXUSConfig(block_size=4, top_k_blocks=2, rff_features=16)
@@ -65,6 +71,7 @@ def test_nexus_distilbert_weight_copy():
     x = torch.randn(2, 8, 64)
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
+
 
 def test_nexus_roberta_weight_copy():
     cfg = MockConfig()
@@ -76,6 +83,7 @@ def test_nexus_roberta_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_nexus_gpt2_weight_copy():
     cfg = MockConfig(is_decoder=True, model_type="gpt2")
     ncfg = NEXUSConfig(block_size=4, top_k_blocks=2, rff_features=16)
@@ -86,8 +94,11 @@ def test_nexus_gpt2_weight_copy():
     out, _ = attn(x)
     assert out.shape == (2, 8, 64)
 
+
 def test_nexus_qwen_gqa_and_rope():
-    cfg = MockConfig(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2")
+    cfg = MockConfig(
+        hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16, is_decoder=True, model_type="qwen2"
+    )
     ncfg = NEXUSConfig(block_size=4, top_k_blocks=2, rff_features=16)
     old_attn = DummyQwenAttention(dim=64, num_kv_heads=2, head_dim=16)
     attn = NEXUSAttention(config=cfg, nexus_cfg=ncfg, pretrained_attn=old_attn)
@@ -97,6 +108,7 @@ def test_nexus_qwen_gqa_and_rope():
     sin = torch.randn(2, 8, 16)
     out, _ = attn(x, position_embeddings=(cos, sin))
     assert out.shape == (2, 8, 64)
+
 
 def test_nexus_inject_safe():
     class DummyLayer(nn.Module):

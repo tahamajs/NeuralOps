@@ -120,10 +120,9 @@ class MockLLaMAModel(nn.Module):
             model_type="llama",
         )
         self.embed_tokens = nn.Embedding(100, hidden_dim)
-        self.layers = nn.ModuleList([
-            nn.ModuleDict({"self_attn": MockLLaMAAttention(hidden_dim)})
-            for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [nn.ModuleDict({"self_attn": MockLLaMAAttention(hidden_dim)}) for _ in range(num_layers)]
+        )
         self.lm_head = nn.Linear(hidden_dim, 100, bias=False)
 
     def get_input_embeddings(self) -> nn.Module:
@@ -144,10 +143,9 @@ class MockGemma2Model(nn.Module):
             model_type="gemma2",
         )
         self.embed_tokens = nn.Embedding(100, hidden_dim)
-        self.layers = nn.ModuleList([
-            nn.ModuleDict({"self_attn": MockGemma2Attention(hidden_dim)})
-            for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [nn.ModuleDict({"self_attn": MockGemma2Attention(hidden_dim)}) for _ in range(num_layers)]
+        )
         self.lm_head = nn.Linear(hidden_dim, 100, bias=False)
         self.lm_head.weight = self.embed_tokens.weight
 
@@ -168,16 +166,24 @@ class MockBERTModel(nn.Module):
             model_type="bert",
         )
         self.embeddings = nn.ModuleDict({"word_embeddings": nn.Embedding(100, hidden_dim)})
-        self.encoder = nn.ModuleDict({
-            "layer": nn.ModuleList([
-                nn.ModuleDict({
-                    "attention": nn.ModuleDict({
-                        "self": MockLLaMAAttention(hidden_dim),
-                        "output": nn.ModuleDict({"dense": nn.Linear(hidden_dim, hidden_dim)}),
-                    })
-                })
-            ])
-        })
+        self.encoder = nn.ModuleDict(
+            {
+                "layer": nn.ModuleList(
+                    [
+                        nn.ModuleDict(
+                            {
+                                "attention": nn.ModuleDict(
+                                    {
+                                        "self": MockLLaMAAttention(hidden_dim),
+                                        "output": nn.ModuleDict({"dense": nn.Linear(hidden_dim, hidden_dim)}),
+                                    }
+                                )
+                            }
+                        )
+                    ]
+                )
+            }
+        )
         self.cls = nn.ModuleDict({"predictions": nn.Linear(hidden_dim, 100, bias=False)})
 
     def get_input_embeddings(self) -> nn.Module:
@@ -196,14 +202,20 @@ class MockT5Model(nn.Module):
         )
         self.shared = nn.Embedding(100, hidden_dim)
         self.encoder = nn.ModuleDict({"block": nn.ModuleList([MockLLaMAAttention(hidden_dim)])})
-        self.decoder = nn.ModuleDict({
-            "block": nn.ModuleList([
-                nn.ModuleDict({
-                    "self_attn": MockLLaMAAttention(hidden_dim),
-                    "EncDecAttention": MockLLaMAAttention(hidden_dim),
-                })
-            ])
-        })
+        self.decoder = nn.ModuleDict(
+            {
+                "block": nn.ModuleList(
+                    [
+                        nn.ModuleDict(
+                            {
+                                "self_attn": MockLLaMAAttention(hidden_dim),
+                                "EncDecAttention": MockLLaMAAttention(hidden_dim),
+                            }
+                        )
+                    ]
+                )
+            }
+        )
         self.lm_head = nn.Linear(hidden_dim, 100, bias=False)
         self.lm_head.weight = self.shared.weight
 
@@ -222,16 +234,24 @@ class MockFalconModel(nn.Module):
             num_attention_heads=4,
             model_type="falcon",
         )
-        self.transformer = nn.ModuleDict({
-            "h": nn.ModuleList([
-                nn.ModuleDict({
-                    "self_attention": nn.ModuleDict({
-                        "query_key_value": nn.Linear(hidden_dim, 3 * hidden_dim),
-                        "dense": nn.Linear(hidden_dim, hidden_dim),
-                    })
-                })
-            ])
-        })
+        self.transformer = nn.ModuleDict(
+            {
+                "h": nn.ModuleList(
+                    [
+                        nn.ModuleDict(
+                            {
+                                "self_attention": nn.ModuleDict(
+                                    {
+                                        "query_key_value": nn.Linear(hidden_dim, 3 * hidden_dim),
+                                        "dense": nn.Linear(hidden_dim, hidden_dim),
+                                    }
+                                )
+                            }
+                        )
+                    ]
+                )
+            }
+        )
 
 
 class MockGPT2Model(nn.Module):
@@ -242,16 +262,24 @@ class MockGPT2Model(nn.Module):
             num_attention_heads=4,
             model_type="gpt2",
         )
-        self.transformer = nn.ModuleDict({
-            "h": nn.ModuleList([
-                nn.ModuleDict({
-                    "attn": nn.ModuleDict({
-                        "c_attn": nn.Linear(hidden_dim, 3 * hidden_dim),
-                        "c_proj": nn.Linear(hidden_dim, hidden_dim),
-                    })
-                })
-            ])
-        })
+        self.transformer = nn.ModuleDict(
+            {
+                "h": nn.ModuleList(
+                    [
+                        nn.ModuleDict(
+                            {
+                                "attn": nn.ModuleDict(
+                                    {
+                                        "c_attn": nn.Linear(hidden_dim, 3 * hidden_dim),
+                                        "c_proj": nn.Linear(hidden_dim, hidden_dim),
+                                    }
+                                )
+                            }
+                        )
+                    ]
+                )
+            }
+        )
 
 
 class MockViTModel(nn.Module):
@@ -263,14 +291,20 @@ class MockViTModel(nn.Module):
             model_type="vit",
         )
         self.patch_embed = nn.Conv2d(3, hidden_dim, kernel_size=16)
-        self.blocks = nn.ModuleList([
-            nn.ModuleDict({
-                "attn": nn.ModuleDict({
-                    "qkv": nn.Linear(hidden_dim, 3 * hidden_dim),
-                    "proj": nn.Linear(hidden_dim, hidden_dim),
-                })
-            })
-        ])
+        self.blocks = nn.ModuleList(
+            [
+                nn.ModuleDict(
+                    {
+                        "attn": nn.ModuleDict(
+                            {
+                                "qkv": nn.Linear(hidden_dim, 3 * hidden_dim),
+                                "proj": nn.Linear(hidden_dim, hidden_dim),
+                            }
+                        )
+                    }
+                )
+            ]
+        )
 
 
 class MockJambaModel(nn.Module):
@@ -281,10 +315,12 @@ class MockJambaModel(nn.Module):
             num_attention_heads=4,
             model_type="jamba",
         )
-        self.layers = nn.ModuleList([
-            nn.ModuleDict({"mamba": nn.Linear(hidden_dim, hidden_dim)}),
-            nn.ModuleDict({"self_attn": MockLLaMAAttention(hidden_dim)}),
-        ])
+        self.layers = nn.ModuleList(
+            [
+                nn.ModuleDict({"mamba": nn.Linear(hidden_dim, hidden_dim)}),
+                nn.ModuleDict({"self_attn": MockLLaMAAttention(hidden_dim)}),
+            ]
+        )
 
 
 class MockQuantizedModel(nn.Module):
@@ -294,16 +330,22 @@ class MockQuantizedModel(nn.Module):
             hidden_size=hidden_dim,
             num_attention_heads=4,
         )
-        self.layers = nn.ModuleList([
-            nn.ModuleDict({
-                "self_attn": nn.ModuleDict({
-                    "q_proj": MockLinear4bit(hidden_dim, hidden_dim),
-                    "k_proj": MockLinear4bit(hidden_dim, hidden_dim),
-                    "v_proj": MockLinear4bit(hidden_dim, hidden_dim),
-                    "o_proj": MockLinear4bit(hidden_dim, hidden_dim),
-                })
-            })
-        ])
+        self.layers = nn.ModuleList(
+            [
+                nn.ModuleDict(
+                    {
+                        "self_attn": nn.ModuleDict(
+                            {
+                                "q_proj": MockLinear4bit(hidden_dim, hidden_dim),
+                                "k_proj": MockLinear4bit(hidden_dim, hidden_dim),
+                                "v_proj": MockLinear4bit(hidden_dim, hidden_dim),
+                                "o_proj": MockLinear4bit(hidden_dim, hidden_dim),
+                            }
+                        )
+                    }
+                )
+            ]
+        )
 
 
 # ==============================================================================
@@ -427,7 +469,7 @@ def test_phase_051_law_1_qk_norm_preservation_hook() -> None:
 
     q_normed, k_normed = bridge.apply_qk_norm(q, k)
     # RMSNorm ensures root-mean-square along head_dim is approximately 1.0 (bounded)
-    rms_q = torch.sqrt(torch.mean(q_normed ** 2, dim=-1))
+    rms_q = torch.sqrt(torch.mean(q_normed**2, dim=-1))
     assert pytest.approx(rms_q.mean().item(), rel=1e-2) == 1.0
 
     out = bridge(q, k, v)
@@ -466,10 +508,12 @@ def test_phase_053_law_3_zero_bleed_padding_mask_sanitization() -> None:
     B, H, T, D = 2, 2, 6, 16
 
     # Mask with last 2 tokens padded: [1, 1, 1, 1, 0, 0]
-    mask = torch.tensor([
-        [1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
-        [1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
-    ])
+    mask = torch.tensor(
+        [
+            [1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
+            [1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
+        ]
+    )
 
     q = torch.randn(B, H, T, D)
     k = torch.randn(B, H, T, D)
@@ -561,11 +605,9 @@ def test_phase_056_law_6_decoupled_latent_state_router() -> None:
     Phase 056 (Law 6): Routes DeepSeek MLA transplant through DeepSeekMLASurgeryBridge
     without uncompressing into full MHA dimension.
     """
-    deepseek_model = nn.ModuleDict({
-        "layers": nn.ModuleList([
-            nn.ModuleDict({"self_attn": MockDeepSeekMLAAttention(hidden_dim=64)})
-        ])
-    })
+    deepseek_model = nn.ModuleDict(
+        {"layers": nn.ModuleList([nn.ModuleDict({"self_attn": MockDeepSeekMLAAttention(hidden_dim=64)})])}
+    )
     deepseek_model.config = MockConfig(
         num_hidden_layers=1,
         hidden_size=64,
@@ -582,6 +624,7 @@ def test_phase_056_law_6_decoupled_latent_state_router() -> None:
     surgeried_model = director.execute_surgery()
     assert surgeried_model is not None
     from neuralops.surgery.mla_surgery import DeepSeekMLASurgeryBridge
+
     assert isinstance(surgeried_model.layers[0]["self_attn"], DeepSeekMLASurgeryBridge)
 
 
@@ -659,6 +702,7 @@ def test_phase_059_law_9_fp32_accumulation_guard() -> None:
 
     # 3. Distributed sharding context test
     from neuralops.surgery.director import GatheredParametersContext
+
     linear = nn.Linear(16, 16)
     with GatheredParametersContext(linear):
         assert linear.weight.shape == (16, 16)
@@ -848,10 +892,12 @@ def test_phase_047_law_3_zero_bleed_padding_and_varlen_boundary() -> None:
     v = torch.randn(B, H, T, D)
 
     # Valid length = 5, padded = 3
-    mask = torch.tensor([
-        [1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0],
-        [1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0],
-    ])
+    mask = torch.tensor(
+        [
+            [1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0],
+            [1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0],
+        ]
+    )
 
     bridge = InvariantPreservingLinearBridge(head_dim=16)
 
@@ -949,6 +995,7 @@ def test_phase_050_law_6_identity_adapters_initialization() -> None:
     Newly mounted adapters and sidecars initialize with alpha_init = 0.0,
     guaranteeing student replicates teacher output with zero degradation at step 0.
     """
+
     class MockAdapterModule(nn.Module):
         def __init__(self) -> None:
             super().__init__()
@@ -1451,6 +1498,7 @@ def test_phase_060_dod_deprecation_warning_and_invariant_verification() -> None:
         warnings.simplefilter("always")
         import importlib
         from neuralops.surgery import universal_calibrator
+
         importlib.reload(universal_calibrator)
 
         # Instantiate calibrator
@@ -1481,5 +1529,3 @@ def test_phase_060_dod_deprecation_warning_and_invariant_verification() -> None:
     assert report["laws_certified"]["Law_8_Tied_Embeddings"] is True
     assert report["laws_certified"]["Law_9_FP32_Accumulation"] is True
     assert report["laws_certified"]["Law_10_Master_Integration"] is True
-
-

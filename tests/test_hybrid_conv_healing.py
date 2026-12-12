@@ -17,6 +17,7 @@ Validates:
 - Output variance preservation and cosine similarity > 0.70 at step 0
 - End-to-end forward and backward autograd gradient flow
 """
+
 from __future__ import annotations
 
 import pytest
@@ -99,18 +100,20 @@ def test_step0_cosine_similarity_and_variance(bert_teacher, sample_batch, module
 
     # Evaluate cosine similarity on valid unpadded tokens
     valid_len = 112  # First 112 tokens are unmasked
-    cos_sim = F.cosine_similarity(
-        bert_out[:, :valid_len, :],
-        out[:, :valid_len, :],
-        dim=-1,
-    ).mean().item()
+    cos_sim = (
+        F.cosine_similarity(
+            bert_out[:, :valid_len, :],
+            out[:, :valid_len, :],
+            dim=-1,
+        )
+        .mean()
+        .item()
+    )
 
     teacher_std = bert_out.std().item()
     student_std = out.std().item()
 
-    assert cos_sim > 0.70, (
-        f"[{module_name}] Cosine similarity {cos_sim:.4f} is below required threshold 0.70"
-    )
+    assert cos_sim > 0.70, f"[{module_name}] Cosine similarity {cos_sim:.4f} is below required threshold 0.70"
 
     # Variance must be preserved within an acceptable factor (not collapsed to 0 or exploded)
     ratio = student_std / max(teacher_std, 1e-6)
@@ -211,7 +214,5 @@ def test_unfreeze_base_weights(bert_teacher, module_name):
     loss.backward()
 
     # Ensure key projection parameters have non-zero gradients
-    active_grad_count = sum(
-        1 for p in mod.parameters() if p.grad is not None and p.grad.abs().sum().item() > 0.0
-    )
+    active_grad_count = sum(1 for p in mod.parameters() if p.grad is not None and p.grad.abs().sum().item() > 0.0)
     assert active_grad_count > 0, f"{module_name} had zero parameters with active gradients"

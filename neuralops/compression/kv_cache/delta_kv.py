@@ -462,7 +462,9 @@ class DeltaKVCompressor(BaseCompressor):
                     dtype=target_mod.weight.dtype,
                     device=target_mod.weight.device,
                 )
-                new_layer.down.weight.data.copy_(Vt_r.to(dtype=target_mod.weight.dtype, device=target_mod.weight.device))
+                new_layer.down.weight.data.copy_(
+                    Vt_r.to(dtype=target_mod.weight.dtype, device=target_mod.weight.device)
+                )
                 new_layer.up.weight.data.copy_(U_r.to(dtype=target_mod.weight.dtype, device=target_mod.weight.device))
                 if getattr(target_mod, "bias", None) is not None and target_mod.bias is not None:
                     new_layer.up.bias.data.copy_(target_mod.bias.data)
@@ -573,7 +575,7 @@ class DeltaKVCompressor(BaseCompressor):
 
         self.model._delta_kv_compressed = True
         logger.info(
-            "DeltaKV: %d compressed, %d fallback, %d skipped. " "Avg err %.4f, effective_param_ratio %.2fx.",
+            "DeltaKV: %d compressed, %d fallback, %d skipped. Avg err %.4f, effective_param_ratio %.2fx.",
             len(self.compressed_layers),
             len(self.fallback_layers),
             len(self.skipped_layers),

@@ -42,18 +42,16 @@ def test_core_exceptions_inherit_from_neuralops_error() -> None:
             KeyError,
             NeuralOpsError,
         }:
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Class {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Class {name} does not inherit from NeuralOpsError"
 
 
 def test_surgery_exceptions_inherit_from_neuralops_error() -> None:
     """Verify surgery module exceptions inherit from NeuralOpsError."""
     for name, obj in inspect.getmembers(surgery_mod, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name:
-            assert issubclass(
-                obj, (NeuralOpsError, ValueError, TypeError)
-            ), f"Surgery exception {name} not in hierarchy"
+            assert issubclass(obj, (NeuralOpsError, ValueError, TypeError)), (
+                f"Surgery exception {name} not in hierarchy"
+            )
 
 
 def test_exception_has_standard_attributes() -> None:
@@ -73,90 +71,70 @@ def test_recipe_exceptions_inherit_from_neuralops_error() -> None:
     """Verify recipe error hierarchy inherits from NeuralOpsError."""
     for name, obj in inspect.getmembers(recipe_errors, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Recipe exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Recipe exception {name} does not inherit from NeuralOpsError"
 
 
 def test_cli_exceptions_inherit_from_neuralops_error() -> None:
     """Verify CLI error hierarchy inherits from NeuralOpsError."""
     for name, obj in inspect.getmembers(cli_errors, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"CLI exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"CLI exception {name} does not inherit from NeuralOpsError"
 
 
 def test_operations_exceptions_inherit_from_neuralops_error() -> None:
     """Verify operations error hierarchy inherits from NeuralOpsError."""
     for name, obj in inspect.getmembers(operations_errors, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Operations exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Operations exception {name} does not inherit from NeuralOpsError"
 
 
 def test_adapters_exceptions_inherit_from_neuralops_error() -> None:
     """Verify adapter error hierarchy inherits from NeuralOpsError."""
     for name, obj in inspect.getmembers(adapters_errors, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Adapter exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Adapter exception {name} does not inherit from NeuralOpsError"
 
 
 def test_validation_exceptions_inherit_from_neuralops_error() -> None:
     """Verify validation error hierarchy inherits from NeuralOpsError."""
     for name, obj in inspect.getmembers(validation_errors, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Validation exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Validation exception {name} does not inherit from NeuralOpsError"
 
 
 def test_pipeline_exceptions_inherit_from_neuralops_error() -> None:
     """Verify pipeline transform error hierarchy inherits from NeuralOpsError."""
     for name, obj in inspect.getmembers(pipeline_errors, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Pipeline exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Pipeline exception {name} does not inherit from NeuralOpsError"
 
 
 def test_distributed_exceptions_inherit_from_neuralops_error() -> None:
     """Verify distributed error hierarchy inherits from NeuralOpsError."""
     for name, obj in inspect.getmembers(distributed_errors, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Distributed exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Distributed exception {name} does not inherit from NeuralOpsError"
 
 
 def test_results_v2_exceptions_inherit_from_neuralops_error() -> None:
     """Verify results_v2 record exceptions inherit from NeuralOpsError."""
     for name, obj in inspect.getmembers(record_mod, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Results_v2 exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Results_v2 exception {name} does not inherit from NeuralOpsError"
 
 
 def test_config_v2_exceptions_inherit_from_neuralops_error() -> None:
     """Verify config_v2 loader exceptions inherit from NeuralOpsError."""
     for name, obj in inspect.getmembers(config_v2_loader, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Config_v2 exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Config_v2 exception {name} does not inherit from NeuralOpsError"
 
 
 def test_hub_exceptions_inherit_from_neuralops_error() -> None:
     """Verify hub uploader exceptions inherit from NeuralOpsError."""
     for name, obj in inspect.getmembers(hub_uploader, inspect.isclass):
         if issubclass(obj, Exception) and "Error" in name and getattr(obj, "__module__", "").startswith("neuralops"):
-            assert issubclass(
-                obj, NeuralOpsError
-            ), f"Hub exception {name} does not inherit from NeuralOpsError"
+            assert issubclass(obj, NeuralOpsError), f"Hub exception {name} does not inherit from NeuralOpsError"
 
 
 def test_neuralops_exceptions_shim() -> None:

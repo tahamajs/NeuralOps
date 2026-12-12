@@ -78,9 +78,7 @@ def test_8_2_streaming_dataset(seq_len):
 
 @pytest.mark.parametrize("tp_size", [2, 4])
 @pytest.mark.parametrize("d_in,d_out", [(32, 64), (64, 32)])
-def test_8_3_parallel_svd_requires_collectives_for_row_reduction(
-    tp_size, d_in, d_out, monkeypatch
-):
+def test_8_3_parallel_svd_requires_collectives_for_row_reduction(tp_size, d_in, d_out, monkeypatch):
     B, T = 2, 8
     x = torch.randn(B, T, d_in, device=DEVICE)
     col_layers = [

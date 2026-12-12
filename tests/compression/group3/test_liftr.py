@@ -10,6 +10,7 @@ Unit tests for LIFTRCompressor & _LinearizedGELU (Group 3, Key 48).
 """
 
 import sys
+
 if sys.path and (sys.path[0].endswith("/tests") or sys.path[0] == "tests"):
     sys.path.pop(0)
 

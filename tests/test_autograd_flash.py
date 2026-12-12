@@ -6,6 +6,7 @@
 # For a list of all contributors, visit:
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Tests for FlashAttentionFunction autograd."""
+
 import torch
 from neuralops.core.autograd.flash_attention import FlashAttentionFunction, flash_attention_forward_backward
 
@@ -33,7 +34,7 @@ def test_flash_attention_function_causal():
     v = torch.randn(2, 2, 6, 8, dtype=torch.float32, requires_grad=True)
 
     out = flash_attention_forward_backward(q, k, v, causal=True)
-    loss = (out ** 2).sum()
+    loss = (out**2).sum()
     loss.backward()
 
     assert not torch.isnan(q.grad).any()

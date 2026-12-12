@@ -282,7 +282,7 @@ class AsymmetricCrossAttentionRouter(nn.Module):
             if sdpa_mask.ndim == 2:
                 if sdpa_mask.shape != (B, T_kv):
                     raise ValueError(
-                        f"2D cross-attention mask must have shape {(B, T_kv)}, " f"got {tuple(sdpa_mask.shape)}"
+                        f"2D cross-attention mask must have shape {(B, T_kv)}, got {tuple(sdpa_mask.shape)}"
                     )
                 if sdpa_mask.dtype != torch.bool and not torch.is_floating_point(sdpa_mask):
                     sdpa_mask = sdpa_mask > 0
@@ -445,8 +445,16 @@ class TopologyRouter(nn.Module):
 
         if self.routing_strategy in ("sliding_window", "length_threshold"):
             if self.window_size is not None and seq_len is not None:
-                short_branch = "dense" if "dense" in self.branches else ("window" if "window" in self.branches else self.branch_names[0])
-                long_branch = "linear" if "linear" in self.branches else (self.branch_names[1] if len(self.branch_names) > 1 else self.default_branch)
+                short_branch = (
+                    "dense"
+                    if "dense" in self.branches
+                    else ("window" if "window" in self.branches else self.branch_names[0])
+                )
+                long_branch = (
+                    "linear"
+                    if "linear" in self.branches
+                    else (self.branch_names[1] if len(self.branch_names) > 1 else self.default_branch)
+                )
                 if seq_len < self.window_size:
                     return short_branch
                 else:

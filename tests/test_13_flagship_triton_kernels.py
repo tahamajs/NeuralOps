@@ -77,9 +77,10 @@ def test_kernel_2_fused_lowrank_sparse_gemm(device):
     x = torch.randn(M, K, device=device, dtype=torch.float16)
     V = torch.randn(r, K, device=device, dtype=torch.float16)
     U = torch.randn(N, r, device=device, dtype=torch.float16)
-    s = torch.randn(N, K, device=device, dtype=torch.float16) * (torch.rand(N, K, device=device) < 0.05).to(torch.float16)
+    s = torch.randn(N, K, device=device, dtype=torch.float16) * (torch.rand(N, K, device=device) < 0.05).to(
+        torch.float16
+    )
     bias = torch.randn(N, device=device, dtype=torch.float16)
-
 
     out_ref = triton_fused_lowrank_sparse_gemm_pytorch_ref(x, V, U, s=s, bias=bias)
     out_tri = triton_fused_lowrank_sparse_gemm(x, V, U, s=s, bias=bias)
@@ -138,7 +139,9 @@ def test_kernel_5_lut_codebook_dequant_gemm(device):
     codebook = torch.randn(num_groups, 16, device=device, dtype=torch.float16) * 0.2
     bias = torch.randn(N, device=device, dtype=torch.float16)
 
-    out_ref = triton_lut_codebook_dequant_gemm_pytorch_ref(x, indices_packed, codebook, group_size=group_size, bias=bias)
+    out_ref = triton_lut_codebook_dequant_gemm_pytorch_ref(
+        x, indices_packed, codebook, group_size=group_size, bias=bias
+    )
     out_tri = triton_lut_codebook_dequant_gemm(x, indices_packed, codebook, group_size=group_size, bias=bias)
 
     assert torch.allclose(out_ref, out_tri, atol=3e-2, rtol=2e-2)
@@ -236,7 +239,9 @@ def test_kernel_11_spectral_entropy_svd_gate(device):
     s_weights = torch.rand(R_MAX, device=device, dtype=torch.float16)
     bias = torch.randn(N, device=device, dtype=torch.float16)
 
-    out_ref = triton_spectral_entropy_svd_gate_pytorch_ref(x, V_r, U_r, effective_rank=eff_r, s_weights=s_weights, bias=bias)
+    out_ref = triton_spectral_entropy_svd_gate_pytorch_ref(
+        x, V_r, U_r, effective_rank=eff_r, s_weights=s_weights, bias=bias
+    )
     out_tri = triton_spectral_entropy_svd_gate(x, V_r, U_r, effective_rank=eff_r, s_weights=s_weights, bias=bias)
 
     assert torch.allclose(out_ref, out_tri, atol=8e-2, rtol=2e-2)

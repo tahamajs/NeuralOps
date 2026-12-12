@@ -10,11 +10,12 @@
 import pytest
 import torch
 import torch.nn as nn
-from neuralops.core.adapters import (CANONICAL_PROJECTION_ALIASES,
-                                     UniversalAdapter)
-from neuralops.core.attention_utils import (_copy_projection_weights,
-                                            _slice_fused_qkv_weights,
-                                            compute_reconstruction_error)
+from neuralops.core.adapters import CANONICAL_PROJECTION_ALIASES, UniversalAdapter
+from neuralops.core.attention_utils import (
+    _copy_projection_weights,
+    _slice_fused_qkv_weights,
+    compute_reconstruction_error,
+)
 from neuralops.utils.model_family import ModelAdapter
 
 
@@ -70,10 +71,24 @@ class TestSliceFusedQKVWeights:
 class TestCopyProjectionWeights:
     """Verify _copy_projection_weights across all module conventions and safeguards."""
 
-    @pytest.mark.parametrize("proj_name", [
-        "q_proj", "q_lin", "query", "k_proj", "k_lin", "key",
-        "v_proj", "v_lin", "value", "out_proj", "out_lin", "o_proj", "dense",
-    ])
+    @pytest.mark.parametrize(
+        "proj_name",
+        [
+            "q_proj",
+            "q_lin",
+            "query",
+            "k_proj",
+            "k_lin",
+            "key",
+            "v_proj",
+            "v_lin",
+            "value",
+            "out_proj",
+            "out_lin",
+            "o_proj",
+            "dense",
+        ],
+    )
     def test_standard_linear_copy(self, proj_name):
         class Mod(nn.Module):
             def __init__(self):
@@ -94,6 +109,7 @@ class TestCopyProjectionWeights:
 
     def test_property_target_protection(self):
         """Verify that layers with @property weight are safely handled without crash."""
+
         class FactorizedPropertyMock(nn.Module):
             def __init__(self):
                 super().__init__()
@@ -113,6 +129,7 @@ class TestCopyProjectionWeights:
 
     def test_graceful_missing_projection_fallback(self):
         """Target module with unexpected structure logs warning and does not crash."""
+
         class CustomEmpty(nn.Module):
             pass
 

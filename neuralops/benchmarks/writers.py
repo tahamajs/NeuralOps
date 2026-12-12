@@ -87,7 +87,7 @@ def write_markdown(results: list[BenchmarkResult], path: Path | str) -> Path:
         metric_str = "N/A"
         if r.metrics:
             if "accuracy" in r.metrics and r.metrics["accuracy"] is not None:
-                metric_str = f"{r.metrics['accuracy']*100:.2f}%"
+                metric_str = f"{r.metrics['accuracy'] * 100:.2f}%"
             elif "perplexity" in r.metrics and r.metrics["perplexity"] is not None:
                 metric_str = f"PPL {r.metrics['perplexity']:.2f}"
 

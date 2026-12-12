@@ -8,6 +8,7 @@
 """
 Probe script to test Group 1 compressors (keys 1-17) on MLP and BERT.
 """
+
 from __future__ import annotations
 
 import copy
@@ -249,14 +250,18 @@ def main():
         # Test MLP
         mlp = TwoLayerMLP(hidden_size=768)
         mlp_res = test_compressor_on_model(key, mlp, is_bert=False)
-        print(f"  MLP:  status={mlp_res.get('status')} eff_ratio={mlp_res.get('effective_ratio', 1.0):.2f}x err={mlp_res.get('rel_error', float('nan')):.4f}")
+        print(
+            f"  MLP:  status={mlp_res.get('status')} eff_ratio={mlp_res.get('effective_ratio', 1.0):.2f}x err={mlp_res.get('rel_error', float('nan')):.4f}"
+        )
         if "error" in mlp_res:
             print(f"        error: {mlp_res['error']}")
 
         # Test BERT
         bert = BertModel(bert_cfg)
         bert_res = test_compressor_on_model(key, bert, is_bert=True)
-        print(f"  BERT: status={bert_res.get('status')} eff_ratio={bert_res.get('effective_ratio', 1.0):.2f}x err={bert_res.get('rel_error', float('nan')):.4f}")
+        print(
+            f"  BERT: status={bert_res.get('status')} eff_ratio={bert_res.get('effective_ratio', 1.0):.2f}x err={bert_res.get('rel_error', float('nan')):.4f}"
+        )
         if "error" in bert_res:
             print(f"        error: {bert_res['error']}")
 

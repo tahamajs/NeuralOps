@@ -26,8 +26,11 @@ import pytest
 import torch
 import torch.nn as nn
 from neuralops.compression_engine.armor_pruner import (
-    ARMORLinear, ARMORPruner, armor_pruner_factory,
-    compute_resilient_taylor_saliency)
+    ARMORLinear,
+    ARMORPruner,
+    armor_pruner_factory,
+    compute_resilient_taylor_saliency,
+)
 from torch.utils.data import DataLoader, TensorDataset
 
 
@@ -74,18 +77,22 @@ class DummyAttentionFFNModel(nn.Module):
         super().__init__()
         self.d = d
         self.config = type("Config", (), {"hidden_size": d, "num_attention_heads": 2, "num_key_value_heads": 2})()
-        self.attention = nn.ModuleDict({
-            "q_proj": nn.Linear(d, d),
-            "k_proj": nn.Linear(d, d),
-            "v_proj": nn.Linear(d, d),
-            "out_proj": nn.Linear(d, d),
-        })
-        self.ffn = nn.ModuleDict({
-            "gate_proj": nn.Linear(d, d * 2),
-            "up_proj": nn.Linear(d, d * 2),
-            "down_proj": nn.Linear(d * 2, d),
-            "lin1": nn.Linear(d, d),
-        })
+        self.attention = nn.ModuleDict(
+            {
+                "q_proj": nn.Linear(d, d),
+                "k_proj": nn.Linear(d, d),
+                "v_proj": nn.Linear(d, d),
+                "out_proj": nn.Linear(d, d),
+            }
+        )
+        self.ffn = nn.ModuleDict(
+            {
+                "gate_proj": nn.Linear(d, d * 2),
+                "up_proj": nn.Linear(d, d * 2),
+                "down_proj": nn.Linear(d * 2, d),
+                "lin1": nn.Linear(d, d),
+            }
+        )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         q = self.attention["q_proj"](x)
@@ -224,6 +231,7 @@ def test_numerical_stability():
 
 def test_architecture_compatibility():
     """Test 8: Compatibility across dummy models representing diverse transformer families."""
+
     class DummyBert(nn.Module):
         def __init__(self):
             super().__init__()
@@ -231,6 +239,7 @@ def test_architecture_compatibility():
             self.key = nn.Linear(32, 32)
             self.value = nn.Linear(32, 32)
             self.dense = nn.Linear(32, 32)
+
         def forward(self, x):
             return self.dense(self.query(x) + self.key(x) + self.value(x))
 
@@ -244,6 +253,7 @@ def test_architecture_compatibility():
             super().__init__()
             self.c_attn = DummyConv1D(32, 96)
             self.c_proj = DummyConv1D(96, 32)
+
         def forward(self, x):
             return self.c_proj(self.c_attn(x))
 
@@ -255,11 +265,14 @@ def test_architecture_compatibility():
     class DummyQwen(nn.Module):
         def __init__(self):
             super().__init__()
-            self.config = type("QwenConfig", (), {"num_attention_heads": 8, "num_key_value_heads": 2, "hidden_size": 32})()
+            self.config = type(
+                "QwenConfig", (), {"num_attention_heads": 8, "num_key_value_heads": 2, "hidden_size": 32}
+            )()
             self.q_proj = nn.Linear(32, 64)
             self.k_proj = nn.Linear(32, 16)
             self.v_proj = nn.Linear(32, 16)
             self.o_proj = nn.Linear(64, 32)
+
         def forward(self, x):
             return self.o_proj(self.q_proj(x))
 

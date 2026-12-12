@@ -57,12 +57,8 @@ class BenchmarkLedger:
                     )
                     """
                 )
-                conn.execute(
-                    "CREATE INDEX IF NOT EXISTS idx_records_run_id ON records(run_id)"
-                )
-                conn.execute(
-                    "CREATE INDEX IF NOT EXISTS idx_records_suite ON records(suite)"
-                )
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_records_run_id ON records(run_id)")
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_records_suite ON records(suite)")
         finally:
             conn.close()
 

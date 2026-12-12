@@ -175,7 +175,7 @@ def test_group2_gauss_newton_psd_vs_indefinite_loss(seed):
     params = list(model.parameters())
 
     v_list = [torch.randn_like(p) for p in params]
-    norm_v = math.sqrt(sum(torch.sum(vi ** 2).item() for vi in v_list)) + 1e-8
+    norm_v = math.sqrt(sum(torch.sum(vi**2).item() for vi in v_list)) + 1e-8
     v_list = [vi / norm_v for vi in v_list]
 
     Gv = hvp_gauss_newton(loss, params, v_list)
@@ -218,7 +218,7 @@ def test_group3_matrix_free_pearlmutter_vs_dense_jacobian_gram(batch_size):
     offset = 0
     for h_f, p in zip(hvp_fast, params):
         numel = p.numel()
-        ref_h = Gv_dense_flat[offset:offset + numel].view(p.shape)
+        ref_h = Gv_dense_flat[offset : offset + numel].view(p.shape)
         assert torch.allclose(h_f, ref_h, atol=1e-4, rtol=1e-4)
         offset += numel
 
@@ -280,9 +280,7 @@ def test_group5_svd_spectral_tail_potential_and_gradient(d_out, d_in, rank):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     W = torch.randn(d_out, d_in, device=device, dtype=torch.float32)
 
-    phi, grad_phi, stats = compute_spectral_tail_potential_and_gradient(
-        W, rank=rank, gamma_nuc=1e-3, gamma_bump=0.05
-    )
+    phi, grad_phi, stats = compute_spectral_tail_potential_and_gradient(W, rank=rank, gamma_nuc=1e-3, gamma_bump=0.05)
     assert not torch.isnan(grad_phi).any()
     assert not torch.isinf(grad_phi).any()
     assert grad_phi.shape == W.shape
@@ -436,8 +434,8 @@ def test_group11_hnc_vs_naive_penalized_optimization():
 
     _, S_hnc, _ = torch.linalg.svd(model_hnc.fc1.weight.data)
     _, S_pen, _ = torch.linalg.svd(model_pen.fc1.weight.data)
-    tail_hnc = torch.sum(S_hnc[6:] ** 2) / torch.sum(S_hnc ** 2)
-    tail_pen = torch.sum(S_pen[6:] ** 2) / torch.sum(S_pen ** 2)
+    tail_hnc = torch.sum(S_hnc[6:] ** 2) / torch.sum(S_hnc**2)
+    tail_pen = torch.sum(S_pen[6:] ** 2) / torch.sum(S_pen**2)
 
     assert tail_hnc.item() <= tail_pen.item() + 0.15
 
@@ -514,6 +512,7 @@ def test_group14_triton_fused_hnc_kernel_parity_and_fallback(d_out, d_in, dtype)
 
     with patch("neuralops.core.triton_kernels.hardware_profile.get_device_hardware_profile") as mock_hw:
         from neuralops.core.triton_kernels.hardware_profile import HardwareProfile
+
         mock_hw.return_value = HardwareProfile(
             backend="cuda",
             device_name="GeForce GTX 1060 (Mock)",
@@ -547,7 +546,6 @@ def test_group15_hnc_svd_vs_naive_direct_svd_error(target_rank):
 
     comp_naive = DirectSVDCompressor(model_naive, rank=target_rank, min_rank=1, use_hnc_continuation=False)
     mod_naive, _ = comp_naive.compress()
-
 
     comp_hnc = DirectSVDCompressor(
         model_hnc,

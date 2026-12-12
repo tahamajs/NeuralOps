@@ -23,9 +23,14 @@ class TestTrainerModule:
     def test_trainer_imports(self):
         """Test that all trainer components can be imported."""
         try:
-            from neuralops.trainer import (HuggingFaceTrainer, MemoryCallback,
-                                           ResultsManager, TimeCallback,
-                                           get_task_metrics)
+            from neuralops.trainer import (
+                HuggingFaceTrainer,
+                MemoryCallback,
+                ResultsManager,
+                TimeCallback,
+                get_task_metrics,
+            )
+
             assert HuggingFaceTrainer is not None
             assert ResultsManager is not None
             assert get_task_metrics is not None
@@ -38,6 +43,7 @@ class TestTrainerModule:
         """Test that trainer methods can be imported."""
         try:
             from neuralops.trainer.methods import available_methods, get_method
+
             assert callable(get_method)
             assert callable(available_methods)
         except ImportError as e:
@@ -47,11 +53,8 @@ class TestTrainerModule:
         """Test ResultsManager can be initialized with basic config."""
         try:
             from neuralops.trainer import ResultsManager
-            rm = ResultsManager(
-                experiment_name="test_exp",
-                base_dir="/tmp/test_results",
-                config={}
-            )
+
+            rm = ResultsManager(experiment_name="test_exp", base_dir="/tmp/test_results", config={})
             assert rm is not None
             assert rm.experiment_name == "test_exp"
         except ImportError:
@@ -67,6 +70,7 @@ class TestConfigModule:
         """Test that Config classes can be imported."""
         try:
             from neuralops.config import Config, load_config
+
             assert Config is not None
             assert load_config is not None
         except ImportError as e:
@@ -76,6 +80,7 @@ class TestConfigModule:
         """Test Config can be initialized."""
         try:
             from neuralops.config import Config
+
             cfg = Config()
             assert cfg is not None
             assert hasattr(cfg, "model")
@@ -93,8 +98,8 @@ class TestDataModule:
     def test_data_imports(self):
         """Test that data loading components can be imported."""
         try:
-            from neuralops.data import (DataConfig, TaskType,
-                                        create_dataloader, preprocess_function)
+            from neuralops.data import DataConfig, TaskType, create_dataloader, preprocess_function
+
             assert DataConfig is not None
             assert TaskType is not None
             assert callable(preprocess_function)
@@ -110,6 +115,7 @@ class TestFrameworkImports:
         """Test core module imports."""
         try:
             import neuralops.core
+
             assert neuralops.core is not None
         except ImportError as e:
             pytest.fail(f"Failed to import neuralops.core: {e}")
@@ -118,6 +124,7 @@ class TestFrameworkImports:
         """Test attentions module imports."""
         try:
             import neuralops.attentions
+
             assert neuralops.attentions is not None
         except ImportError:
             pytest.skip("torch not installed")
@@ -126,6 +133,7 @@ class TestFrameworkImports:
         """Test compression engine module imports."""
         try:
             import neuralops.compression_engine
+
             assert neuralops.compression_engine is not None
         except ImportError:
             pytest.skip("torch not installed")
@@ -135,6 +143,7 @@ class TestFrameworkImports:
         """Test router module imports."""
         try:
             import neuralops.router
+
             assert neuralops.router is not None
         except ImportError as e:
             pytest.fail(f"Failed to import neuralops.router: {e}")
@@ -144,6 +153,7 @@ class TestFrameworkImports:
         """Test visualization module imports."""
         try:
             import neuralops.visualization
+
             assert neuralops.visualization is not None
         except ImportError:
             pytest.skip("torch not installed")

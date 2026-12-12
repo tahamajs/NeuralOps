@@ -103,14 +103,16 @@ def run_grpo_simulation(device: str) -> bool:
 
     table_rows: list[list[str]] = []
     for idx in range(k_samples):
-        table_rows.append([
-            f"Sample {idx + 1}",
-            f"{candidate_responses[idx][:35]}...",
-            f"{format_rewards[idx]:.2f}",
-            f"{adv_format[idx].item():+.3f}",
-            f"{length_rewards[idx]:.2f}",
-            f"{adv_length[idx].item():+.3f}",
-        ])
+        table_rows.append(
+            [
+                f"Sample {idx + 1}",
+                f"{candidate_responses[idx][:35]}...",
+                f"{format_rewards[idx]:.2f}",
+                f"{adv_format[idx].item():+.3f}",
+                f"{length_rewards[idx]:.2f}",
+                f"{adv_length[idx].item():+.3f}",
+            ]
+        )
 
     print_benchmark_table(
         table_rows,
@@ -149,7 +151,7 @@ def run_grpo_simulation(device: str) -> bool:
     adv_weights = adv_format.to(device)
     clip_eps = 0.2
     clipped_ratio = torch.clamp(policy_ratio, 1.0 - clip_eps, 1.0 + clip_eps)
-    surrogate_loss = - torch.min(policy_ratio * adv_weights, clipped_ratio * adv_weights).mean()
+    surrogate_loss = -torch.min(policy_ratio * adv_weights, clipped_ratio * adv_weights).mean()
 
     surrogate_loss.backward()
     optimizer.step()
@@ -166,6 +168,7 @@ def run_grpo_simulation(device: str) -> bool:
     section("Part 4: Enterprise Integration Commentary")
     try:
         import trl  # noqa: F401
+
         has_trl = True
     except ImportError:
         has_trl = False
@@ -173,7 +176,10 @@ def run_grpo_simulation(device: str) -> bool:
     if has_trl:
         kv("Official TRL Package", "Installed -- ready for trl.GRPOTrainer production training.")
     else:
-        kv("Official TRL Package", "Optional -- NeuralOps provides self-contained native GRPO without third-party dependencies.")
+        kv(
+            "Official TRL Package",
+            "Optional -- NeuralOps provides self-contained native GRPO without third-party dependencies.",
+        )
 
     return bool(format_adv_mean and length_adv_mean and loss_finite and ratio_valid)
 

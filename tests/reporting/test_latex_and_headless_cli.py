@@ -25,12 +25,14 @@ from neuralops.reporting.latex_table_generator import LatexTableGenerator
 
 def test_latex_table_generator_from_dataframe():
     """Verify IEEE/ACM booktabs formatting from a pandas DataFrame."""
-    df = pd.DataFrame({
-        "Model": ["GPT2-Base", "LLaMA-7B"],
-        "Attention": ["MHA", "KDA"],
-        "Throughput (tok/s)": [1240.5, 3420.8],
-        "Speedup": [1.0, 2.76],
-    })
+    df = pd.DataFrame(
+        {
+            "Model": ["GPT2-Base", "LLaMA-7B"],
+            "Attention": ["MHA", "KDA"],
+            "Throughput (tok/s)": [1240.5, 3420.8],
+            "Speedup": [1.0, 2.76],
+        }
+    )
     generator = LatexTableGenerator(commit_sha="a1b2c3d4", hardware_target="NVIDIA RTX 3090 (24GB)")
     latex_code = generator.generate_from_dataframe(
         df,
@@ -61,15 +63,9 @@ def test_latex_table_generator_from_sqlite(tmp_path):
     db_file = tmp_path / "master_ledger.db"
     conn = sqlite3.connect(str(db_file))
     cur = conn.cursor()
-    cur.execute(
-        "CREATE TABLE benchmark_runs (run_id TEXT, model_name TEXT, speedup REAL, status TEXT)"
-    )
-    cur.execute(
-        "INSERT INTO benchmark_runs VALUES ('r1', 'gpt2', 1.45, 'success')"
-    )
-    cur.execute(
-        "INSERT INTO benchmark_runs VALUES ('r2', 'llama2', 2.15, 'success')"
-    )
+    cur.execute("CREATE TABLE benchmark_runs (run_id TEXT, model_name TEXT, speedup REAL, status TEXT)")
+    cur.execute("INSERT INTO benchmark_runs VALUES ('r1', 'gpt2', 1.45, 'success')")
+    cur.execute("INSERT INTO benchmark_runs VALUES ('r2', 'llama2', 2.15, 'success')")
     conn.commit()
     conn.close()
 

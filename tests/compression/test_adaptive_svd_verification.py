@@ -24,15 +24,14 @@ import torch
 import torch.nn as nn
 
 FRAMEWORK_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-from neuralops.attentions.adaptive_svd_attention import (AdaptiveSVDAttention,
-                                                         AdaptiveSVDLinear)
+from neuralops.attentions.adaptive_svd_attention import AdaptiveSVDAttention, AdaptiveSVDLinear
 from neuralops.compression_engine.aa_svd_compressor import SVDLinear
-from neuralops.compression_engine.adaptive_ranks import (
-    AdaptiveRanksCompressor, adaptive_ranks_factory)
+from neuralops.compression_engine.adaptive_ranks import AdaptiveRanksCompressor, adaptive_ranks_factory
 
 
 class MockMHAModule(nn.Module):
     """Mock standard PyTorch Multihead Attention module for weight transfer."""
+
     def __init__(self, hidden_size: int = 768):
         super().__init__()
         self.query = nn.Linear(hidden_size, hidden_size)
@@ -43,6 +42,7 @@ class MockMHAModule(nn.Module):
 
 class MockTransformerModel(nn.Module):
     """Mock multi-layer transformer model with 768 hidden size and realistic spectral decay."""
+
     def __init__(self, hidden_size: int = 768, num_heads: int = 12, intermediate_size: int = 3072):
         super().__init__()
         self.hidden_size = hidden_size
@@ -63,8 +63,8 @@ class MockTransformerModel(nn.Module):
             for mod in [self.q_proj, self.k_proj, self.v_proj, self.out_proj, self.fc1, self.fc2]:
                 out_f, in_f = mod.weight.shape
                 r = 32
-                u = torch.randn(out_f, r) / (out_f ** 0.5)
-                v = torch.randn(in_f, r) / (in_f ** 0.5)
+                u = torch.randn(out_f, r) / (out_f**0.5)
+                v = torch.randn(in_f, r) / (in_f**0.5)
                 mod.weight.copy_(u @ v.t())
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -72,7 +72,7 @@ class MockTransformerModel(nn.Module):
         q = self.q_proj(x)
         k = self.k_proj(x)
         v = self.v_proj(x)
-        attn = torch.matmul(q, k.transpose(-1, -2)) / (self.hidden_size ** 0.5)
+        attn = torch.matmul(q, k.transpose(-1, -2)) / (self.hidden_size**0.5)
         attn_out = torch.matmul(torch.softmax(attn, dim=-1), v)
         x = self.norm1(res + self.out_proj(attn_out))
         res = x
@@ -86,10 +86,10 @@ def test_energy_thresholding_math():
     tau = 0.92
     d = 768
     i_indices = torch.arange(1, d + 1, dtype=torch.float32)
-    s_vals = 1.0 / (i_indices ** 0.7)
+    s_vals = 1.0 / (i_indices**0.7)
 
-    total_energy = (s_vals ** 2).sum().item()
-    cum_energy = torch.cumsum(s_vals ** 2, dim=0) / total_energy
+    total_energy = (s_vals**2).sum().item()
+    cum_energy = torch.cumsum(s_vals**2, dim=0) / total_energy
     idx = torch.where(cum_energy >= tau)[0]
     expected_r = int(idx[0].item()) + 1
 
@@ -109,7 +109,7 @@ def test_symmetric_sqrt_sigma():
     U, S, Vt = torch.linalg.svd(W, full_matrices=False)
 
     tau = 0.92
-    s_sq = S ** 2
+    s_sq = S**2
     cum_e = torch.cumsum(s_sq, dim=0) / s_sq.sum()
     r = int(torch.where(cum_e >= tau)[0][0].item()) + 1
 
@@ -195,7 +195,9 @@ def test_adaptive_ranks_compressor_fp32_fp16():
         comp_model, stats = compressor.compress()
 
         comp_params = sum(p.numel() for p in comp_model.parameters())
-        print(f"  Original params: {orig_params:,}, Compressed params: {comp_params:,}, Ratio: {stats['compression_ratio']:.2f}x")
+        print(
+            f"  Original params: {orig_params:,}, Compressed params: {comp_params:,}, Ratio: {stats['compression_ratio']:.2f}x"
+        )
         assert comp_params < orig_params, "Compression did not reduce parameter count"
 
         x = torch.randn(2, 128, 768, dtype=dtype, requires_grad=True)
