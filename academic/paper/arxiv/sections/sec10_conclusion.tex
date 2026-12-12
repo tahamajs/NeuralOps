@@ -420,7 +420,7 @@ Traditional inference engines allocate KV-cache memory as contiguous buffers siz
 Up to $35\%$ of high-bandwidth memory becomes trapped in unusable non-contiguous fragments, triggering premature Out-Of-Memory (OOM) allocations while gigabytes of physical DRAM remain idle.
 
 \paragraph{The Architectural Remedy.}
-In chunked recurrent attention, enforce the \emph{Two-Tier Mixed-Precision Scan Protocol}: execute intra-chunk GEMMs in BF16 Tensor Cores, but accumulate inter-chunk Blelloch scan states strictly in **FP32 registers** with log-space decay summation.
+In chunked recurrent attention, enforce the \emph{Two-Tier Mixed-Precision Scan Protocol}: execute intra-chunk GEMMs in BF16 Tensor Cores, but accumulate inter-chunk Blelloch scan states strictly in \textbf{FP32 registers} with log-space decay summation.
 In serving engines, replace contiguous buffer allocators with operating-system-grade virtual memory paging (\texttt{PagedKVCache}, $B_{\text{page}} = 16$).
 This eliminates external memory fragmentation ($0.0\%$), unlocks instantaneous Copy-on-Write branching, and enables up to $2.8\times$ higher concurrent batch capacity on identical physical silicon.
 

@@ -926,9 +926,9 @@ To navigate this flattened landscape and break through the Phase II plateau, \ne
 \eta_{\max} \cdot \left(1 - \frac{t - T_{\text{stable}}}{T_{\text{decay}}}\right), & T_{\text{stable}} < t \le T_{\text{total}}
 \end{cases}
 \end{equation}
-During the long **Stable Phase** ($T_{\text{stable}} = 0.70 T_{\text{total}}$), maintaining a high, invariant learning rate $\eta_{\max} = 5 \times 10^{-4}$ sustains high kinetic energy in AdamW with momentum. This enables the parameter state to traverse flat saddle regions in the Marchenko-Pastur bulk without being prematurely trapped by stochastic gradient noise.
+During the long \textbf{Stable Phase} ($T_{\text{stable}} = 0.70 T_{\text{total}}$), maintaining a high, invariant learning rate $\eta_{\max} = 5 \times 10^{-4}$ sustains high kinetic energy in AdamW with momentum. This enables the parameter state to traverse flat saddle regions in the Marchenko-Pastur bulk without being prematurely trapped by stochastic gradient noise.
 
-When the **Terminal Decay Phase** is triggered, the rapid linear quench of $\eta(t) \to 0$ acts as a simulated thermal annealing step. The parameter trajectory drops out of the chaotic saddle region and contracts into the deepest center of the flattened basin, compressing remaining residual error and boosting final accuracy to $\mathbf{93.12\%}$ ($98.5\%$ baseline retention).
+When the \textbf{Terminal Decay Phase} is triggered, the rapid linear quench of $\eta(t) \to 0$ acts as a simulated thermal annealing step. The parameter trajectory drops out of the chaotic saddle region and contracts into the deepest center of the flattened basin, compressing remaining residual error and boosting final accuracy to $\mathbf{93.12\%}$ ($98.5\%$ baseline retention).
 
 % ============================================================================
 % 11.6 Master Synthesis Table and Empirical Scaling Laws

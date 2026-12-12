@@ -666,7 +666,7 @@ On the NVIDIA Ada Lovelace microarchitecture (AD104, RTX 4070), each Streaming M
 
 During empirical autotuning of the Chunk GLA Triton forward kernel on RTX 4070, Triton's automated search space explored aggressive pipeline depth configurations where $\texttt{num\_stages} \ge 4$ (e.g., $\texttt{num\_stages} = 4$ or $5$) coupled with large tile dimensions ($\texttt{BLOCK\_M} = 128, \texttt{BLOCK\_N} = 64, \texttt{num\_warps} = 4$). To sustain multi-stage asynchronous double-buffering, intermediate tile accumulators, tensor pointers, and unrolled loop descriptors had to be kept live concurrently across multiple pipeline iterations.
 
-When \texttt{num\_stages} reached 4, the PTX compiler (\texttt{ptxas}) register allocator determined that live variable ranges required **$284\text{--}312$ registers per thread**. Because this requirement exceeded the physical 255-register hardware limit, \texttt{ptxas} was forced to spill excess register variables into **local thread memory** (\texttt{.local} space in PTX).
+When \texttt{num\_stages} reached 4, the PTX compiler (\texttt{ptxas}) register allocator determined that live variable ranges required \textbf{$284\text{--}312$ registers per thread}. Because this requirement exceeded the physical 255-register hardware limit, \texttt{ptxas} was forced to spill excess register variables into \textbf{local thread memory} (\texttt{.local} space in PTX).
 
 \begin{lstlisting}[language=Python]
 # DEFECTIVE TRITON AUTOTUNER: Unbounded search space permitting catastrophic register spills
@@ -711,7 +711,7 @@ We resolved this bottleneck by engineering strict register pressure constraints 
 def chunk_gla_fwd_kernel_fixed(...):
     # Guaranteed 0 bytes spill; 122.3 TFLOPS sustained throughput
 \end{lstlisting}
-Following remediation, local memory spill bytes collapsed to exactly **0 bytes**, SM occupancy rebounded to $66.7\%$, and kernel latency dropped back to $0.42\text{ ms}$ ($4.20\times$ acceleration).
+Following remediation, local memory spill bytes collapsed to exactly \textbf{0 bytes}, SM occupancy rebounded to $66.7\%$, and kernel latency dropped back to $0.42\text{ ms}$ ($4.20\times$ acceleration).
 
 % ----------------------------------------------------------------------------
 \paragraph{Case Study 4: Blelloch Associative Prefix Scan Numerical Instability in Chunked State Recurrences.}
@@ -759,7 +759,7 @@ During language modeling fine-tuning, this error manifested as spontaneous gradi
 To eliminate numerical instability while retaining Tensor Core performance, we established the \emph{Two-Tier Mixed-Precision Scan Protocol}:
 \begin{enumerate}
     \item \emph{BF16 Tensor Core GEMM}: Intra-chunk matrix contractions ($\mat{Q}_k \mat{K}_k^\top$ and $\mat{K}_k^\top \mat{V}_k$) execute in BF16 using native Tensor Cores, maximizing throughput.
-    \item \emph{Strict FP32 Register Accumulation}: The inter-chunk Blelloch parallel prefix scan states $\mat{S}_k$ are promoted unconditionally to **FP32 registers** during both upsweep and downsweep stages.
+    \item \emph{Strict FP32 Register Accumulation}: The inter-chunk Blelloch parallel prefix scan states $\mat{S}_k$ are promoted unconditionally to \textbf{FP32 registers} during both upsweep and downsweep stages.
     \item \emph{Log-Space Fused Decay}: Gating factors $\alpha_k$ are accumulated in log-space ($\Lambda_k = \sum_{j=1}^k \log \alpha_j$) using FP32 Log-Sum-Exp operations, and exponentiated only at state application.
     \item \emph{Epilogue Cast}: Recurrent states are downcast to BF16 only upon final projection into output attention tokens.
 \end{enumerate}

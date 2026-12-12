@@ -24,7 +24,7 @@ In this section, we expose the low-level microarchitectural mechanics of the \ne
 
 Production deep learning environments exhibit extreme hardware and software heterogeneity. A foundation model trained on a multi-node cluster of NVIDIA Hopper (H100/H200) or Blackwell (B200) accelerators may be deployed for fine-tuning on consumer workstation GPUs (Ada Lovelace RTX 4090/4070), ported to AMD ROCm environments (CDNA 3 / RDNA 3), or executed on headless continuous-integration (CI) runners lacking dedicated accelerator hardware. Systems that rely exclusively on monolithic, ahead-of-time (AOT) compiled CUDA binaries fail catastrophically when encountering uncompiled driver toolchains, missing PTX targets, or unsupported SM architectures. Conversely, restricting implementations to high-level framework abstractions guarantees portability but forfeits up to three orders of magnitude in computational speedup.
 
-\neuralops\ resolves this dichotomy through a formal **3-Level Fallback Hierarchy**. Every registered operator $\text{Op}$ implements an execution interface structured across three discrete execution tiers:
+\neuralops\ resolves this dichotomy through a formal \textbf{3-Level Fallback Hierarchy}. Every registered operator $\text{Op}$ implements an execution interface structured across three discrete execution tiers:
 
 \begin{equation}
 \label{eq:formal_dispatch_rule}
@@ -81,7 +81,7 @@ The execution decision tree and structured telemetry transitions governing this 
 \paragraph{The Zero Silent Fallback Law.}
 A pervasive and insidious flaw in accelerated deep learning systems is the unlogged degradation of specialized GPU kernels into generic framework implementations. In prior systems, when a custom CUDA kernel triggers a launch failure, driver mismatch, or out-of-bounds dimension error, execution is commonly wrapped in an uninspected exception block (\texttt{try...except: pass}) that invisibly reverts to a CPU or unvectorized reference path. While this pattern prevents immediate process termination, it conceals catastrophic performance collapse: an operator achieving a $1340.6\times$ speedup (e.g., \texttt{moe\_routing}) or $99.1\times$ speedup (e.g., \texttt{selective\_scan}) silently degrades to baseline speed, distorting scaling evaluations and wasting thousands of GPU hours.
 
-\neuralops\ codifies and programmatically enforces the **Zero Silent Fallback Law**:
+\neuralops\ codifies and programmatically enforces the \textbf{Zero Silent Fallback Law}:
 \begin{itemize}
     \item \textbf{Structured Warning Emission:} Any execution transition from Level~1 to Level~2, or from Level~2 to Level~3, MUST synchronously emit a structured \texttt{logger.warning} recording the operator name, input tensor geometries $(B, N, d)$, precision dtype, device ID, and the complete exception traceback.
     \item \textbf{Synchronous Telemetry Ledger:} Telemetry counters (\texttt{\_DISPATCH\_STATS["cuda\_failures"]}, \texttt{\_DISPATCH\_STATS["triton\_failures"]}) and operational audit keys (\texttt{\_LAST\_DISPATCH\_BACKEND}, \texttt{\_LAST\_DISPATCH\_ERROR}) are synchronously updated in thread-safe memory, preventing silent regressions from evading CI test batteries.
@@ -305,9 +305,9 @@ Shared memory (SRAM) is split into 32 independent memory banks, each with a band
 \text{Bank ID} = \left( \left\lfloor \frac{\text{Byte Address}}{4} \right\rfloor \right) \bmod 32 = (\text{Word Index}) \bmod 32.
 \end{equation}
 
-When 32 threads within a warp simultaneously access distinct addresses that map to the identical Bank ID, the memory controller serializes the requests into sequential phases. In linear attention state updates where a recurrent state matrix $\mathbf{S} \in \mathbb{R}^{32 \times 32}$ is traversed column-wise, an unpadded allocation forces all 32 warp lanes to access Bank~0 simultaneously. This creates a catastrophic **32-way bank conflict**, degrading shared memory throughput by $32\times$.
+When 32 threads within a warp simultaneously access distinct addresses that map to the identical Bank ID, the memory controller serializes the requests into sequential phases. In linear attention state updates where a recurrent state matrix $\mathbf{S} \in \mathbb{R}^{32 \times 32}$ is traversed column-wise, an unpadded allocation forces all 32 warp lanes to access Bank~0 simultaneously. This creates a catastrophic \textbf{32-way bank conflict}, degrading shared memory throughput by $32\times$.
 
-\neuralops\ eliminates bank conflicts through **Prime Stride Padding**. For a 2D tile accumulator of dimension $M \times K$ stored in shared memory, the inner stride dimension is padded from $K$ to $K + P$ such that:
+\neuralops\ eliminates bank conflicts through \textbf{Prime Stride Padding}. For a 2D tile accumulator of dimension $M \times K$ stored in shared memory, the inner stride dimension is padded from $K$ to $K + P$ such that:
 \begin{equation}
 \label{eq:padding_rule_formal}
 \text{Stride}_{\text{padded}} = K + P, \quad \text{where } \gcd(K + P, \; 32) = 1.
@@ -448,7 +448,7 @@ Level~2 of the \neuralops\ execution stack encompasses 58 canonical Triton JIT i
 \end{itemize}
 
 \paragraph{The Strict Anti-Block-Pointer Standard.}
-A cornerstone engineering invariant in \neuralops\ is the **ban on experimental block pointers** (\texttt{tl.make\_block\_ptr} and \texttt{tl.advance}) across mainline Triton code. While block pointers provide a higher-level abstraction for multi-dimensional memory tiles, compiler microarchitectural analysis reveals three critical failure modes:
+A cornerstone engineering invariant in \neuralops\ is the \textbf{ban on experimental block pointers} (\texttt{tl.make\_block\_ptr} and \texttt{tl.advance}) across mainline Triton code. While block pointers provide a higher-level abstraction for multi-dimensional memory tiles, compiler microarchitectural analysis reveals three critical failure modes:
 \begin{enumerate}
     \item \textbf{Compiler IR Fragility:} Block pointer lowering in the Triton MLIR/LLVM optimization pipeline has experienced repeated breaking ABI and coordinate-mutation syntax shifts across minor releases (Triton 2.1 through 3.2+), compromising long-term scientific reproducibility.
     \item \textbf{Register Lifetime Misestimation \& DRAM Spilling:} In recurrent linear attention and state-space scans where an intermediate state tile $\mathbf{S} \in \mathbb{R}^{B_M \times B_N}$ must be held in register memory across sequence chunks, the LLVM register allocator frequently miscalculates variable live ranges under block pointer lowerings, precipitating severe register spilling into local DRAM.
@@ -604,7 +604,7 @@ When computing inner products, prefix scans, or low-rank matrix multiplications 
     Output tensors are de-scaled in single precision before committing to destination memory.
 \end{itemize}
 
-\neuralops\ enforces the **FP32 Accumulation Contract**: all matrix multiplications and state updates compute within single-precision (FP32) accumulation registers:
+\neuralops\ enforces the \textbf{FP32 Accumulation Contract}: all matrix multiplications and state updates compute within single-precision (FP32) accumulation registers:
 \begin{equation}
 \label{eq:fp32_accumulation_rule}
 \mathbf{C}_{ij}^{(\text{FP32})} \leftarrow \mathbf{C}_{ij}^{(\text{FP32})} + \sum_{k=1}^{\text{BLOCK}_K} \mathbf{A}_{ik}^{(\text{FP16/BF16})} \times \mathbf{B}_{kj}^{(\text{FP16/BF16})}
@@ -706,12 +706,12 @@ To contextualize the empirical speedups of \Cref{tab:master_triton_verification}
     \end{align}
 \end{itemize}
 
-In standard quadratic attention, operational arithmetic intensity scales with sequence length $I(N) \propto N$, causing the operator to shift from memory-bound ($I=12.8\,\text{FLOP/Byte}$ at $N=512$) to compute-bound ($I=204.8\,\text{FLOP/Byte} > I^*_{\text{base}}$ at $N=8192$). In contrast, for linear and recurrent attention operators, arithmetic intensity is **completely invariant to sequence length**:
+In standard quadratic attention, operational arithmetic intensity scales with sequence length $I(N) \propto N$, causing the operator to shift from memory-bound ($I=12.8\,\text{FLOP/Byte}$ at $N=512$) to compute-bound ($I=204.8\,\text{FLOP/Byte} > I^*_{\text{base}}$ at $N=8192$). In contrast, for linear and recurrent attention operators, arithmetic intensity is \textbf{completely invariant to sequence length}:
 \begin{equation}
 \label{eq:linear_intensity_invariance}
 I_{\text{linear}} \approx \frac{4 \cdot d_k}{3 \cdot \text{sizeof}(\text{dtype})} = \frac{4 \times 64}{3 \times 2} \approx 42.67\,\text{FLOP/Byte}
 \end{equation}
-Because $42.67\,\text{FLOP/Byte} \ll I^*_{\text{base}} = 140.5\,\text{FLOP/Byte} < I^* = 317.9\,\text{FLOP/Byte}$, linear attention resides deep within the **memory-bandwidth-bound regime** across all context lengths. By strictly enforcing 128-bit vector memory transactions, double-buffering pipelines, and conflict-free SRAM padding, \neuralops\ achieves a sustained DRAM throughput of $442.6\,\text{GB/s}$ ($87.8\%$ of theoretical peak), unlocking the order-of-magnitude accelerations documented across the framework.
+Because $42.67\,\text{FLOP/Byte} \ll I^*_{\text{base}} = 140.5\,\text{FLOP/Byte} < I^* = 317.9\,\text{FLOP/Byte}$, linear attention resides deep within the \textbf{memory-bandwidth-bound regime} across all context lengths. By strictly enforcing 128-bit vector memory transactions, double-buffering pipelines, and conflict-free SRAM padding, \neuralops\ achieves a sustained DRAM throughput of $442.6\,\text{GB/s}$ ($87.8\%$ of theoretical peak), unlocking the order-of-magnitude accelerations documented across the framework.
 
 \paragraph{Summary of Microarchitectural Invariants \& Master Dataset Telemetry.}
 The bare-metal microarchitectural optimizations detailed in this section span exactly 140 native CUDA C++ kernel packages (141 directory inventory units) and 58 canonical Triton JIT compilation modules (housing 26 core operational kernels and 62 unified operators across 4 tiers), powering all 203 unified architectural modules (131 attention mechanisms and 72 model compression algorithms) and 29 demonstration notebooks. Every kernel execution trace, roofline profile, and autograd gradient verification matrix recorded on our dedicated NVIDIA Ada Lovelace testbed is permanently cataloged in the open-access Hugging Face master dataset repository at \url{https://huggingface.co/datasets/Hooshaai/neuralops-results}.

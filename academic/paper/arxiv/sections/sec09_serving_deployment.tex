@@ -335,7 +335,7 @@ The root cause of this failure lies in the mathematical formulation of the Softm
 \begin{equation}
 \operatorname{Softmax}(\vect{z}_t)_i = \frac{\exp\left( \frac{\vect{q}_t \vect{k}_i^\top}{\sqrt{d_k}} \right)}{\sum_{j \in \mathcal{C}_t} \exp\left( \frac{\vect{q}_t \vect{k}_j^\top}{\sqrt{d_k}} \right)}.
 \end{equation}
-The Softmax function enforces that attention probabilities sum strictly to $1.0$ across all cached tokens, regardless of whether the current query $\vect{q}_t$ has any semantic affinity with the context. In autoregressive attention, the initial prompt tokens ($i \in \{1, \dots, S\}$, where $S \in [4, 16]$) are attended to by \emph{every single subsequent token} in the sequence. During pretraining, attention heads learn to designate these initial tokens as **Attention Sinks**—numerical dumping grounds where redundant probability mass is deposited whenever a query does not require contextual conditioning.
+The Softmax function enforces that attention probabilities sum strictly to $1.0$ across all cached tokens, regardless of whether the current query $\vect{q}_t$ has any semantic affinity with the context. In autoregressive attention, the initial prompt tokens ($i \in \{1, \dots, S\}$, where $S \in [4, 16]$) are attended to by \emph{every single subsequent token} in the sequence. During pretraining, attention heads learn to designate these initial tokens as \textbf{Attention Sinks}—numerical dumping grounds where redundant probability mass is deposited whenever a query does not require contextual conditioning.
 
 When initial tokens are evicted in a pure sliding window:
 \begin{enumerate}
@@ -350,7 +350,7 @@ Any KV-cache compression or eviction policy targeting autoregressive transformer
 \end{theorem}
 
 \paragraph{Heavy Hitter Oracle ($H_2O$) Formulation and Regret Bounds.}
-Beyond attention sinks, attention distributions exhibit extreme power-law sparsity: in any generative decode step, $<20\%$ of tokens account for $>85\%$ of total attention mass. These critical informational landmarks (entities, verbs, structural markers) are termed **Heavy Hitters ($\mathcal{H}$)**.
+Beyond attention sinks, attention distributions exhibit extreme power-law sparsity: in any generative decode step, $<20\%$ of tokens account for $>85\%$ of total attention mass. These critical informational landmarks (entities, verbs, structural markers) are termed \textbf{Heavy Hitters ($\mathcal{H}$)}.
 
 Let $A_{t, i}^{(h)}$ denote the attention weight assigned by query $t$ to key $i$ in head $h$. The cumulative attention score $s_i^{(t)}$ accumulated by token $i$ up to step $t$ is updated recursively with an exponential historical decay factor $\gamma \in (0, 1]$:
 \begin{equation}

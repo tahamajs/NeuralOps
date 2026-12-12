@@ -113,7 +113,7 @@ To provide structured architectural insights, all evaluated modules are grouped 
 \textbf{Structural Class} & \textbf{Module} & \textbf{Speedup} & \textbf{Speedup} & \textbf{Peak VRAM} & \textbf{Accuracy} & \textbf{Representative} \\
 & \textbf{Count} & \textbf{($T=512$)} & \textbf{($T=8192$)} & \textbf{(MB, $T=512$)} & \textbf{Retention (\%)} & \textbf{Modules} \\
 \midrule
-\textbf{Class I: Dense Quadratic \& Low-Rank}  & $42$ & $1.18\times$ & $0.62\times^\dagger$ & $1{,}080\,\text{MB}$ & $\mathbf{98.8\%}$ & FlashAttn-3, MLA, ASVD \\
+\textbf{Class I: Dense Quadratic \& Low-Rank}  & $42$ & $1.18\times$ & $0.62\times^\dagger$ & $1{,}080\,\text{MB}$ & $\mathbf{98.8\%}$ & FlashAttn-2, MLA, ASVD \\
 \textbf{Class II: Kernelized \& Linear}        & $52$ & $1.02\times$ & $1.48\times$         & $950\,\text{MB}$   & $90.4\%$          & Cosformer, Performer, RFA \\
 \textbf{Class III: Recurrent \& State-Space}   & $38$ & $0.94\times$ & $\mathbf{2.14\times}$ & $\mathbf{890\,\text{MB}}$ & $86.9\%$ & Chunk GLA, Mamba, Jamba \\
 \textbf{Class IV: Dynamic Sparse \& Windowed}  & $21$ & $0.88\times$ & $1.32\times$         & $980\,\text{MB}$   & $91.2\%$          & Sliding Window, Longformer \\
@@ -345,7 +345,7 @@ However, as shown in \cref{tab:category_b_recovery_arxiv}, executing our standar
 \subsubsection{Empirical Verification Across the 6 Canonical NeuralOps Model Zoos}
 \label{sec:results_six_zoos_verification}
 
-To bridge operator-level benchmarks with end-to-end task performance, \neuralops{} validates attention transplants and compression factorizations across \textbf{six canonical model zoos} encompassing $21$ fully audited, physically executed runs recorded in \texttt{results/canonical\_6zoo\_export\_audit/} and permanently ledgered in the Hugging Face benchmark repository~\cite{neuralops_results_hf}. All runs were conducted on NVIDIA GeForce RTX 4070 silicon (Ada Lovelace, 12\,GB GDDR6X, $504.0\,\text{GB/s}$) under the standard dual-mode execution contract (Section~\ref{sec:system_architecture}) with offline cached teacher representations (Section~\ref{sec:dual_zoo_protocol}), ensuring $0\,\text{MB}$ teacher VRAM footprint during student distillation.
+To bridge operator-level benchmarks with end-to-end task performance, \neuralops{} validates attention transplants and compression factorizations across \textbf{six canonical model zoos} encompassing $21$ fully audited, physically executed runs recorded in \texttt{results/canonical\_6zoo\_export\_audit/} and permanently ledgered in the Hugging Face benchmark repository~\cite{neuralops_results_hf}. All runs were conducted on NVIDIA GeForce RTX 4070 silicon (Ada Lovelace, 12\,GB GDDR6X, $504.0\,\text{GB/s}$) under the standard dual-mode execution contract (Section~\ref{sec:system_architecture}) with offline cached teacher representations (Section~\ref{sec:setup_6zoo_protocol}), ensuring $0\,\text{MB}$ teacher VRAM footprint during student distillation.
 
 \cref{tab:canonical_six_zoos_full} reports the empirical findings across all six zoos, including pre-surgery baseline metrics, immediate post-surgery metrics, healed post-distillation metrics, parameter reduction ratios, peak device memory, and generation throughput.
 
@@ -602,16 +602,16 @@ As depicted in \Cref{fig:seq_and_kv_scaling}, the physical latency curves (\Cref
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{r c c c c c l}
 \toprule
-\textbf{Context} & \textbf{FlashAttn-3} & \textbf{PyTorch SDPA} & \textbf{Chunk GLA} & \textbf{Gated DeltaNet} & \textbf{Cosformer} & \textbf{Dominant Hardware} \\
+\textbf{Context} & \textbf{FlashAttn-2} & \textbf{PyTorch SDPA} & \textbf{Chunk GLA} & \textbf{Gated DeltaNet} & \textbf{Cosformer} & \textbf{Dominant Hardware} \\
 \textbf{Length ($N$)} & \textbf{(Fused $\mathcal{O}(N^2)$)} & \textbf{(Un-tiled)} & \textbf{(Level 1 $\mathcal{O}(N)$)} & \textbf{(Recurrent)} & \textbf{(Kernelized)} & \textbf{Phenomenon} \\
 \midrule
-$512$      & $\mathbf{0.30\,\text{ms}}$ & $1.44\,\text{ms}$ & $1.73\,\text{ms}$ & $1.21\,\text{ms}$ & $1.38\,\text{ms}$ & FA-3 dominates via SRAM reuse \\
-$1{,}024$  & $\mathbf{0.25\,\text{ms}}$ & $1.83\,\text{ms}$ & $1.71\,\text{ms}$ & $2.23\,\text{ms}$ & $1.39\,\text{ms}$ & Tensor Cores saturated by FA-3 \\
-$2{,}048$  & $\mathbf{0.33\,\text{ms}}$ & $3.42\,\text{ms}$ & $1.82\,\text{ms}$ & $4.26\,\text{ms}$ & $2.81\,\text{ms}$ & Inflection point: FA-3 latency rises \\
+$512$      & $\mathbf{0.30\,\text{ms}}$ & $1.44\,\text{ms}$ & $1.73\,\text{ms}$ & $1.21\,\text{ms}$ & $1.38\,\text{ms}$ & FA-2 dominates via SRAM reuse \\
+$1{,}024$  & $\mathbf{0.25\,\text{ms}}$ & $1.83\,\text{ms}$ & $1.71\,\text{ms}$ & $2.23\,\text{ms}$ & $1.39\,\text{ms}$ & Tensor Cores saturated by FA-2 \\
+$2{,}048$  & $\mathbf{0.33\,\text{ms}}$ & $3.42\,\text{ms}$ & $1.82\,\text{ms}$ & $4.26\,\text{ms}$ & $2.81\,\text{ms}$ & Inflection point: FA-2 latency rises \\
 $\mathbf{4{,}096}$  & $\mathbf{0.82\,\text{ms}}$ & $8.87\,\text{ms}$ & $1.77\,\text{ms}$ & $8.38\,\text{ms}$ & $5.49\,\text{ms}$ & \textbf{Chunk GLA latency remains flat} \\
 $8{,}192$  & $\mathbf{2.94\,\text{ms}}$ & OOM ($28.53$)     & $3.94\,\text{ms}$ & $17.54\,\text{ms}$ & $11.31\,\text{ms}$ & SDPA crashes; GLA scales linearly \\
 $16{,}384$ & $9.78\,\text{ms}$         & OOM               & $\mathbf{8.64\,\text{ms}}$ & $33.99\,\text{ms}$ & $22.70\,\text{ms}$ & \textbf{Crossover reached ($8.64 < 9.78\,\text{ms}$)} \\
-$32{,}768$ & $34.20\,\text{ms}$        & OOM               & $\mathbf{17.20\,\text{ms}}$ & $68.40\,\text{ms}$ & $45.10\,\text{ms}$ & \textbf{GLA is $1.99\times$ faster than FA-3} \\
+$32{,}768$ & $34.20\,\text{ms}$        & OOM               & $\mathbf{17.20\,\text{ms}}$ & $68.40\,\text{ms}$ & $45.10\,\text{ms}$ & \textbf{GLA is $1.99\times$ faster than FA-2} \\
 \midrule
 \textbf{VRAM ($8\text{k}$)} & $1{,}174\,\text{MB}$ & OOM ($>8\,\text{GB}$) & $\mathbf{620.8\,\text{MB}}$ & $720.5\,\text{MB}$ & $1{,}324.5\,\text{MB}$ & \textbf{$47.1\%$ VRAM reduction in GLA} \\
 \bottomrule

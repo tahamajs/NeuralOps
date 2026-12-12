@@ -58,7 +58,7 @@ The evaluation encompasses all canonical tasks in the GLUE benchmark:
     \item \textbf{RTE}: Recognizing Textual Entailment, small-sample binary entailment classification (2.5k pairs, accuracy metric, \%).
 \end{enumerate}
 
-Table~\ref{tab:glue_42_fast_census} compiles the definitive multi-seed census for all 42 \passfast{} modules across all nine GLUE subtasks, alongside the overall GLUE macro-average ($\mu \pm \sigma$).
+The complete RoBERTa-base GLUE recovery breakdown is reported in Table~\ref{tab:glue_roberta_full}, while Tables~\ref{tab:macro_census_131_attentions} and~\ref{tab:macro_census_72_compressors} compile the definitive macro verification census across all 197 canonical physical modules (115 attention mechanisms and 82 compression engines), detailing all 42 \passfast{} modules and 155 \passslow{} modules.
 
 \begin{table*}[p]
 \centering
@@ -216,7 +216,7 @@ P_{\text{total}}(t) = P_{\text{dyn}}(t) + P_{\text{leak}}(T) = \alpha \cdot C_{\
 where $\alpha$ is the switching activity factor, $C_{\text{eff}}$ is the effective capacitance of the active functional units (Tensor Cores, ALU pipelines, register files), $V_{\text{core}}$ is the core supply voltage, $f_{\text{core}}$ is the clock frequency, and $I_{\text{leak}}(T)$ is the temperature-dependent reverse-bias junction leakage current. In quadratic dense attention, the burst activation of Tensor Cores and continuous DRAM bank precharging induce extreme $dI/dt$ transient voltage surges and rapid thermal buildup.
 
 \paragraph{Stress Test Audit Protocol.}
-To evaluate thermal stability under continuous heavy workload, each operator was subjected to a sustained 30-minute stress execution loop ($N=4096$, batch size $B=16$, FP16 precision) on the NVIDIA GeForce RTX 4070 GPU ($115\text{ W}$ TDP cap, ambient temperature maintained at $22.0 \pm 0.5^\circ\text{C}$). High-resolution hardware telemetry was polled at $10\text{ Hz}$ ($100\text{ ms}$ intervals) via the NVIDIA Management Library (\texttt{NVML} / \texttt{pynvml}), recording instantaneous package power (W), SM core clock (MHz), junction temperature ($^\circ\text{C}$), and hardware throttling reason bitmasks (\texttt{nvmlClocksThrottleReasonThermal}).
+To evaluate thermal stability under continuous heavy workload, each operator was subjected to a sustained 30-minute stress execution loop ($N=4096$, batch size $B=16$, FP16 precision) on the NVIDIA GeForce RTX 4070 GPU (operated under a $115\text{ W}$ power-capped stress profile within its $200\text{ W}$ stock TDP envelope, ambient temperature maintained at $22.0 \pm 0.5^\circ\text{C}$). High-resolution hardware telemetry was polled at $10\text{ Hz}$ ($100\text{ ms}$ intervals) via the NVIDIA Management Library (\texttt{NVML} / \texttt{pynvml}), recording instantaneous package power (W), SM core clock (MHz), junction temperature ($^\circ\text{C}$), and hardware throttling reason bitmasks (\texttt{nvmlClocksThrottleReasonThermal}).
 
 Table~\ref{tab:thermal_power_telemetry_census} details the thermal and electrical telemetry audit across 16 representative attention operators and compression pipelines.
 
@@ -262,7 +262,7 @@ The data documented in Table~\ref{tab:thermal_power_telemetry_census} establish 
 \begin{enumerate}
     \item \textbf{Thermal Throttling in Quadratic Execution}: Under sustained execution of unfused dense attention (\texttt{exact\_softmax\_eager}), continuous memory bus traffic drives junction temperatures to $86.5^\circ\text{C}$, triggering 38 hardware throttling events. Even under PyTorch SDPA, temperatures reach $84.2^\circ\text{C}$ (14 throttling events), forcing the DVFS controller to downclock core frequencies from $2,475\text{ MHz}$ to $2,050\text{ MHz}$ (a $17.3\%$ clock degradation) and introducing severe tail latency spikes.
     \item \textbf{Thermal Immunity of Linear Recurrence}: Recurrent linear mechanisms (\texttt{chunk\_gla}, \texttt{hgrn2}, \texttt{svd\_linear\_attention}) operate with complete thermal immunity. Due to predictable, uniform memory access strides and zero intermediate $N \times N$ buffer churn, junction temperatures never exceed $54.2^\circ\text{C}$ (over $28^\circ\text{C}$ below the throttling ceiling), recording zero throttling events across the full 30-minute duration.
-    \item \textbf{Joule-per-Token Efficiency}: The combination of architectural surgery and low-bit quantization delivers massive energetic gains. \texttt{rotational\_slicegpt\_int4} consumes just $1.8\text{ Joules}$ per 1,000 generated tokens, compared to $18.2\text{ Joules}$ for standard SDPA---a **$90.1\%$ net energy reduction**. In data center scale deployments, this reduction translates directly to a proportional reduction in cooling infrastructure overhead and power delivery costs.
+    \item \textbf{Joule-per-Token Efficiency}: The combination of architectural surgery and low-bit quantization delivers massive energetic gains. \texttt{rotational\_slicegpt\_int4} consumes just $1.8\text{ Joules}$ per 1,000 generated tokens, compared to $18.2\text{ Joules}$ for standard SDPA---a \textbf{$90.1\%$ net energy reduction}. In data center scale deployments, this reduction translates directly to a proportional reduction in cooling infrastructure overhead and power delivery costs.
 \end{enumerate}
 
 % ============================================================================
