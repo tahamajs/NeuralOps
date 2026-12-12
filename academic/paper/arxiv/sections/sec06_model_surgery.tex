@@ -127,7 +127,7 @@ Let $\vect{h}_l \in \R^D$ and $\widehat{\vect{h}}_l \in \R^D$ denote the interme
 \subsubsection{Empirical Layer-Wise Error Decay Comparison}
 Table~\ref{tab:layerwise_error_decay} compares the layer-wise relative Frobenius reconstruction error $\mathcal{E}_l$ across all 12 layers of RoBERTa-base ($D=768$, $H=12$) under standard Euclidean SVD versus Cholesky-whitened ASVD at rank $r=32$.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \caption[Layer-Wise Frobenius Reconstruction Error Across RoBERTa-base Layers]{\textbf{Layer-Wise Frobenius Reconstruction Error Across RoBERTa-base Layers ($r=32$).} Comparison of relative reconstruction error $\mathcal{E}_l = \|\mat{W}_l - \widehat{\mat{W}}_l\|_F / \|\mat{W}_l\|_F$ across standard Euclidean SVD vs. Cholesky-Whitened ASVD. Whitening reduces output representation drift by up to $64.4\%$ in early and intermediate layers.}
@@ -201,6 +201,7 @@ Table~\ref{tab:paper_benchmarks_surgery_telemetry} documents the verified empiri
 \label{tab:paper_benchmarks_surgery_telemetry}
 \setlength{\tabcolsep}{4.5pt}
 \renewcommand{\arraystretch}{1.15}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabularx}{\textwidth}{@{}l l l c c c c c@{}}
 \toprule
 \textbf{Base Model} & \textbf{Benchmark Task} & \textbf{Attention Mechanism} & \textbf{Primary Metric} & \textbf{Metric Value} & \textbf{Latency} & \textbf{Peak VRAM} & \textbf{Complexity} \\
@@ -223,6 +224,7 @@ Table~\ref{tab:paper_benchmarks_surgery_telemetry} documents the verified empiri
 \textbf{RoBERTa-base (125M)} & GLUE-COLA & \texttt{svd\_linear\_attention} (Direct) & Accuracy \% ($\uparrow$) & $\mathbf{65.00\%}$ & $\mathbf{4.06\text{ ms}}$ & $1061.2\text{ MB}$ & $\mathcal{O}(N)$ \\
 \bottomrule
 \end{tabularx}
+\end{adjustbox}
 \end{table*}
 
 \subsubsection{Key Physical Discoveries in Model Surgery}
