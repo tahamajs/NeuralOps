@@ -367,7 +367,7 @@ class AASVDCompressor(BaseCompressor):
                     eigvals, eigvecs = torch.linalg.eigh(cov_damped)
                     eps = 1e-5 * torch.max(eigvals).clamp(min=1e-12) + 1e-7
                     eigvals_reg = eigvals.clamp(min=eps)
-                    cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_reg)) @ eigvecs.T
+                    cov_sqrt = (eigvecs * torch.sqrt(eigvals_reg).unsqueeze(0)) @ eigvecs.T
                     cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_reg)) @ eigvecs.T
                 except Exception as e:
                     logger.debug("AASVD covariance sqrt failed for %s: %s", e, e)
@@ -549,7 +549,7 @@ class AASVDCompressor(BaseCompressor):
                 eigvals, eigvecs = torch.linalg.eigh(cov_sym)
                 eps = 1e-6 * torch.max(eigvals).clamp(min=1e-12) + 1e-8
                 eigvals_reg = eigvals.clamp(min=eps)
-                cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_reg)) @ eigvecs.T
+                cov_sqrt = (eigvecs * torch.sqrt(eigvals_reg).unsqueeze(0)) @ eigvecs.T
                 cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_reg)) @ eigvecs.T
                 cov_factor_cache[name] = (cov_sqrt, cov_inv_sqrt)
             except Exception as e:

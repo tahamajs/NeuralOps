@@ -111,7 +111,7 @@ class SpectralAnnealer:
         """
         gamma = self.get_gamma(step)
         with torch.no_grad():
-            for name, data in self.spectral_data.items():
+            for data in self.spectral_data.values():
                 s_t = data["sigma_teacher"]
                 s_s0 = data["sigma_student_init"]
                 u_s = data["u_s"]

@@ -215,12 +215,12 @@ class BenchmarkRegistry:
     @staticmethod
     def get_attention_modules() -> list[str]:
         """Return sorted list of all registered attention modules."""
-        return sorted(list(ATTENTION_REGISTRY.keys()))
+        return sorted(ATTENTION_REGISTRY.keys())
 
     @staticmethod
     def get_compressor_modules() -> list[str]:
         """Return sorted list of all registered compressor modules."""
-        return sorted(list(COMPRESSOR_REGISTRY.keys()))
+        return sorted(COMPRESSOR_REGISTRY.keys())
 
     @staticmethod
     def get_all_modules() -> list[str]:

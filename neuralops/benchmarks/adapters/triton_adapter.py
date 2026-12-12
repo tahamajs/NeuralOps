@@ -515,17 +515,17 @@ class TritonKernelAdapter(BaseBenchmarkAdapter):
     @staticmethod
     def list_canonical_kernels() -> List[str]:
         """Return sorted list of the 26 canonical Triton kernels."""
-        return sorted(list(CANONICAL_TRITON_MODULES))
+        return sorted(CANONICAL_TRITON_MODULES)
 
     @staticmethod
     def list_extension_kernels() -> List[str]:
         """Return sorted list of the 24 extension Triton kernels."""
-        return sorted(list(EXTENSION_TRITON_MODULES))
+        return sorted(EXTENSION_TRITON_MODULES)
 
     @staticmethod
     def list_all_triton_kernels() -> List[str]:
         """Return union of canonical and extension Triton kernel keys."""
-        return sorted(list(set(CANONICAL_TRITON_MODULES + EXTENSION_TRITON_MODULES)))
+        return sorted(set(CANONICAL_TRITON_MODULES + EXTENSION_TRITON_MODULES))
 
 
 __all__ = [

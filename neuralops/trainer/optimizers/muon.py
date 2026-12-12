@@ -61,7 +61,7 @@ class Muon(Optimizer):
         weight_decay: float = 0.01,
         ns_steps: int = 5,
     ) -> None:
-        defaults = dict(lr=lr, momentum=momentum, weight_decay=weight_decay, ns_steps=ns_steps)
+        defaults = {"lr": lr, "momentum": momentum, "weight_decay": weight_decay, "ns_steps": ns_steps}
         param_list = list(params)
         all_tensors: list[torch.Tensor] = []
         for p in param_list:

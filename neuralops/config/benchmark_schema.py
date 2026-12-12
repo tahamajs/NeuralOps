@@ -160,7 +160,7 @@ class AttentionSweepParameters(BaseModel):
     def validate_positive_integers(cls, v: List[int]) -> List[int]:
         if not v or any(x <= 0 for x in v):
             raise ValueError("All dimensional quantities must be strictly positive integers.")
-        return sorted(list(set(v)))
+        return sorted(set(v))
 
 
 class CompressionSweepParameters(BaseModel):
@@ -196,7 +196,7 @@ class CompressionSweepParameters(BaseModel):
         for r in v:
             if not (0.0 < r < 1.0):
                 raise ValueError(f"Compression ratio {r} must be strictly between 0.0 and 1.0")
-        return sorted(list(set(v)))
+        return sorted(set(v))
 
 
 class BenchmarkRunConfig(BaseModel):

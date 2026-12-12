@@ -156,7 +156,7 @@ class BenchmarkSummaryGenerator:
         keys_set = set(extra.keys())
         for it in iterations:
             keys_set.update(it.keys())
-        fieldnames = sorted(list(keys_set))
+        fieldnames = sorted(keys_set)
 
         with open(target, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames, restval="")

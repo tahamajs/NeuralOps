@@ -424,7 +424,7 @@ class MLoRQCompressor(BaseCompressor):
             min_rank = _cfg_get(cfg, "min_rank", min_rank)
 
         self.total_budget_bits = float(total_memory_budget_mb) * 8 * 1024 * 1024
-        self.bits_candidates = sorted(set(int(b) for b in (bits_candidates or [4, 8])))
+        self.bits_candidates = sorted({int(b) for b in (bits_candidates or [4, 8])})
         self.max_error = float(max_error)
         self.fallback_to_original = bool(fallback_to_original)
         self.lora_r = int(lora_r)

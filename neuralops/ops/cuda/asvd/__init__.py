@@ -43,7 +43,7 @@ def asvd_compress(
             eigvals, eigvecs = torch.linalg.eigh(cov_damped)
             eps = 1e-5 * torch.max(eigvals).clamp(min=1e-12) + 1e-7
             eigvals_reg = eigvals.clamp(min=eps)
-            cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_reg)) @ eigvecs.T
+            cov_sqrt = (eigvecs * torch.sqrt(eigvals_reg).unsqueeze(0)) @ eigvecs.T
             cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_reg)) @ eigvecs.T
         except Exception:
             cov_sqrt, cov_inv_sqrt = None, None

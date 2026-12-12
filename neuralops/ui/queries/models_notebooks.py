@@ -24,7 +24,7 @@ def list_notebooks() -> list[dict[str, Any]]:
     if not notebooks_dir.is_dir():
         return []
 
-    notebook_paths = sorted([p for p in notebooks_dir.glob("*.ipynb")])
+    notebook_paths = sorted(notebooks_dir.glob("*.ipynb"))
     notebooks: list[dict[str, Any]] = []
 
     for p in notebook_paths:

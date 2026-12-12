@@ -18,9 +18,7 @@ from neuralops.ops.cuda._map import CUDA_KERNEL_CATALOG, _KERNEL_SYMBOL_MAP, _SP
 
 CATALOG = CUDA_KERNEL_CATALOG
 
-__all__ = sorted(
-    list(set(CUDA_KERNEL_CATALOG) | set(_KERNEL_SYMBOL_MAP.keys()) | set(_SPECIAL_MAP.keys()) | {"CATALOG"})
-)
+__all__ = sorted(set(CUDA_KERNEL_CATALOG) | set(_KERNEL_SYMBOL_MAP.keys()) | set(_SPECIAL_MAP.keys()) | {"CATALOG"})
 
 
 def __getattr__(name: str) -> Any:
@@ -45,4 +43,4 @@ def __getattr__(name: str) -> Any:
 
 def __dir__() -> list[str]:
     """Execute __dir__ operation."""
-    return sorted(list(set(globals().keys()) | set(__all__)))
+    return sorted(set(globals().keys()) | set(__all__))

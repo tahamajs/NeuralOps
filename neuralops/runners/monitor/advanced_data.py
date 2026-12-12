@@ -90,7 +90,7 @@ def get_all_131_attentions(project_dir: str) -> List[Dict[str, Any]]:
                 "complexity_space": "O(1)",
             }
 
-    _CACHED_131_ATTENTIONS = sorted(list(modules_map.values()), key=lambda x: x["name"])
+    _CACHED_131_ATTENTIONS = sorted(modules_map.values(), key=lambda x: x["name"])
     return _CACHED_131_ATTENTIONS
 
 

@@ -362,7 +362,7 @@ class DynamicSVDLinear(nn.Module):
             try:
                 eigvals, eigvecs = torch.linalg.eigh(cov + 1e-4 * torch.eye(in_f, device=W.device))
                 eigvals_clamped = torch.clamp(eigvals, min=1e-4)
-                cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_clamped)) @ eigvecs.t().contiguous()
+                cov_sqrt = (eigvecs * torch.sqrt(eigvals_clamped).unsqueeze(0)) @ eigvecs.t().contiguous()
                 cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_clamped)) @ eigvecs.t().contiguous()
 
                 W_scaled = W @ cov_sqrt

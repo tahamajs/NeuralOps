@@ -30,7 +30,7 @@ def load_all_csv_records() -> Dict[str, Dict[str, List[Dict[str, Any]]]]:
     """
     all_csvs = glob.glob(str(PROJECT_ROOT / "results/**/*.csv"), recursive=True)
     all_csvs += glob.glob(str(PROJECT_ROOT / "results/*.csv"))
-    all_csvs = sorted(list(set(all_csvs)))
+    all_csvs = sorted(set(all_csvs))
 
     data: Dict[str, Dict[str, List[Dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
 

@@ -683,7 +683,7 @@ def calibrate_surgically_replaced_model(
         surg_names = ["" for _ in pairs]
     else:
         pairs = [(orig_attns[n], surg_attns[n]) for n in common_names]
-        surg_names = [n for n in common_names]
+        surg_names = list(common_names)
 
     if not pairs:
         return surg_model

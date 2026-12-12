@@ -372,7 +372,7 @@ def _legacy_main():
     repeat = 3 if args.quick else args.repeat
 
     if args.precisions:
-        req_p = set(p.strip().upper() for p in args.precisions.split(","))
+        req_p = {p.strip().upper() for p in args.precisions.split(",")}
         prec_list = [p for p in DEFAULT_PRECISIONS if p[0] in req_p]
     elif args.quick:
         prec_list = QUICK_PRECISIONS

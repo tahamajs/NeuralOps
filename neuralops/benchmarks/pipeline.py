@@ -72,7 +72,7 @@ class BenchmarkPipeline:
         if target is None:
             raise KeyError(
                 f"Benchmark task '{task_key}' is not registered in BENCHMARK_REGISTRY. "
-                f"Available tasks: {sorted(list(BENCHMARK_REGISTRY.keys()))}"
+                f"Available tasks: {sorted(BENCHMARK_REGISTRY.keys())}"
             )
 
         logger.info("Executing benchmark task '%s' on %s", task_key, self.model_adapter.model_name)
@@ -173,7 +173,7 @@ class SweepController:
         """Screen and evaluate a list of attention keys (defaulting to all 131 registry keys)."""
         from neuralops.api import transplant_attention
 
-        keys_to_sweep = attention_keys or sorted(list(ATTENTION_REGISTRY.keys()))
+        keys_to_sweep = attention_keys or sorted(ATTENTION_REGISTRY.keys())
         tasks = benchmarks or []
         sweep_results: Dict[str, Dict[str, Any]] = {}
 
@@ -237,7 +237,7 @@ class SweepController:
         """Screen and evaluate a list of compressor keys (defaulting to all 72 registry keys)."""
         from neuralops.api import compress
 
-        keys_to_sweep = compressor_keys or sorted(list(COMPRESSOR_REGISTRY.keys()))
+        keys_to_sweep = compressor_keys or sorted(COMPRESSOR_REGISTRY.keys())
         tasks = benchmarks or []
         sweep_results: Dict[str, Dict[str, Any]] = {}
 

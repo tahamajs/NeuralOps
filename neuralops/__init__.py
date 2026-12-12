@@ -395,7 +395,7 @@ _STATIC_API_NAMES = (
     "probe_optimal_batch_size",
 )
 
-_PUBLIC_API = {name: "neuralops.api" for name in _STATIC_API_NAMES}
+_PUBLIC_API = dict.fromkeys(_STATIC_API_NAMES, "neuralops.api")
 
 _API_EXPORTS = {
     **_PUBLIC_API,
@@ -436,8 +436,8 @@ _API_EXPORTS = {
     "plot_niah_heatmap": "neuralops.evaluation.niah_passkey",
     "NeuralOpsLMEvalAdapter": "neuralops.evaluation.lm_eval_adapter",
     "evaluate_zero_shot_tasks": "neuralops.evaluation.lm_eval_adapter",
-    "load_pretrained_bert": ("neuralops.hub", "load_pretrained_bert"),
-    "list_pretrained_bert_models": ("neuralops.hub", "list_pretrained_bert_models"),
+    "load_pretrained_bert": "neuralops.hub",
+    "list_pretrained_bert_models": "neuralops.hub",
 }
 
 _PKG_DIR = Path(__file__).resolve().parent
@@ -467,59 +467,57 @@ def inject_gla(model, **kwargs):
 from neuralops.core.registry import create_attention, create_compressor, list_attentions, list_compressors
 
 __all__ = sorted(
-    list(
-        set(
-            [
-                "__version__",
-                "create_attention",
-                "create_compressor",
-                "list_attentions",
-                "list_compressors",
-                "inject_gla",
-                "ComposableAttention",
-                "compose_attention",
-                "compile_to_so",
-                "list_surgeries",
-                "SurgeryRecipe",
-                "surgery",
-                "force_kernel_backend",
-                "list_triton_kernels",
-                "list_cuda_kernels",
-                "list_fla_attentions",
-                "GLAttention",
-                "CosformerAttention",
-                "SVDLinearAttention",
-                "DecayLinearAttention",
-                "Muon",
-                "StiefelOptimizer",
-                "RiemannianAdam",
-                "HybridAttentionSpec",
-                "NeuralOpsError",
-                "ConfigError",
-                "WeightCopyError",
-                "BackendError",
-                "NumericalError",
-                "BitPackedW4A16Linear",
-                "BitPackedLowRankSVDLinear",
-                "pack_int4_weights",
-                "unpack_int4_weights",
-                "fused_w4a16_gemm_triton",
-                "fast_hadamard_transform",
-                "HadamardIncoherentSVDCompressor",
-                "SelfSpeculativeDecoder",
-                "SpeculativeDecodeStats",
-                "PagedKVCache",
-                "PagedStateTable",
-                "ATTENTION_REGISTRY",
-                "COMPRESSOR_REGISTRY",
-                "NeedleInAHaystackEvaluator",
-                "plot_niah_heatmap",
-                "NeuralOpsLMEvalAdapter",
-                "evaluate_zero_shot_tasks",
-            ]
-            + list(_PUBLIC_API.keys())
-            + list(_LAZY_EXPORTS.keys())
-        )
+    set(
+        [
+            "__version__",
+            "create_attention",
+            "create_compressor",
+            "list_attentions",
+            "list_compressors",
+            "inject_gla",
+            "ComposableAttention",
+            "compose_attention",
+            "compile_to_so",
+            "list_surgeries",
+            "SurgeryRecipe",
+            "surgery",
+            "force_kernel_backend",
+            "list_triton_kernels",
+            "list_cuda_kernels",
+            "list_fla_attentions",
+            "GLAttention",
+            "CosformerAttention",
+            "SVDLinearAttention",
+            "DecayLinearAttention",
+            "Muon",
+            "StiefelOptimizer",
+            "RiemannianAdam",
+            "HybridAttentionSpec",
+            "NeuralOpsError",
+            "ConfigError",
+            "WeightCopyError",
+            "BackendError",
+            "NumericalError",
+            "BitPackedW4A16Linear",
+            "BitPackedLowRankSVDLinear",
+            "pack_int4_weights",
+            "unpack_int4_weights",
+            "fused_w4a16_gemm_triton",
+            "fast_hadamard_transform",
+            "HadamardIncoherentSVDCompressor",
+            "SelfSpeculativeDecoder",
+            "SpeculativeDecodeStats",
+            "PagedKVCache",
+            "PagedStateTable",
+            "ATTENTION_REGISTRY",
+            "COMPRESSOR_REGISTRY",
+            "NeedleInAHaystackEvaluator",
+            "plot_niah_heatmap",
+            "NeuralOpsLMEvalAdapter",
+            "evaluate_zero_shot_tasks",
+        ]
+        + list(_PUBLIC_API.keys())
+        + list(_LAZY_EXPORTS.keys())
     )
 )
 

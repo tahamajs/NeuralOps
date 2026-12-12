@@ -65,28 +65,28 @@ def _import_framework():
     from neuralops.trainer.metrics import get_task_metrics
     from neuralops.utils.replace_attention import replace_attention
 
-    return dict(
-        torch=torch,
-        AutoModelForSequenceClassification=AutoModelForSequenceClassification,
-        AutoTokenizer=AutoTokenizer,
-        DataCollatorWithPadding=DataCollatorWithPadding,
-        Trainer=Trainer,
-        TrainingArguments=TrainingArguments,
-        ATTENTION_REGISTRY=ATTENTION_REGISTRY,
-        COMPRESSOR_REGISTRY=COMPRESSOR_REGISTRY,
-        list_all_components=list_all_components,
-        clear_memory=clear_memory,
-        count_parameters=count_parameters,
-        get_device=get_device,
-        set_seed=set_seed,
-        ExperimentConfig=ExperimentConfig,
-        get_task_metrics=get_task_metrics,
-        replace_attention=replace_attention,
-        ResultWriter=ResultWriter,
-        MemoryCallback=MemoryCallback,
-        SVDAttentionCallback=SVDAttentionCallback,
-        TimeCallback=TimeCallback,
-    )
+    return {
+        "torch": torch,
+        "AutoModelForSequenceClassification": AutoModelForSequenceClassification,
+        "AutoTokenizer": AutoTokenizer,
+        "DataCollatorWithPadding": DataCollatorWithPadding,
+        "Trainer": Trainer,
+        "TrainingArguments": TrainingArguments,
+        "ATTENTION_REGISTRY": ATTENTION_REGISTRY,
+        "COMPRESSOR_REGISTRY": COMPRESSOR_REGISTRY,
+        "list_all_components": list_all_components,
+        "clear_memory": clear_memory,
+        "count_parameters": count_parameters,
+        "get_device": get_device,
+        "set_seed": set_seed,
+        "ExperimentConfig": ExperimentConfig,
+        "get_task_metrics": get_task_metrics,
+        "replace_attention": replace_attention,
+        "ResultWriter": ResultWriter,
+        "MemoryCallback": MemoryCallback,
+        "SVDAttentionCallback": SVDAttentionCallback,
+        "TimeCallback": TimeCallback,
+    }
 
 
 def setup_logger(log_dir: str, exp_name: str) -> logging.Logger:

@@ -215,11 +215,9 @@ class ResultsIndex:
         for mod in all_modules:
             mod_runs = [r for r in runs if (r.module.get("name") if isinstance(r.module, dict) else r.module) == mod]
             successful = [r for r in mod_runs if r.status == "success"]
-            models_covered = sorted(
-                set(r.model.get("name") if isinstance(r.model, dict) else r.model for r in mod_runs)
-            )
+            models_covered = sorted({r.model.get("name") if isinstance(r.model, dict) else r.model for r in mod_runs})
             datasets_covered = sorted(
-                set(r.dataset.get("name") if isinstance(r.dataset, dict) else r.dataset for r in mod_runs)
+                {r.dataset.get("name") if isinstance(r.dataset, dict) else r.dataset for r in mod_runs}
             )
             mod_type = "attention" if mod in ATTENTION_REGISTRY else "compressor"
             data.append(
@@ -342,12 +340,10 @@ class ResultsIndex:
         runs = self._load_results(force_reload=True)
         all_modules = sorted(set(list(ATTENTION_REGISTRY.keys()) + list(COMPRESSOR_REGISTRY.keys())))
         modules_covered = sorted(
-            set(r.module.get("name") if isinstance(r.module, dict) else r.module for r in runs if r.status == "success")
+            {r.module.get("name") if isinstance(r.module, dict) else r.module for r in runs if r.status == "success"}
         )
-        models_covered = sorted(set(r.model.get("name") if isinstance(r.model, dict) else r.model for r in runs))
-        datasets_covered = sorted(
-            set(r.dataset.get("name") if isinstance(r.dataset, dict) else r.dataset for r in runs)
-        )
+        models_covered = sorted({r.model.get("name") if isinstance(r.model, dict) else r.model for r in runs})
+        datasets_covered = sorted({r.dataset.get("name") if isinstance(r.dataset, dict) else r.dataset for r in runs})
 
         index_data: Dict[str, Any] = {
             "total_runs": len(runs),

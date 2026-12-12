@@ -41,7 +41,7 @@ def available_attention_types() -> list[str]:
     """Return all registered attention mechanism identifiers."""
     from neuralops.core.registry import ATTENTION_REGISTRY
 
-    return sorted(list(ATTENTION_REGISTRY.keys()))
+    return sorted(ATTENTION_REGISTRY.keys())
 
 
 def softcap(scores: torch.Tensor, cap: float = 50.0) -> torch.Tensor:

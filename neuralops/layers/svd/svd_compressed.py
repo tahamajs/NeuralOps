@@ -135,7 +135,7 @@ def lagrangian_rank_allocation(
         best_allocation = [1] * len(weight_matrices)
         log.warning("Could not meet budget, falling back to rank=1 everywhere.")
 
-    rank_dict = {name: r for name, r in zip(layer_proj_names, best_allocation)}
+    rank_dict = dict(zip(layer_proj_names, best_allocation))
     return rank_dict
 
 

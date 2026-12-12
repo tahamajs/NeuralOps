@@ -164,7 +164,7 @@ _PYTORCH_REF_MAP: dict[str, tuple[str, str]] = {
     "fp4_gemm_pytorch_ref": ("neuralops.ops.cuda.fp4_gemm.fp4_autograd", "fp4_gemm_pytorch_ref"),
 }
 
-__all__ = sorted(list(_PYTORCH_REF_MAP.keys()))
+__all__ = sorted(_PYTORCH_REF_MAP.keys())
 
 
 def __getattr__(name: str) -> Any:
@@ -181,4 +181,4 @@ def __getattr__(name: str) -> Any:
 
 
 def __dir__() -> list[str]:
-    return sorted(list(set(globals().keys()) | set(__all__)))
+    return sorted(set(globals().keys()) | set(__all__))

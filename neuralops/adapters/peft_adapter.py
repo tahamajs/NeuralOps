@@ -107,7 +107,7 @@ class NeuralOpsLoraConfig:
         data: Dict[str, Any] = {
             "r": self.r,
             "lora_alpha": self.lora_alpha,
-            "target_modules": sorted(list(self.target_modules)),
+            "target_modules": sorted(self.target_modules),
             "lora_dropout": self.lora_dropout,
             "bias": self.bias,
             "use_rslora": self.use_rslora,

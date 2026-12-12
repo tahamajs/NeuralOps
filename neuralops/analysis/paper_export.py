@@ -186,7 +186,7 @@ def export_benchmark_table(
                 numeric_vals.append(float(val))
 
         if numeric_vals:
-            unique_vals = sorted(list(set(numeric_vals)))
+            unique_vals = sorted(set(numeric_vals))
             lower_better = _is_lower_better(col)
             if lower_better:
                 best_vals[col] = unique_vals[0]

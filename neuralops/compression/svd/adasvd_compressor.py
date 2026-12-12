@@ -749,7 +749,7 @@ class AdaSVDCompressor(BaseCompressor):
                 try:
                     eigvals, eigvecs = torch.linalg.eigh(C_reg)
                     eigvals_clamped = torch.clamp(eigvals, min=1e-8)
-                    S_white = eigvecs @ torch.diag(torch.sqrt(eigvals_clamped))
+                    S_white = eigvecs * torch.sqrt(eigvals_clamped).unsqueeze(0)
                 except Exception:
                     S_white = None
 

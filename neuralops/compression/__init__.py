@@ -72,4 +72,4 @@ def __dir__() -> list[str]:
     return sorted(names)
 
 
-__all__ = sorted(list(set(__dir__())))
+__all__ = sorted(set(__dir__()))

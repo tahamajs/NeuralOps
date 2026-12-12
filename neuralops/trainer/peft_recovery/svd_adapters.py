@@ -59,9 +59,9 @@ class PiSSALinear(nn.Module):
         S_r = S[:r]
         Vh_r = Vh[:r, :]
 
-        sqrt_S = torch.diag(torch.sqrt(S_r))
-        B_data = torch.matmul(U_r, sqrt_S)
-        A_data = torch.matmul(sqrt_S, Vh_r)
+        sqrt_S = torch.sqrt(S_r)
+        B_data = U_r * sqrt_S.unsqueeze(0)
+        A_data = sqrt_S.unsqueeze(1) * Vh_r
 
         w_res = w - torch.matmul(B_data, A_data)
         self.register_buffer("weight_residual", w_res.to(base_layer.weight.dtype))

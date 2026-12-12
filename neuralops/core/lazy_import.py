@@ -83,4 +83,4 @@ class _LazyModule(types.ModuleType):
         res.update(self._reverse_map.keys())
         res.update(self._import_structure.keys())
         res.update(self._extra_objects.keys())
-        return sorted(list(res))
+        return sorted(res)

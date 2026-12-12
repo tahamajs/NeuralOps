@@ -172,7 +172,7 @@ TRITON_EXTENDED_KERNELS: list[str] = [
 ]
 
 TRITON_KERNEL_CATALOG: list[str] = sorted(
-    list(set(TRITON_STANDALONE_KERNELS + TRITON_CORE_MODULES + TRITON_ROOT_MODULES + TRITON_EXTENDED_KERNELS))
+    set(TRITON_STANDALONE_KERNELS + TRITON_CORE_MODULES + TRITON_ROOT_MODULES + TRITON_EXTENDED_KERNELS)
 )
 
 
@@ -540,4 +540,4 @@ def __getattr__(name: str) -> Any:
 
 def __dir__() -> list[str]:
     """Execute __dir__ operation."""
-    return sorted(list(set(globals().keys()) | set(__all__)))
+    return sorted(set(globals().keys()) | set(__all__))

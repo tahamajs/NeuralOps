@@ -887,7 +887,7 @@ def get_evaluatable_modules(include_compressors: bool = True) -> list[str]:
     """Returns all genuine registered attention and compressor architectures, excluding helper aliases."""
     attns = [k for k in ATTENTION_REGISTRY.keys() if not is_helper_module(k)]
     comps = [k for k in COMPRESSOR_REGISTRY.keys() if not is_helper_module(k)] if include_compressors else []
-    return sorted(list(set(attns + comps)))
+    return sorted(set(attns + comps))
 
 
 def get_module_capabilities(name: str) -> dict[str, Any]:
@@ -1132,7 +1132,7 @@ def get_compressor(name: str, **kwargs: Any) -> Any:
 
 def list_attentions(include_extensions: bool = False) -> list[str]:
     """List all registered attention names."""
-    names = sorted(list(ATTENTION_REGISTRY.keys()))
+    names = sorted(ATTENTION_REGISTRY.keys())
     if not include_extensions:
         names = [n for n in names if not n.startswith("fla:")]
     return names
@@ -1140,4 +1140,4 @@ def list_attentions(include_extensions: bool = False) -> list[str]:
 
 def list_compressors() -> list[str]:
     """List all registered compressor names."""
-    return sorted(list(COMPRESSOR_REGISTRY.keys()))
+    return sorted(COMPRESSOR_REGISTRY.keys())

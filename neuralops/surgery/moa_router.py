@@ -123,7 +123,7 @@ def profile_layer_sensitivity(
     entropies = [compute_attention_entropy(attn, eps=eps) for attn in attention_matrices]
 
     # Boundary layers naturally exhibit higher attention entropy
-    boundary_indices = sorted(list(set([0, 1, 2, 3, max(0, num_layers - 2), max(0, num_layers - 1)])))
+    boundary_indices = sorted({0, 1, 2, 3, max(0, num_layers - 2), max(0, num_layers - 1)})
     boundary_indices = [idx for idx in boundary_indices if idx < num_layers]
 
     intermediate_indices = [idx for idx in range(num_layers) if idx not in boundary_indices]
@@ -162,8 +162,8 @@ class MiddleLayersRoutingResult(list):
     ) -> None:
         super().__init__(sorted(linear_layers))
         self.router = router
-        self.linear_layers = sorted(list(linear_layers))
-        self.full_attention_layers = sorted(list(full_layers))
+        self.linear_layers = sorted(linear_layers)
+        self.full_attention_layers = sorted(full_layers)
         self.metadata = metadata or {}
 
     def to_router(self) -> MoARouter:
@@ -234,8 +234,8 @@ class CanonicalSchedule(dict):
         super().__init__(schedule_map)
         self.depth = depth
         self.num_layers = depth
-        self.full_attention_layers = sorted(list(full_attention_layers))
-        self.linear_attention_layers = sorted(list(linear_attention_layers))
+        self.full_attention_layers = sorted(full_attention_layers)
+        self.linear_attention_layers = sorted(linear_attention_layers)
         self.assignment_vector = [1 if i in self.linear_attention_layers else 0 for i in range(depth)]
         self.router = router
 
@@ -306,17 +306,17 @@ class MoARouter:
                 # Canonical Pareto optimal partition:
                 # Boundary safeguards: Layers 0-3 and (L-2)-(L-1) Full Attention
                 # Intermediate bulk: Layers 4-(L-3) Linear Attention (26 layers for L=32)
-                self.full_attention_layers = sorted(list(set([0, 1, 2, 3, num_layers - 2, num_layers - 1])))
+                self.full_attention_layers = sorted({0, 1, 2, 3, num_layers - 2, num_layers - 1})
             else:
                 # For small models, retain boundary layers
-                self.full_attention_layers = sorted(list(set([0, max(0, num_layers - 1)])))
+                self.full_attention_layers = sorted({0, max(0, num_layers - 1)})
         else:
             invalid_layers = [idx for idx in full_attention_layers if idx < 0 or idx >= num_layers]
             if invalid_layers:
                 raise ValueError(
                     f"full_attention_layers contains invalid indices outside [0, {num_layers - 1}]: {invalid_layers}"
                 )
-            self.full_attention_layers = sorted(list(set(full_attention_layers)))
+            self.full_attention_layers = sorted(set(full_attention_layers))
 
         self._full_set = set(self.full_attention_layers)
         self._linear_layers = [i for i in range(self.num_layers) if i not in self._full_set]
@@ -326,8 +326,8 @@ class MoARouter:
     def get_boundary_layers(self) -> List[int]:
         """Returns the sorted list of protected boundary layer indices (Layers 0-3 and L-2..L-1)."""
         if self.num_layers > 6:
-            return sorted(list(set([0, 1, 2, 3, self.num_layers - 2, self.num_layers - 1])))
-        return sorted(list(set([0, max(0, self.num_layers - 1)])))
+            return sorted({0, 1, 2, 3, self.num_layers - 2, self.num_layers - 1})
+        return sorted({0, max(0, self.num_layers - 1)})
 
     def is_boundary_layer(self, layer_idx: int) -> bool:
         """Returns True if the given layer index is a protected boundary layer."""
@@ -598,7 +598,7 @@ class MoARouter:
                 selected_linear = set(middle_candidates)
 
         selected_full = sorted([l for l in range(l_total) if l not in selected_linear])
-        selected_linear_list = sorted(list(selected_linear))
+        selected_linear_list = sorted(selected_linear)
 
         router.full_attention_layers = selected_full
         router._full_set = set(selected_full)
@@ -664,9 +664,9 @@ class MoARouter:
 
         # Boundary safeguards
         if l_total > 6:
-            mandatory_full = set([0, 1, 2, 3, l_total - 2, l_total - 1])
+            mandatory_full = {0, 1, 2, 3, l_total - 2, l_total - 1}
         else:
-            mandatory_full = set([0, max(0, l_total - 1)])
+            mandatory_full = {0, max(0, l_total - 1)}
 
         # Perplexity impacts
         if layer_ppl_impacts is None:
@@ -761,7 +761,7 @@ class MoARouter:
         else:
             cls_or_self.full_attention_layers = selected_full
             cls_or_self._full_set = set(selected_full)
-            cls_or_self._linear_layers = sorted(list(selected_linear))
+            cls_or_self._linear_layers = sorted(selected_linear)
             router = cls_or_self
 
         metadata = {
@@ -826,9 +826,9 @@ class MoARouter:
             linear_layers = list(spec["linear_attention_layers"])
         else:
             if target_depth > 6:
-                full_layers = sorted(list(set([0, 1, 2, 3, target_depth - 2, target_depth - 1])))
+                full_layers = sorted({0, 1, 2, 3, target_depth - 2, target_depth - 1})
             else:
-                full_layers = sorted(list(set([0, max(0, target_depth - 1)])))
+                full_layers = sorted({0, max(0, target_depth - 1)})
             linear_layers = [i for i in range(target_depth) if i not in set(full_layers)]
 
         full_set = set(full_layers)
@@ -899,11 +899,11 @@ class MoARouter:
         linear_set = set(linear_layers)
 
         if full_set.intersection(linear_set):
-            overlap = sorted(list(full_set.intersection(linear_set)))
+            overlap = sorted(full_set.intersection(linear_set))
             raise ValueError(f"Schema validation error: overlapping layers in full and linear partitions: {overlap}")
 
         if full_set.union(linear_set) != set(range(num_layers)):
-            missing = sorted(list(set(range(num_layers)) - full_set.union(linear_set)))
+            missing = sorted(set(range(num_layers)) - full_set.union(linear_set))
             raise ValueError(f"Schema validation error: partition incomplete, missing layers: {missing}")
 
     def compute_memory_savings(

@@ -102,10 +102,10 @@ def get_compressor_metadata(name: str) -> dict[str, Any] | None:
 def list_families() -> list[str]:
     """Return sorted unique list of all attention families."""
     families = {_extract_family(cls) for cls in ATTENTION_REGISTRY.values()}
-    return sorted(list(families))
+    return sorted(families)
 
 
 def list_paradigms() -> list[str]:
     """Return sorted unique list of all compressor paradigms."""
     paradigms = {_extract_paradigm(cls) for cls in COMPRESSOR_REGISTRY.values()}
-    return sorted(list(paradigms))
+    return sorted(paradigms)

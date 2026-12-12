@@ -43,7 +43,7 @@ def get_benchmark_suite(name: str) -> Type[AbstractBaseBenchmark]:
 
 
 def list_suites() -> List[str]:
-    return sorted(list(BENCHMARK_SUITES.keys()))
+    return sorted(BENCHMARK_SUITES.keys())
 
 
 __all__ = [

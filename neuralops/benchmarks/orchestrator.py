@@ -200,7 +200,7 @@ class BenchmarkOrchestrator:
         if getattr(self, "all_modules", False):
             from neuralops.core.registry import ATTENTION_REGISTRY, COMPRESSOR_REGISTRY
 
-            return sorted(list(set(list(ATTENTION_REGISTRY.keys()) + list(COMPRESSOR_REGISTRY.keys()))))
+            return sorted(set(list(ATTENTION_REGISTRY.keys()) + list(COMPRESSOR_REGISTRY.keys())))
         if getattr(self, "fail_delta", False):
             return self._get_fail_delta_modules()
         if getattr(self, "errors_only", False):
@@ -244,7 +244,7 @@ class BenchmarkOrchestrator:
             return list(mods)
         from neuralops.core.registry import ATTENTION_REGISTRY, COMPRESSOR_REGISTRY
 
-        return sorted(list(set(list(ATTENTION_REGISTRY.keys()) + list(COMPRESSOR_REGISTRY.keys()))))
+        return sorted(set(list(ATTENTION_REGISTRY.keys()) + list(COMPRESSOR_REGISTRY.keys())))
 
     def _get_family(self, family: str) -> list[str]:
         """Return all attention modules matching the family prefix."""
@@ -384,7 +384,7 @@ class BenchmarkOrchestrator:
         except (ValueError, AttributeError):  # allowed-swallow: signal handling from non-main thread
             pass
 
-        completed_set = set(tuple(x) for x in self._state.get("completed", []))
+        completed_set = {tuple(x) for x in self._state.get("completed", [])}
 
         progress_bar = tqdm(
             grid,

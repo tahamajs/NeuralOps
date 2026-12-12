@@ -62,15 +62,15 @@ class AnyPrecisionAdamW(Optimizer):
         if weight_decay < 0.0:
             raise ValueError(f"Invalid weight_decay value: {weight_decay}")
 
-        defaults = dict(
-            lr=lr,
-            betas=betas,
-            eps=eps,
-            weight_decay=weight_decay,
-            use_kahan_summation=use_kahan_summation,
-            momentum_dtype=momentum_dtype,
-            variance_dtype=variance_dtype,
-        )
+        defaults = {
+            "lr": lr,
+            "betas": betas,
+            "eps": eps,
+            "weight_decay": weight_decay,
+            "use_kahan_summation": use_kahan_summation,
+            "momentum_dtype": momentum_dtype,
+            "variance_dtype": variance_dtype,
+        }
         super().__init__(params, defaults)
 
     @torch.no_grad()

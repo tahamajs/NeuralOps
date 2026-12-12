@@ -300,7 +300,7 @@ def restore(model: nn.Module, snapshot: Snapshot) -> None:
         if "" in snapshot.submodules:
             saved_root = snapshot.submodules[""]
             # Remove any newly attached children not present in saved root
-            saved_children = set(name for name, _ in saved_root.named_children())
+            saved_children = {name for name, _ in saved_root.named_children()}
             for child_name in [name for name, _ in model.named_children()]:
                 if child_name not in saved_children:
                     delattr(model, child_name)

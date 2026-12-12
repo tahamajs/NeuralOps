@@ -453,7 +453,7 @@ class GFWSCompressor(BaseCompressor):
                     eigvals, eigvecs = torch.linalg.eigh(cov_reg)
                     eigvals_clamped = torch.clamp(eigvals, min=1e-6)
 
-                    cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_clamped)) @ eigvecs.T
+                    cov_sqrt = (eigvecs * torch.sqrt(eigvals_clamped).unsqueeze(0)) @ eigvecs.T
                     cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_clamped)) @ eigvecs.T
 
                     M = torch.matmul(W, cov_sqrt)

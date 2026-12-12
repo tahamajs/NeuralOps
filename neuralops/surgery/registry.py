@@ -85,7 +85,7 @@ def register_surgery(
 def list_surgeries(category: str | None = None) -> list[str]:
     """Return names of registered surgeries, optionally filtered by category."""
     if category is None:
-        return sorted(list(SURGERY_REGISTRY.keys()))
+        return sorted(SURGERY_REGISTRY.keys())
     return sorted([name for name, meta in SURGERY_REGISTRY.items() if meta.category == category])
 
 

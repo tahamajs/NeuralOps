@@ -54,7 +54,7 @@ def list_fla_attentions() -> List[str]:
 
     if not fla_is_available():
         return []
-    return sorted(list(EXTENSION_ATTENTION_REGISTRY.keys()))
+    return sorted(EXTENSION_ATTENTION_REGISTRY.keys())
 
 
 # Pre-register standard supported FLA aliases into the extension registry

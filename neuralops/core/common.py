@@ -105,6 +105,11 @@ def _detect_decoder(
     return False
 
 
+def _rotate_half(x: torch.Tensor) -> torch.Tensor:
+    half = x.shape[-1] // 2
+    return torch.cat((-x[..., half:], x[..., :half]), dim=-1)
+
+
 def _apply_rope(
     q: torch.Tensor,
     k: torch.Tensor,
@@ -121,14 +126,13 @@ def _apply_rope(
         cos = cos.unsqueeze(1)
         sin = sin.unsqueeze(1)
 
-    def rotate_half(x: torch.Tensor) -> torch.Tensor:
-        x1 = x[..., : x.shape[-1] // 2]
-        x2 = x[..., x.shape[-1] // 2 :]
-        return torch.cat((-x2, x1), dim=-1)
-
-    q_embed = (q * cos) + (rotate_half(q) * sin)
-    k_embed = (k * cos) + (rotate_half(k) * sin)
-    return q_embed.type_as(q), k_embed.type_as(k)
+    q_embed = (q * cos) + (_rotate_half(q) * sin)
+    k_embed = (k * cos) + (_rotate_half(k) * sin)
+    if q_embed.dtype != q.dtype:
+        q_embed = q_embed.to(q.dtype)
+    if k_embed.dtype != k.dtype:
+        k_embed = k_embed.to(k.dtype)
+    return q_embed, k_embed
 
 
 from neuralops.core.low_rank.factorized import FactorisedLinear, FactorizedLinear
@@ -139,13 +143,11 @@ _FactorizedLinear = FactorizedLinear
 
 def softpick(x: torch.Tensor, dim: int = -1, temperature: float = 1.0) -> torch.Tensor:
     """Rectified non-negative sparse activation function with numerical stabilization."""
+    inv_temp = 1.0 / max(temperature, 1e-6)
     m = x.max(dim=dim, keepdim=True).values
-    scaled = (x - m) / max(temperature, 1e-6)
-    scaled_clamped = torch.clamp(scaled, min=-50.0, max=50.0)
-    e = torch.exp(scaled_clamped)
-    m_clamped = torch.clamp(-m / max(temperature, 1e-6), min=-50.0, max=50.0)
-    denom = e - torch.exp(m_clamped)
-    p = torch.relu(denom)
+    scaled_clamped = torch.clamp((x - m) * inv_temp, min=-50.0, max=50.0)
+    m_clamped = torch.clamp(-m * inv_temp, min=-50.0, max=50.0)
+    p = torch.relu(torch.exp(scaled_clamped) - torch.exp(m_clamped))
     return p / (p.sum(dim=dim, keepdim=True) + 1e-9)
 
 
@@ -262,9 +264,9 @@ class ResSVDLinear(nn.Module):
             if factorize_base:
                 U, S, Vh = torch.linalg.svd(w.float(), full_matrices=False)
                 r = min(mod.base_rank, len(S))
-                sqrt_s = torch.diag(torch.sqrt(S[:r]))
-                u_mat = (U[:, :r] @ sqrt_s).to(dtype=w.dtype)
-                v_mat = (sqrt_s @ Vh[:r, :]).to(dtype=w.dtype)
+                sqrt_s = torch.sqrt(S[:r])
+                u_mat = (U[:, :r] * sqrt_s.unsqueeze(0)).to(dtype=w.dtype)
+                v_mat = (sqrt_s.unsqueeze(1) * Vh[:r, :]).to(dtype=w.dtype)
                 mod.base_U.data[:out_f, :r].copy_(u_mat)
                 mod.base_V.data[:r, :in_f].copy_(v_mat)
                 mod.base_U.requires_grad = not freeze_base
@@ -500,9 +502,11 @@ def temperature_softmax(
     temperature: float = 1.0,
 ) -> torch.Tensor:
     """Compute temperature-scaled softmax numerically stably."""
-    x_f = x.float()
+    x_f = x if x.dtype == torch.float32 else x.float()
     temp = max(float(temperature), 1e-6)
-    return F.softmax(x_f / temp, dim=dim).to(x.dtype)
+    logits = x_f if temp == 1.0 else x_f * (1.0 / temp)
+    out = F.softmax(logits, dim=dim)
+    return out if out.dtype == x.dtype else out.to(x.dtype)
 
 
 def _detect_return_format(source_attn: nn.Module | None, is_nested: bool = False) -> str:

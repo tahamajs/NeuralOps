@@ -493,7 +493,7 @@ def main() -> None:
     # 1. Attention Mechanisms
     if args.category in ("attention", "all"):
         ATTENTION_REGISTRY._load_all()
-        attn_keys = sorted(list(ATTENTION_REGISTRY._dict.keys()))
+        attn_keys = sorted(ATTENTION_REGISTRY._dict.keys())
         if args.limit:
             attn_keys = attn_keys[: args.limit]
         logger.info("Starting Knowledge Distillation runs for %d attention mechanisms...", len(attn_keys))
@@ -517,7 +517,7 @@ def main() -> None:
     # 2. Compressor Engines
     if args.category in ("compressor", "all"):
         COMPRESSOR_REGISTRY._load_all()
-        comp_keys = sorted(list(COMPRESSOR_REGISTRY._dict.keys()))
+        comp_keys = sorted(COMPRESSOR_REGISTRY._dict.keys())
         if args.limit:
             comp_keys = comp_keys[: args.limit]
         logger.info("Starting Knowledge Distillation runs for %d compression engines...", len(comp_keys))

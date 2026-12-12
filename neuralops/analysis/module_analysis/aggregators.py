@@ -39,7 +39,7 @@ def get_all_module_rows(mod_name: str, csv_data: Dict[str, Dict[str, List[Dict[s
     all_rows: List[Dict[str, Any]] = []
     seen: Set[Any] = set()
     for k in lookup_keys:
-        for ds, rows in csv_data.get(k, {}).items():
+        for rows in csv_data.get(k, {}).values():
             for r in rows:
                 key = (
                     r.get("_source_csv"),

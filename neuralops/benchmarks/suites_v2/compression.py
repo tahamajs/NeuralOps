@@ -79,7 +79,7 @@ class CompressionBenchmark(AbstractBaseBenchmark):
 
         cfg_comps = custom.get("compressors", sweep_cfg.compressors)
         if cfg_comps == ["all"] or not cfg_comps:
-            self.compressors = sorted(list(COMPRESSOR_REGISTRY.keys()))
+            self.compressors = sorted(COMPRESSOR_REGISTRY.keys())
         else:
             self.compressors = list(cfg_comps)
 

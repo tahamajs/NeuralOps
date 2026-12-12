@@ -69,4 +69,4 @@ def allocate_ranks_spectron(
 
     if best_ranks is None:
         best_ranks = [1] * len(weight_matrices)
-    return {n: r for n, r in zip(names, best_ranks)}
+    return dict(zip(names, best_ranks))

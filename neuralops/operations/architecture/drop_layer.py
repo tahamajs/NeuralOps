@@ -86,7 +86,7 @@ class ArchitectureDropLayerOperation(Operation):
             "output_state": self.output_state,
             "original_layer_count": orig_count,
             "remaining_layer_count": len(kept_modules),
-            "dropped_indices": sorted(list(indices_to_drop)),
+            "dropped_indices": sorted(indices_to_drop),
             "stack_path": stack_name,
         }
         return model, evidence

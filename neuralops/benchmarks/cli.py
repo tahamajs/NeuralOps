@@ -1587,7 +1587,7 @@ def resolve_benchmark_selector(selector: str) -> list[str]:
     from neuralops.benchmarks.registry import BENCHMARK_REGISTRY, ensure_registry_populated
 
     ensure_registry_populated()
-    valid_names = sorted(list(BENCHMARK_REGISTRY.keys()))
+    valid_names = sorted(BENCHMARK_REGISTRY.keys())
     tokens = [t.strip() for t in selector.split(",") if t.strip()]
     resolved: list[str] = []
 

@@ -284,12 +284,12 @@ def plot_fig2_accuracy_vs_runtime(df: pd.DataFrame, out_dir: Path):
             xytext=(5, 4),
             fontsize=8,
             fontweight="bold",
-            bbox=dict(
-                boxstyle="round,pad=0.2",
-                facecolor="yellow",
-                alpha=0.4,
-                edgecolor="none",
-            ),
+            bbox={
+                "boxstyle": "round,pad=0.2",
+                "facecolor": "yellow",
+                "alpha": 0.4,
+                "edgecolor": "none",
+            },
         )
 
     sorted_df = passing.sort_values(by=["elapsed_s", "accuracy_pct"], ascending=[True, False])

@@ -54,13 +54,13 @@ def list_attentions(include_extensions: bool = False) -> List[str]:
         except Exception as e:
             logger.error("Failed to query FLA extension attentions: %s", e)
             raise
-    return sorted(list(set(canonical)))
+    return sorted(set(canonical))
 
 
 def list_compressors() -> List[str]:
     """Return a sorted list of all available canonical compressor names."""
     _ensure_registries_loaded()
-    return sorted(list(COMPRESSOR_REGISTRY.keys()))
+    return sorted(COMPRESSOR_REGISTRY.keys())
 
 
 def probe_optimal_batch_size(*args: Any, **kwargs: Any) -> Any:

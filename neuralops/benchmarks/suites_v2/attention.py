@@ -44,7 +44,7 @@ class AttentionBenchmark(AbstractBaseBenchmark):
 
         cfg_mechs = custom.get("mechanisms", sweep_cfg.mechanisms)
         if cfg_mechs == ["all"] or not cfg_mechs:
-            all_keys = sorted(list(ATTENTION_REGISTRY.keys()))
+            all_keys = sorted(ATTENTION_REGISTRY.keys())
             try:
                 from neuralops.core.registry import DEPRECATED_ALIASES
 

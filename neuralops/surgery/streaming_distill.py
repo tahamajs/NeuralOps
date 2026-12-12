@@ -588,7 +588,7 @@ class MultiLayerCKACoordinator(nn.Module):
         self.layer_weights: Dict[int, float] = (
             {int(k): float(v) for k, v in layer_weights.items()}
             if layer_weights is not None
-            else {s_idx: 1.0 for s_idx in self.layer_mapping}
+            else dict.fromkeys(self.layer_mapping, 1.0)
         )
 
         self.cka_losses = nn.ModuleDict(

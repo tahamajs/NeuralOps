@@ -100,9 +100,9 @@ class SVDLinearProjection(nn.Module):
             u, s, vh = torch.linalg.svd(W, full_matrices=False)
 
             r = proj.rank
-            s_sqrt = torch.diag(torch.sqrt(s[:r]))
-            proj.U.data.copy_(torch.matmul(u[:, :r], s_sqrt).to(linear.weight.dtype))
-            proj.V.data.copy_(torch.matmul(s_sqrt, vh[:r, :]).to(linear.weight.dtype))
+            s_sqrt = torch.sqrt(s[:r])
+            proj.U.data.copy_((u[:, :r] * s_sqrt.unsqueeze(0)).to(linear.weight.dtype))
+            proj.V.data.copy_((s_sqrt.unsqueeze(1) * vh[:r, :]).to(linear.weight.dtype))
 
             if linear.bias is not None:
                 proj.bias.data.copy_(linear.bias.data)
@@ -294,9 +294,9 @@ class TritonSVDLinearAttention(BaseAttention):
                 W_f = w.float()
                 u, s, vh = torch.linalg.svd(W_f, full_matrices=False)
                 r = target_mod.rank
-                s_sqrt = torch.diag(torch.sqrt(s[:r]))
-                target_mod.U.data.copy_(torch.matmul(u[:, :r], s_sqrt).to(w.dtype))
-                target_mod.V.data.copy_(torch.matmul(s_sqrt, vh[:r, :]).to(w.dtype))
+                s_sqrt = torch.sqrt(s[:r])
+                target_mod.U.data.copy_((u[:, :r] * s_sqrt.unsqueeze(0)).to(w.dtype))
+                target_mod.V.data.copy_((s_sqrt.unsqueeze(1) * vh[:r, :]).to(w.dtype))
                 if b is not None and target_mod.bias is not None:
                     target_mod.bias.data.copy_(b)
         else:

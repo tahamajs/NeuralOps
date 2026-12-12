@@ -174,7 +174,7 @@ def load_universal_dataset(
         if l_col and l_col in df.columns:
             raw_labels = df[l_col].tolist()
             if raw_labels and isinstance(raw_labels[0], str):
-                unique_cats = sorted(list(set(raw_labels)))
+                unique_cats = sorted(set(raw_labels))
                 cat_to_id = {c: i for i, c in enumerate(unique_cats)}
                 labels = [cat_to_id[c] for c in raw_labels]
                 num_labels = len(unique_cats)
@@ -225,7 +225,7 @@ def load_universal_dataset(
             texts2 = texts2_list
         if labels_list:
             if isinstance(labels_list[0], str):
-                unique_cats = sorted(list(set(labels_list)))
+                unique_cats = sorted(set(labels_list))
                 cat_to_id = {c: i for i, c in enumerate(unique_cats)}
                 labels = [cat_to_id[c] for c in labels_list]
                 num_labels = len(unique_cats)

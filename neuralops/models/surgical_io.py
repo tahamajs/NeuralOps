@@ -436,7 +436,7 @@ def save_surgical_delta(
     unless explicitly requested via ``surgeried_prefixes`` or ``trained_param_names``.
     """
     path = Path(save_dir)
-    pre_existing = set(p.name for p in path.iterdir()) if path.exists() else set()
+    pre_existing = {p.name for p in path.iterdir()} if path.exists() else set()
     path.mkdir(parents=True, exist_ok=True)
 
     manifest = extract_surgical_manifest(model)

@@ -142,7 +142,7 @@ def run_all_modules_analysis(csv_output_path: Path = CSV_OUT, md_output_path: Pa
         reg_keys.extend(reg_names_by_lower.get(mod.lower(), []))
         for alias in ALIASES.get(mod, []):
             reg_keys.extend(reg_names_by_lower.get(alias.lower(), []))
-        reg_keys = sorted(list(set(reg_keys)))
+        reg_keys = sorted(set(reg_keys))
 
         has_registry_entry = "YES" if reg_keys else "NO"
         registry_names = ";".join(reg_keys) if reg_keys else "N/A"

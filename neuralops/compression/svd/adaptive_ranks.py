@@ -677,7 +677,7 @@ class AdaptiveRanksCompressor(BaseCompressor):
                 except Exception:
                     eigvals, eigvecs = torch.linalg.eigh(cov_reg)
                     eigvals_clamped = torch.clamp(eigvals, min=1e-6)
-                    cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_clamped)) @ eigvecs.T
+                    cov_sqrt = (eigvecs * torch.sqrt(eigvals_clamped).unsqueeze(0)) @ eigvecs.T
                     cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_clamped)) @ eigvecs.T
                     M = torch.matmul(W, cov_sqrt)
                     U, S, Vt = torch.linalg.svd(M, full_matrices=False)
@@ -685,7 +685,7 @@ class AdaptiveRanksCompressor(BaseCompressor):
             else:
                 eigvals, eigvecs = torch.linalg.eigh(cov_reg)
                 eigvals_clamped = torch.clamp(eigvals, min=1e-6)
-                cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_clamped)) @ eigvecs.T
+                cov_sqrt = (eigvecs * torch.sqrt(eigvals_clamped).unsqueeze(0)) @ eigvecs.T
                 cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_clamped)) @ eigvecs.T
                 M = torch.matmul(W, cov_sqrt)
                 U, S, Vt = torch.linalg.svd(M, full_matrices=False)
@@ -827,7 +827,7 @@ class AdaptiveRanksCompressor(BaseCompressor):
                     )
                     cov_reg = cov_dev + lambda_reg * torch.eye(in_f, device=device)
                     eigvals, eigvecs = torch.linalg.eigh(cov_reg)
-                    cov_sqrt = eigvecs @ torch.diag(torch.sqrt(torch.clamp(eigvals, min=1e-6))) @ eigvecs.T
+                    cov_sqrt = (eigvecs * torch.sqrt(torch.clamp(eigvals, min=1e-6).unsqueeze(0))) @ eigvecs.T
                     M = torch.matmul(W, cov_sqrt)
                     _, S_jg, _ = torch.linalg.svd(M, full_matrices=False)
                 else:
@@ -869,7 +869,7 @@ class AdaptiveRanksCompressor(BaseCompressor):
                 eigvals, eigvecs = torch.linalg.eigh(cov_reg)
                 eigvals_clamped = torch.clamp(eigvals, min=1e-6)
 
-                cov_sqrt = eigvecs @ torch.diag(torch.sqrt(eigvals_clamped)) @ eigvecs.T
+                cov_sqrt = (eigvecs * torch.sqrt(eigvals_clamped).unsqueeze(0)) @ eigvecs.T
                 cov_inv_sqrt = eigvecs @ torch.diag(1.0 / torch.sqrt(eigvals_clamped)) @ eigvecs.T
 
                 M = torch.matmul(W, cov_sqrt)

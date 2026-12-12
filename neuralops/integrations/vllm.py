@@ -345,7 +345,7 @@ class NeuralOpsForCausalLMvLLM(nn.Module):
         elif isinstance(weights, dict):
             loaded_dict = weights
         elif hasattr(weights, "__iter__"):
-            loaded_dict = {name: param for name, param in weights}
+            loaded_dict = dict(weights)
         else:
             raise TypeError(f"Unsupported weights container type: {type(weights)}")
 

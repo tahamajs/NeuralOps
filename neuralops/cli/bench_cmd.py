@@ -111,7 +111,7 @@ def handle_eval(args: argparse.Namespace) -> int:
     attentions_list: List[str] = []
     if sweep_attns_arg:
         if sweep_attns_arg.strip().lower() == "all":
-            attentions_list = sorted(list(ATTENTION_REGISTRY.keys()))
+            attentions_list = sorted(ATTENTION_REGISTRY.keys())
         else:
             attentions_list = [a.strip() for a in sweep_attns_arg.split(",") if a.strip()]
 
@@ -119,7 +119,7 @@ def handle_eval(args: argparse.Namespace) -> int:
     compressors_list: List[str] = []
     if sweep_comps_arg:
         if sweep_comps_arg.strip().lower() == "all":
-            compressors_list = sorted(list(COMPRESSOR_REGISTRY.keys()))
+            compressors_list = sorted(COMPRESSOR_REGISTRY.keys())
         else:
             compressors_list = [c.strip() for c in sweep_comps_arg.split(",") if c.strip()]
 
@@ -483,21 +483,21 @@ def execute_benchmark_cli(args: argparse.Namespace) -> int:
         from neuralops.compressors import COMPRESSOR_REGISTRY
 
         if getattr(args, "attentions", False):
-            for k in sorted(list(ATTENTION_REGISTRY)):
+            for k in sorted(ATTENTION_REGISTRY):
                 print(k)
             return 0
 
         if getattr(args, "compressors", False):
-            for k in sorted(list(COMPRESSOR_REGISTRY)):
+            for k in sorted(COMPRESSOR_REGISTRY):
                 print(k)
             return 0
 
         if getattr(args, "suites", False):
-            for s in sorted(list(BENCHMARK_SUITES.keys())):
+            for s in sorted(BENCHMARK_SUITES.keys()):
                 print(s)
             return 0
 
-        for s in sorted(list(BENCHMARK_SUITES.keys())):
+        for s in sorted(BENCHMARK_SUITES.keys()):
             print(s)
         return 0
 

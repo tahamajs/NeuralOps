@@ -125,7 +125,7 @@ def get_live_progress_and_trajectory(target_module=None, target_model=None):
     candidate_files.extend(glob.glob(os.path.join(results_dir, "bench_*.log")))
     candidate_files.extend(glob.glob(os.path.join(results_dir, "**", "console.log"), recursive=True))
 
-    logs = sorted(list(set(candidate_files)), key=os.path.getmtime)
+    logs = sorted(set(candidate_files), key=os.path.getmtime)
 
     for f in reversed(logs[-20:]):
         try:

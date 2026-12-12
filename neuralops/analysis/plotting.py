@@ -250,7 +250,7 @@ def plot_radar_chart(history, metrics, config, output_dir, opts) -> Any:
     angles = np.linspace(0, 2 * np.pi, len(categories), endpoint=False).tolist()
     values = values + values[:1]
     angles += angles[:1]
-    fig, ax = plt.subplots(figsize=opts.get("figsize", [8, 8]), subplot_kw=dict(polar=True))
+    fig, ax = plt.subplots(figsize=opts.get("figsize", [8, 8]), subplot_kw={"polar": True})
     ax.fill(angles, values, alpha=0.25, color="#3B528B")
     ax.plot(angles, values, color="#3B528B", linewidth=2)
     ax.set_xticks(angles[:-1])

@@ -217,7 +217,7 @@ class AATC_XKVCache(_HFDynamicCache if _HAS_HF_CACHE else object):
         if not self._compressed:
             return 0
         total = 0
-        for layer_idx, entries in self._compressed.items():
+        for entries in self._compressed.values():
             n = 0
             for e in entries:
                 if e.get("sink_k") is not None:
@@ -304,7 +304,7 @@ class AATC_XKVCache(_HFDynamicCache if _HAS_HF_CACHE else object):
         cache lazily after reordering the compressed entries.
         """
         with torch.no_grad():
-            for layer_idx, entries in self._compressed.items():
+            for entries in self._compressed.values():
                 for e in entries:
                     for k in ("sink_k", "sink_v", "last_k", "last_v"):
                         if e[k] is not None:

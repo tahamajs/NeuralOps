@@ -85,7 +85,7 @@ def get_doctor_status() -> dict[str, Any]:
 
     triton_count = len([p for p in triton_dir.glob("*.py") if p.name != "__init__.py"])
     cuda_count = len([p for p in cuda_dir.iterdir() if p.is_dir()])
-    notebook_count = len([p for p in notebooks_dir.glob("*.ipynb")])
+    notebook_count = len(list(notebooks_dir.glob("*.ipynb")))
 
     # Git status
     try:

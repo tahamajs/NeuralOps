@@ -181,4 +181,4 @@ __all__ = [
 ]
 
 # Canonical Public API symbol mapping (F-79 single source of truth)
-_PUBLIC_API: Dict[str, str] = {name: "neuralops.api" for name in __all__}
+_PUBLIC_API: Dict[str, str] = dict.fromkeys(__all__, "neuralops.api")

@@ -137,7 +137,7 @@ class FMicroOptimizer(Optimizer):
             raise ValueError(f"Invalid learning rate: {lr}")
         if damping < 0.0:
             raise ValueError(f"Invalid damping parameter: {damping}")
-        defaults = dict(lr=lr, damping=damping, weight_decay=weight_decay)
+        defaults = {"lr": lr, "damping": damping, "weight_decay": weight_decay}
         super().__init__(params, defaults)
         self.fisher_diag = fisher_diag
 
@@ -167,7 +167,7 @@ class FMicroOptimizer(Optimizer):
                 elif id(p) in self.fisher_diag:
                     f_diag = self.fisher_diag[id(p)]
                 else:
-                    for key, val in self.fisher_diag.items():
+                    for val in self.fisher_diag.values():
                         if val.shape == p.shape:
                             f_diag = val
                             break

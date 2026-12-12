@@ -185,7 +185,7 @@ class SummaryGenerator:
         total = len(all_registered)
         pct = (tested / total * 100.0) if total > 0 else 0.0
 
-        missing = sorted(list(all_registered - successful_modules))
+        missing = sorted(all_registered - successful_modules)
 
         lines = [
             "# Benchmark Module Coverage Report\n",

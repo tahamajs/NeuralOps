@@ -480,12 +480,12 @@ class CUDAKernelAdapter(BaseBenchmarkAdapter):
     @staticmethod
     def list_modules() -> List[str]:
         """Return the unique CUDA module package names."""
-        return sorted(list(CANONICAL_CUDA_MODULES))
+        return sorted(CANONICAL_CUDA_MODULES)
 
     @staticmethod
     def list_all_modules() -> List[str]:
         """Return the unique CUDA module package names."""
-        return sorted(list(CANONICAL_CUDA_MODULES))
+        return sorted(CANONICAL_CUDA_MODULES)
 
     @staticmethod
     def list_all_kernels() -> List[str]:

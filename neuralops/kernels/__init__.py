@@ -19,42 +19,40 @@ from neuralops.ops.cuda._map import CUDA_KERNEL_CATALOG, _KERNEL_SYMBOL_MAP, _SP
 _SUBPACKAGES = ["cuda", "triton", "extended_kernels"]
 
 __all__ = sorted(
-    list(
-        set(_SUBPACKAGES)
-        | set(CUDA_KERNEL_CATALOG)
-        | set(_KERNEL_SYMBOL_MAP.keys())
-        | set(_SPECIAL_MAP.keys())
-        | {
-            "HAS_TRITON",
-            "triton_dispatch",
-            "extended_kernels",
-            "fast_attention",
-            "cross_attention",
-            "sliding_window_attn",
-            "fused_rotary_emb",
-            "fused_norm_linear",
-            "fused_swiglu",
-            "fused_rmsnorm",
-            "fused_alibi_attention",
-            "fused_sink_token_attention",
-            "fused_decay_scan",
-            "fused_hadamard_transform",
-            "fused_int4_dequant",
-            "fused_fp8_e4m3_gemm",
-            "fused_spectral_dct",
-            "fused_chunked_cumsum",
-            "fused_cka_alignment",
-            "fused_mohawk_homotopy",
-            "fused_nullspace_project",
-            "fused_householder_reflect",
-            "fused_simplex_project",
-            "fused_topk_gating",
-            "fused_label_smoothing_ce",
-            "fused_kl_divergence",
-            "fused_lowrank_residual_add",
-            "fused_lowrank_gated_gemm",
-        }
-    )
+    set(_SUBPACKAGES)
+    | set(CUDA_KERNEL_CATALOG)
+    | set(_KERNEL_SYMBOL_MAP.keys())
+    | set(_SPECIAL_MAP.keys())
+    | {
+        "HAS_TRITON",
+        "triton_dispatch",
+        "extended_kernels",
+        "fast_attention",
+        "cross_attention",
+        "sliding_window_attn",
+        "fused_rotary_emb",
+        "fused_norm_linear",
+        "fused_swiglu",
+        "fused_rmsnorm",
+        "fused_alibi_attention",
+        "fused_sink_token_attention",
+        "fused_decay_scan",
+        "fused_hadamard_transform",
+        "fused_int4_dequant",
+        "fused_fp8_e4m3_gemm",
+        "fused_spectral_dct",
+        "fused_chunked_cumsum",
+        "fused_cka_alignment",
+        "fused_mohawk_homotopy",
+        "fused_nullspace_project",
+        "fused_householder_reflect",
+        "fused_simplex_project",
+        "fused_topk_gating",
+        "fused_label_smoothing_ce",
+        "fused_kl_divergence",
+        "fused_lowrank_residual_add",
+        "fused_lowrank_gated_gemm",
+    }
 )
 
 
@@ -119,4 +117,4 @@ def __getattr__(name: str) -> Any:
 
 def __dir__() -> list[str]:
     """Execute __dir__ operation."""
-    return sorted(list(set(globals().keys()) | set(__all__)))
+    return sorted(set(globals().keys()) | set(__all__))

@@ -152,7 +152,7 @@ class HFTransformersAdapter(ArchitectureAdapter):
             "num_heads": num_heads,
             "num_kv_heads": num_kv_heads,
             "vocab_size": vocab_size,
-            "linear_leaf_modules": sorted(list(linear_leaves)),
+            "linear_leaf_modules": sorted(linear_leaves),
             "modules_count": len(modules_map),
             "is_decoder": getattr(cfg, "is_decoder", False),
             "is_encoder_decoder": getattr(cfg, "is_encoder_decoder", False),
@@ -207,8 +207,8 @@ class HFTransformersAdapter(ArchitectureAdapter):
         # Intersect with common targets if found, otherwise return all discovered linears
         matched = all_linears.intersection(common_defaults)
         if matched:
-            return sorted(list(matched))
-        return sorted(list(all_linears))
+            return sorted(matched)
+        return sorted(all_linears)
 
 
 # Register singleton adapter into global registry

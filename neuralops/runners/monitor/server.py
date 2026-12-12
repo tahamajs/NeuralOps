@@ -132,7 +132,7 @@ class ComprehensiveStudioHandler(http.server.SimpleHTTPRequestHandler):
 
         if path == "/api/docs_list":
             idx = get_module_doc_index(self.docs_dir)
-            clean_list = sorted(list(set(idx.keys())))
+            clean_list = sorted(set(idx.keys()))
             self._send_json({"success": True, "modules": clean_list, "count": len(clean_list)})
             return
 
