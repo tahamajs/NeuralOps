@@ -24,7 +24,6 @@
 [![3D Visualizer Space](https://img.shields.io/badge/%F0%9F%8C%90%203D%20Space-Atlas%20%26%20Visualizer-indigo)](https://huggingface.co/spaces/Hooshaai/3d-neural-architecture-visualizer)
 [![Academic Monograph](https://img.shields.io/badge/Monograph-317%20Pages%20%7C%20205%20MB-red)](https://github.com/tahamajs/NeuralOps/releases/tag/academic-monographs)
 [![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://tahamajs.github.io/NeuralOps/)
-[![AI Policy: TM-AIP v1.1](https://img.shields.io/badge/AI_Policy-AIP--3-blueviolet?style=flat-square)](https://tahamajlesi.me/ai-policy/#verify=JTdCJTIycHJvamVjdCUyMiUzQSUyMk5ldXJhbE9wcyUyMChBdHRlbnRpb24lMjBTdXJnZXJ5JTIwRW5naW5lKSUyMiUyQyUyMnRpZXIlMjIlM0ElMjJBSVAtMyUyMiUyQyUyMmNvcmUlMjIlM0ElMjJBdHRlbnRpb24tc3VyZ2VyeSUyMGFyY2hpdGVjdHVyZSUyQyUyMGNvcnJlY3RuZXNzJTIwZ2F0ZXMlMkMlMjBhbmQlMjBoYXJkd2FyZS1hd2FyZSUyMGJlbmNobWFya2luZyUyMHNwZWNpZmljYXRpb24lMjIlMkMlMjJzY29wZSUyMiUzQSUyMlJlZmFjdG9yaW5nJTJDJTIwQ0xJJTIwc2NhZmZvbGRpbmclMkMlMjBweXRlc3QlMjBzdWl0ZSUyQyUyMGFuZCUyMGRvY3VtZW50YXRpb24lMjIlMkMlMjJ0b29scyUyMiUzQSUyMkNsYXVkZSUyQyUyMEdlbWluaSUyMiUyQyUyMnZlcmlmeSUyMiUzQSU1QiUyMkxpbmUtYnktbGluZSUyMGRpZmYlMjIlMkMlMjJVbml0JTIwdGVzdHMlMjAocHl0ZXN0KSUyMiUyQyUyMkJlbmNobWFyayUyMHZhbGlkYXRpb24lMjIlNUQlMkMlMjJvcmFsJTIyJTNBdHJ1ZSU3RA==)
 
 ---
 
@@ -2974,10 +2973,7 @@ If you use NeuralOps, its subquadratic attention kernels, or model compression e
 
 NeuralOps is open-source software licensed under the [MIT License](LICENSE).
 
-> **AI Transparency Declaration (`AIP-3` | [TM-AIP v1.1](https://tahamajlesi.me/ai-policy/))**
-> - **Human-Authored Core:** Attention-surgery architecture, correctness gates, and hardware-aware benchmarking specification.
-> - **AI-Assisted Periphery:** Code refactoring, CLI scaffolding, pytest suite, and documentation formatting (`Claude, Gemini`).
-> - **Verification & Defensibility:** Machine-readable manifest in [`ai-policy.json`](./ai-policy.json) (validated via [`.github/workflows/tm-aip-check.yml`](./.github/workflows/tm-aip-check.yml)); author attests line-by-line comprehension and oral defensibility.
+*AI usage disclosure: [AIP-3 (TM-AIP v1.1)](https://tahamajlesi.me/ai-policy/#verify=JTdCJTIycHJvamVjdCUyMiUzQSUyMk5ldXJhbE9wcyUyMChBdHRlbnRpb24lMjBTdXJnZXJ5JTIwRW5naW5lKSUyMiUyQyUyMnRpZXIlMjIlM0ElMjJBSVAtMyUyMiUyQyUyMmNvcmUlMjIlM0ElMjJBdHRlbnRpb24tc3VyZ2VyeSUyMGFyY2hpdGVjdHVyZSUyQyUyMGNvcnJlY3RuZXNzJTIwZ2F0ZXMlMkMlMjBhbmQlMjBoYXJkd2FyZS1hd2FyZSUyMGJlbmNobWFya2luZyUyMHNwZWNpZmljYXRpb24lMjIlMkMlMjJzY29wZSUyMiUzQSUyMlJlZmFjdG9yaW5nJTJDJTIwQ0xJJTIwc2NhZmZvbGRpbmclMkMlMjBweXRlc3QlMjBzdWl0ZSUyQyUyMGFuZCUyMGRvY3VtZW50YXRpb24lMjIlMkMlMjJ0b29scyUyMiUzQSUyMkNsYXVkZSUyQyUyMEdlbWluaSUyMiUyQyUyMnZlcmlmeSUyMiUzQSU1QiUyMkxpbmUtYnktbGluZSUyMGRpZmYlMjIlMkMlMjJVbml0JTIwdGVzdHMlMjAocHl0ZXN0KSUyMiUyQyUyMkJlbmNobWFyayUyMHZhbGlkYXRpb24lMjIlNUQlMkMlMjJvcmFsJTIyJTNBdHJ1ZSU3RA==) · [`ai-policy.json`](./ai-policy.json)*
 
 ---
 
