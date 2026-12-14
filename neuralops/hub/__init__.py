@@ -26,6 +26,7 @@ from neuralops.hub.compressor_zoo import (
 )
 from neuralops.hub.model_card import (
     audit_artifacts_on_disk,
+    compute_verification_badge,
     generate_unified_model_card,
 )
 from neuralops.hub.surgery_loader import (
@@ -55,6 +56,7 @@ __all__ = [
     "normalize_base_model_id",
     "save_surgical_delta",
     "generate_unified_model_card",
+    "compute_verification_badge",
     "audit_artifacts_on_disk",
     "load_pretrained_bert",
     "list_pretrained_bert_models",

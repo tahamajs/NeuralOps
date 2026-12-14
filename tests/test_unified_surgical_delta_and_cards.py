@@ -21,6 +21,7 @@ from safetensors.torch import load_file
 
 from neuralops.hub import (
     audit_artifacts_on_disk,
+    compute_verification_badge,
     generate_unified_model_card,
     load_surgeried_model,
     normalize_base_model_id,
@@ -573,3 +574,17 @@ def test_load_surgeried_model_local_roundtrip(tmp_path: Path) -> None:
         logits = loaded_model(input_ids=x).logits
     assert logits.shape == (1, 2)
     assert math.isfinite(float(logits.abs().max()))
+
+
+def test_compute_verification_badge_strict_gates() -> None:
+    """Verify PASS badge requires weights, finite teacher/student metrics, and bounded degradation."""
+    assert compute_verification_badge(82.0, None, 1000, 1000, True) == ("Status-Incomplete", "lightgrey")
+    assert compute_verification_badge(82.0, 81.5, 1000, 1000, False) == ("Status-Incomplete", "lightgrey")
+    assert compute_verification_badge(82.0, 81.5, 1000, None, True) == ("Status-Incomplete", "lightgrey")
+    assert compute_verification_badge(63.75, 66.88, 1000, 1000, True) == ("Verification-PASS", "brightgreen")
+    assert compute_verification_badge(91.63, 82.0, 1000, 800, True) == ("Status-Degraded", "yellow")
+    assert compute_verification_badge(91.63, 49.08, 1000, 1000, True) == ("Status-Negative_Result", "orange")
+    assert compute_verification_badge(15.38, 144.38, 1000, 1000, True, higher_is_better=False) == (
+        "Status-Negative_Result",
+        "orange",
+    )

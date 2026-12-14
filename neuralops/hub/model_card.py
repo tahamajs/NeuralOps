@@ -38,6 +38,33 @@ from typing import Any, Optional, Sequence, Union
 LICENSE_LINK = "https://github.com/tahamajs/NeuralOps/blob/main/LICENSE"
 REPO_URL = "https://github.com/tahamajs/NeuralOps"
 
+
+def compute_verification_badge(
+    teacher_metric: float | None,
+    student_metric: float | None,
+    params_before: int | None,
+    params_after: int | None,
+    has_weights: bool,
+    higher_is_better: bool = True,
+    max_relative_drop: float = 0.05,
+) -> tuple[str, str]:
+    """Return strict empirical verification badge ``(label, color)``."""
+    if not has_weights or teacher_metric is None or student_metric is None:
+        return ("Status-Incomplete", "lightgrey")
+    if params_before is None or params_after is None:
+        return ("Status-Incomplete", "lightgrey")
+
+    if higher_is_better:
+        drop = (teacher_metric - student_metric) / max(abs(teacher_metric), 1e-8)
+    else:
+        drop = (student_metric - teacher_metric) / max(abs(teacher_metric), 1e-8)
+
+    if drop <= max_relative_drop:
+        return ("Verification-PASS", "brightgreen")
+    if drop <= 0.15:
+        return ("Status-Degraded", "yellow")
+    return ("Status-Negative_Result", "orange")
+
 ZOO_SPECS: dict[str, dict[str, Any]] = {
     "bert_attention": {
         "display_name": "BERT-Base Subquadratic Attention Zoo",
@@ -795,6 +822,36 @@ def generate_unified_model_card(
         badges.append(
             "[![Artifacts](https://img.shields.io/badge/Artifacts-Metadata_Only-lightgrey)](#-on-disk-artifact-audit)"
         )
+    status_params_after = comp_params_val if spec["mode"] == "compression" else orig_params_val
+    if acc_after is not None and teacher_acc is not None:
+        status_label, status_color = compute_verification_badge(
+            teacher_acc,
+            acc_after,
+            orig_params_val,
+            status_params_after,
+            has_weights=bool(audit["weight_files"]),
+            higher_is_better=True,
+        )
+    elif ppl_after is not None and teacher_ppl is not None:
+        status_label, status_color = compute_verification_badge(
+            teacher_ppl,
+            ppl_after,
+            orig_params_val,
+            status_params_after,
+            has_weights=bool(audit["weight_files"]),
+            higher_is_better=False,
+        )
+    else:
+        status_label, status_color = compute_verification_badge(
+            None,
+            None,
+            orig_params_val,
+            status_params_after,
+            has_weights=bool(audit["weight_files"]),
+        )
+    badges.append(
+        f"[![Verification](https://img.shields.io/badge/{status_label}-{status_color})](#-empirical-evaluation)"
+    )
     badges.append(f"[![License: MIT](https://img.shields.io/badge/License-MIT-green)]({LICENSE_LINK})")
     badges_block = "\n".join(badges)
 
@@ -1027,12 +1084,19 @@ Licensed under the **MIT License** ([LICENSE]({LICENSE_LINK})).
   note    = {{Hub Repository: {repo_id}}}
 }}
 ```
+
+---
+
+## AI Usage Disclosure
+
+Released under the [TM-AIP v1.1 AI Usage & Oral Defensibility Policy](https://tahamajlesi.me/ai-policy/) (`AIP-3`: research formulation and architecture authored by human researcher; card formatting and test scaffolding AI-assisted and verified; unaffiliated with the commercial `hoosha.ai` app).
 """
 
 
 __all__ = [
     "ZOO_SPECS",
     "audit_artifacts_on_disk",
+    "compute_verification_badge",
     "generate_unified_model_card",
     "normalize_base_model_id",
 ]
