@@ -1,0 +1,22 @@
+{
+  "$schema": "https://tahamajlesi.me/ai-policy/schema-v1.1.json",
+  "project": "NeuralOps (Attention Surgery Engine)",
+  "policy_version": "TM-AIP-1.1",
+  "tier": "AIP-3",
+  "human_authored_core": [
+    "Attention-surgery architecture, correctness gates, and mathematical compression specifications",
+    "Hardware-aware benchmarking methodology and core algorithm design"
+  ],
+  "ai_assisted_periphery": [
+    "Code refactoring and CLI argument parsing boilerplate",
+    "Pytest test scaffolding and LaTeX/Markdown documentation formatting"
+  ],
+  "tools": ["Claude", "Gemini"],
+  "verification": [
+    "line-by-line-diff",
+    "pytest",
+    "independent-recomputation"
+  ],
+  "oral_defense_ready": true,
+  "confidential_data_shared": false
+}

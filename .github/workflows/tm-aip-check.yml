@@ -1,0 +1,30 @@
+name: TM-AIP Compliance Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-ai-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate ai-policy.json structure
+        run: |
+          python3 -c '
+          import json
+          with open("ai-policy.json", encoding="utf-8") as f:
+              d = json.load(f)
+          assert d.get("policy_version") == "TM-AIP-1.1", "Invalid policy_version"
+          assert d.get("tier") in ["AIP-0", "AIP-1", "AIP-2", "AIP-3", "AIP-4"], "Invalid tier"
+          assert d.get("oral_defense_ready") is True, "Oral defense readiness must be true"
+          assert d.get("confidential_data_shared") is False, "Confidential data flag violated"
+          assert len(d.get("human_authored_core", [])) > 0, "Human core cannot be empty"
+          assert len(d.get("verification", [])) > 0, "Verification methods cannot be empty"
+          print("TM-AIP v1.1 check passed for tier:", d["tier"])
+          '
+
+      - name: Check README disclosure presence
+        run: |
+          grep -q "tahamajlesi.me/ai-policy" README.md
