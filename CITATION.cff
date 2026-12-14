@@ -1,10 +1,20 @@
 cff-version: 1.2.0
-message: "If you use NeuralOps in your research, please cite it as below."
+message: "If you use NeuralOps in your research or engineering work, please cite it as below."
+type: software
+title: "NeuralOps: In-Place Attention Surgery and Transformer Compression Framework"
 authors:
   - family-names: "Majlesi"
-    given-names: "Taha"
-title: "NeuralOps: A Production-Grade Framework for Subquadratic Attention, Model Compression, and Hardware-Aware Transformer Optimization"
-version: 2.4.0
-date-released: 2026-11-08
-url: "https://github.com/tahamajs/NeuralOps"
+    given-names: "Mohammad Taha"
+    affiliation: "University of Tehran; Hoosha AI"
+    email: "tahamajlesi@ut.ac.ir"
+repository-code: "https://github.com/tahamajs/NeuralOps"
+url: "https://tahamajlesi.me"
 license: MIT
+version: "2.4.0"
+date-released: "2026-12-14"
+keywords:
+  - attention-surgery
+  - subquadratic-attention
+  - model-compression
+  - triton-kernels
+  - pytorch

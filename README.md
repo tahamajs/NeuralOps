@@ -101,12 +101,16 @@ The following empirical verification table records physical hardware execution o
 | **Serving Integration Contracts** | vLLM PagedAttention & SGLang Radix Adapters | **PASS (Fail-Closed Contract)** | Strict fail-closed boundary raising `IntegrationNotImplementedError` when optional dependencies absent. |
 | **Master Notebook Suite** | 94 Jupyter demonstration tutorials | **PASS (94 verified)** | All 94 tutorial & benchmark notebooks verified with complete >=35 cell architectures and telemetry dashboards. |
 
-### Support & Verification Matrix (v2.4.0 Source vs. PyPI)
+### Support & Verification Matrix
 
-To keep empirical claims unambiguous:
-- **Verified & Benchmarked Checkpoints (RTX 3090 24GB / RTX 4070):** Mechanisms backed by published Hugging Face weights, telemetry JSON, and independent evaluation logs under [`Hooshaai`](https://huggingface.co/Hooshaai) (e.g., `full_attention` `66.88%` and `padre_attention` `65.62%` on LLaVA-Qwen-0.5B ScienceQA; `adaptive_ranks` / `dobi_svd` SVD compression on RoBERTa SST-2 `79.47%`; `preconditioned_gdn` / `bam_umoe` on Qwen-2.5-0.5B WikiText-2). Negative/incomplete early runs are tagged `[Negative Result / Diagnostic]` or `Status-Experimental`.
-- **Registry Reference Implementations:** All remaining entries in `ATTENTION_REGISTRY` (`118`) and `COMPRESSOR_REGISTRY` (`89`) pass shape/causal-masking contract tests; treat modules without linked Hugging Face evaluation cards as experimental reference implementations until benchmarked on your target model.
-- **Distribution Versioning:** Source `main` is `v2.4.0`; the latest PyPI package release (`pip install neuralops`) is tracked at [pypi.org/project/neuralops](https://pypi.org/project/neuralops/).
+To maintain strict empirical transparency, `NeuralOps` separates modules into two clear tiers (source `main` is `v2.4.0`; latest PyPI package release is tracked at [pypi.org/project/neuralops](https://pypi.org/project/neuralops/)):
+
+| Tier | Scope | Verification Status | Reference Hardware |
+| :--- | :--- | :--- | :--- |
+| **Tier A — Verified & Benchmarked** | `full_attention`, `padre_attention`, core Triton kernels (`torch.compile` custom ops), LLaVA-Qwen-0.5B ScienceQA & RoBERTa SST-2 SVD distillation pipelines | Unit-tested + reproducible benchmark logs published on [`Hooshaai/*`](https://huggingface.co/Hooshaai) | Single NVIDIA RTX 3090 (24GB) / RTX 4070 Laptop |
+| **Tier B — Experimental / Reference Registry** | Remaining subquadratic, sparse, SSM, and low-rank compression adapters in `ATTENTION_REGISTRY` & `COMPRESSOR_REGISTRY` | Contract-tested reference implementations; empirical trade-offs vary by task and require task-specific distillation | Varies by backbone |
+
+> **Empirical Note:** Not all low-rank or subquadratic substitutions preserve teacher accuracy under short offline distillation budgets. Incomplete and degraded runs are explicitly labeled (`Status-Experimental`, `Status-Degraded`, or `Status-Negative_Result`) rather than omitted.
 
 ### ⚡ 30-Second Quickstart
 
