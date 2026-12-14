@@ -101,12 +101,20 @@ The following empirical verification table records physical hardware execution o
 | **Serving Integration Contracts** | vLLM PagedAttention & SGLang Radix Adapters | **PASS (Fail-Closed Contract)** | Strict fail-closed boundary raising `IntegrationNotImplementedError` when optional dependencies absent. |
 | **Master Notebook Suite** | 94 Jupyter demonstration tutorials | **PASS (94 verified)** | All 94 tutorial & benchmark notebooks verified with complete >=35 cell architectures and telemetry dashboards. |
 
+### Support & Verification Matrix (v2.4.0 Source vs. PyPI)
+
+To keep empirical claims unambiguous:
+- **Verified & Benchmarked Checkpoints (RTX 3090 24GB / RTX 4070):** Mechanisms backed by published Hugging Face weights, telemetry JSON, and independent evaluation logs under [`Hooshaai`](https://huggingface.co/Hooshaai) (e.g., `full_attention` `66.88%` and `padre_attention` `65.62%` on LLaVA-Qwen-0.5B ScienceQA; `adaptive_ranks` / `dobi_svd` SVD compression on RoBERTa SST-2 `79.47%`; `preconditioned_gdn` / `bam_umoe` on Qwen-2.5-0.5B WikiText-2). Negative/incomplete early runs are tagged `[Negative Result / Diagnostic]` or `Status-Experimental`.
+- **Registry Reference Implementations:** All remaining entries in `ATTENTION_REGISTRY` (`118`) and `COMPRESSOR_REGISTRY` (`89`) pass shape/causal-masking contract tests; treat modules without linked Hugging Face evaluation cards as experimental reference implementations until benchmarked on your target model.
+- **Distribution Versioning:** Source `main` is `v2.4.0`; the latest PyPI package release (`pip install neuralops`) is tracked at [pypi.org/project/neuralops](https://pypi.org/project/neuralops/).
+
 ### ⚡ 30-Second Quickstart
 
 ```bash
-# 1. Install NeuralOps with PyTorch core runtime from PyPI (v2.4.0)
-pip install "neuralops[core]==2.4.0"
-# (Bare `pip install neuralops==2.4.0` is a lightweight install containing metadata and torch-free utilities only; `import neuralops.api` requires PyTorch via `neuralops[core]`)
+# 1. Install NeuralOps with PyTorch core runtime from PyPI (latest release) or directly from GitHub source (v2.4.0)
+pip install "neuralops[core]"
+# Or install directly from main source for v2.4.0:
+# pip install "git+https://github.com/tahamajs/NeuralOps.git#egg=neuralops[core]"
 ```
 
 ```python
