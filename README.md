@@ -23,7 +23,9 @@
 [![Canonical 5-Format Ledger](https://img.shields.io/badge/%F0%9F%A4%97%205--Format%20Ledger-JSON%20%7C%20JSONL%20%7C%20CSV%20%7C%20MD%20%7C%20Parquet-orange)](https://huggingface.co/datasets/Hooshaai/neuralops-results)
 [![3D Visualizer Space](https://img.shields.io/badge/%F0%9F%8C%90%203D%20Space-Atlas%20%26%20Visualizer-indigo)](https://huggingface.co/spaces/Hooshaai/3d-neural-architecture-visualizer)
 [![Academic Monograph](https://img.shields.io/badge/Monograph-317%20Pages%20%7C%20205%20MB-red)](https://github.com/tahamajs/NeuralOps/releases/tag/academic-monographs)
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://tahamajs.github.io/NeuralOps/)
+[![Hoosha AI Portal](https://img.shields.io/badge/Hoosha%20AI-hoosha.page-3a5930)](https://hoosha.page/)
+[![Live Leaderboard](https://img.shields.io/badge/Leaderboard-629%20Runs%20Pareto-8fa382)](https://hoosha.page/leaderboard/)
+[![Documentation](https://img.shields.io/badge/docs-hoosha.page%2Fdocs-blue)](https://hoosha.page/docs/)
 
 ---
 
