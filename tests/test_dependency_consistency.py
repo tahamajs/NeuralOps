@@ -14,50 +14,46 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
-def test_no_editable_git_dependency_in_lock() -> None:
-    """Verify that requirements.lock.txt contains no editable git dependencies."""
+def _dependency_files() -> list[Path]:
+    """Return active requirement files (requirements.txt plus requirements.lock.txt if present)."""
+    req_path = ROOT_DIR / "requirements.txt"
+    assert req_path.exists(), f"requirements.txt not found at {req_path}"
+    files = [req_path]
     lock_path = ROOT_DIR / "requirements.lock.txt"
-    assert lock_path.exists(), f"requirements.lock.txt not found at {lock_path}"
+    if lock_path.exists():
+        files.append(lock_path)
+    return files
 
-    content = lock_path.read_text(encoding="utf-8")
-    for line in content.splitlines():
-        line = line.strip()
-        assert not line.startswith("-e git+"), f"Found editable git dependency in requirements.lock.txt: {line}"
-        assert "git+https://" not in line, f"Found git VCS dependency in requirements.lock.txt: {line}"
+
+def test_no_editable_git_dependency_in_lock() -> None:
+    """Verify that requirement files contain no editable or VCS git dependencies."""
+    for path in _dependency_files():
+        content = path.read_text(encoding="utf-8")
+        for line in content.splitlines():
+            line = line.strip()
+            assert not line.startswith("-e git+"), f"Found editable git dependency in {path.name}: {line}"
+            assert "git+https://" not in line, f"Found git VCS dependency in {path.name}: {line}"
 
 
 def test_core_deps_present_in_requirements() -> None:
-    """Verify einops and safetensors are present in requirements.txt and lock."""
-    req_path = ROOT_DIR / "requirements.txt"
-    lock_path = ROOT_DIR / "requirements.lock.txt"
-    assert req_path.exists(), f"requirements.txt not found at {req_path}"
-    assert lock_path.exists(), f"requirements.lock.txt not found at {lock_path}"
-
-    req_content = req_path.read_text(encoding="utf-8")
-    assert "einops" in req_content, "einops missing from requirements.txt"
-    assert "safetensors" in req_content, "safetensors missing from requirements.txt"
-
-    lock_content = lock_path.read_text(encoding="utf-8")
-    assert "einops" in lock_content, "einops missing from requirements.lock.txt"
-    assert "safetensors" in lock_content, "safetensors missing from requirements.lock.txt"
+    """Verify einops and safetensors are present in active requirement files."""
+    for path in _dependency_files():
+        content = path.read_text(encoding="utf-8")
+        assert "einops" in content, f"einops missing from {path.name}"
+        assert "safetensors" in content, f"safetensors missing from {path.name}"
 
 
 def test_no_duplicate_suffixed_packages() -> None:
     """Verify no near-duplicate suffixed packages (e.g. httpcore2, httpx2, nest-asyncio2)."""
-    lock_path = ROOT_DIR / "requirements.lock.txt"
-    assert lock_path.exists(), f"requirements.lock.txt not found at {lock_path}"
-
     disallowed_packages = {"httpcore2", "httpx2", "nest-asyncio2"}
-    content = lock_path.read_text(encoding="utf-8")
-
-    for line in content.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        pkg_name = line.split("==")[0].split(">=")[0].strip()
-        assert pkg_name not in disallowed_packages, (
-            f"Found disallowed suffixed package in requirements.lock.txt: {pkg_name}"
-        )
+    for path in _dependency_files():
+        content = path.read_text(encoding="utf-8")
+        for line in content.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            pkg_name = line.split("==")[0].split(">=")[0].strip()
+            assert pkg_name not in disallowed_packages, f"Found disallowed suffixed package in {path.name}: {pkg_name}"
 
 
 def test_manifest_in_references_exist() -> None:

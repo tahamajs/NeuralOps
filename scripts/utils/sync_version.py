@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-CANONICAL_RELEASE_DATE = "2026-11-08"
+CANONICAL_RELEASE_DATE = "2026-12-14"
 
 
 def get_canonical_version() -> str:
@@ -79,8 +79,10 @@ def sync_citation_cff(version: str, check: bool) -> list[str]:
     if not path.exists():
         return drifts
     content = path.read_text(encoding="utf-8")
-    new_content = re.sub(r"^version:\s*.*$", f"version: {version}", content, flags=re.M)
-    new_content = re.sub(r"^date-released:\s*.*$", f"date-released: {CANONICAL_RELEASE_DATE}", new_content, flags=re.M)
+    new_content = re.sub(r"^version:\s*.*$", f'version: "{version}"', content, flags=re.M)
+    new_content = re.sub(
+        r"^date-released:\s*.*$", f'date-released: "{CANONICAL_RELEASE_DATE}"', new_content, flags=re.M
+    )
     if new_content != content:
         drifts.append(f"{path}: version ({version}) or date-released ({CANONICAL_RELEASE_DATE}) out of sync")
         if not check:

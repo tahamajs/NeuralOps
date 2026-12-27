@@ -48,5 +48,7 @@ def test_changelog_filesystem_claims() -> None:
         # Must explicitly note deprecation / planned removal
         assert "operations/ deprecated, removal planned" in changelog_content
 
-    status_file = ROOT_DIR / "docs" / "DIRECTORY_MODERNIZATION_STATUS.md"
-    assert status_file.exists(), "docs/DIRECTORY_MODERNIZATION_STATUS.md must document migration status"
+    migration_guide = ROOT_DIR / "docs" / "MIGRATION_GUIDE.md"
+    migrations_readme = ROOT_DIR / "docs" / "migrations" / "README.md"
+    assert migration_guide.exists(), "docs/MIGRATION_GUIDE.md must document migration status"
+    assert migrations_readme.exists(), "docs/migrations/README.md must document migration status"

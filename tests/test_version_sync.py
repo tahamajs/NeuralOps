@@ -45,12 +45,12 @@ def test_all_version_sources_agree() -> None:
 
     # 4. CITATION.cff
     citation_text = (ROOT_DIR / "CITATION.cff").read_text(encoding="utf-8")
-    m_cff = re.search(r"^version:\s*(\S+)", citation_text, re.M)
+    m_cff = re.search(r'^version:\s*["\']?([^"\'\s]+)["\']?', citation_text, re.M)
     assert m_cff is not None, "version not found in CITATION.cff"
     assert m_cff.group(1) == canonical_version, f"CITATION.cff version {m_cff.group(1)} != {canonical_version}"
-    m_date = re.search(r"^date-released:\s*(\S+)", citation_text, re.M)
+    m_date = re.search(r'^date-released:\s*["\']?([^"\'\s]+)["\']?', citation_text, re.M)
     assert m_date is not None, "date-released not found in CITATION.cff"
-    assert m_date.group(1) == "2026-11-08", f"CITATION.cff date-released {m_date.group(1)} != 2026-11-08"
+    assert m_date.group(1) == "2026-12-14", f"CITATION.cff date-released {m_date.group(1)} != 2026-12-14"
 
     # 5. SECURITY.md
     security_text = (ROOT_DIR / "SECURITY.md").read_text(encoding="utf-8")
