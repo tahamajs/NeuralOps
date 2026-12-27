@@ -7,7 +7,6 @@ include SECURITY.md
 include CODE_OF_CONDUCT.md
 include docs/ROADMAP.md
 include requirements.txt
-include requirements.lock.txt
 
 include neuralops/py.typed
 include neuralops/core/deprecated_aliases.json
@@ -23,7 +22,6 @@ recursive-include neuralops *.h
 recursive-include neuralops *.json
 
 prune tests
-prune benchmarks
 prune scripts
 prune results
 prune paper
@@ -31,11 +29,8 @@ prune docs
 prune academic
 prune logs
 prune _archive
-prune neuralops/_archive
-prune neuralops/core/_archive
-prune neuralops/attentions/_legacy
-prune neuralops/compression_engine/_legacy
-prune neuralops/data/glue_data
+prune .agent
+prune .agents
 
 prune build
 prune dist
