@@ -163,9 +163,12 @@ def test_no_secret_leaks():
         "private_key": re.compile(r"-----BEGIN (?:[A-Z0-9_-]+ )?PRIVATE KEY-----"),
     }
 
-    # Files that define security scanners or this test suite itself
+    # Files that define security scanners, this test suite, or synthetic secret-pattern unit tests
     exempt_files = {
         "tests/test_code_quality.py",
+        "tests/benchmarks/results/test_hf_sync.py",
+        "tests/benchmarks/test_hub_uploader_compat.py",
+        "tests/benchmarks/test_secret_patterns.py",
         "neuralops/models/hub.py",
         "neuralops/benchmarks/results/hf_sync.py",
     }

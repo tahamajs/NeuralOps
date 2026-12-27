@@ -274,7 +274,7 @@ def main() -> int:
     parser.add_argument(
         "--output-file",
         type=Path,
-        default=Path("docs/results/benchmarks_long_context_scaling.json"),
+        default=Path("results/benchmarks_long_context_scaling.json"),
         help="Target output JSON path",
     )
     parser.add_argument("--device", type=str, default="cuda:0")

@@ -138,7 +138,7 @@ Every custom Triton kernel module added to `neuralops/ops/triton/` **must** sati
 ### Test Directory Layout Rules
 - Subsystem tests belong strictly in `tests/<subsystem>/` mirroring `neuralops/<subsystem>/`.
 - Do not add new flat test files to the root `tests/` directory unless they are cross-cutting conformance or end-to-end integration tests.
-- CI enforces this structure via `python scripts/ci/check_test_layout.py`.
+- CI runs linting, strict typing on `_v2` benchmark modules, and the CPU test suite via `.github/workflows/ci.yml`.
 
 ### Execution Tiers
 1. **CPU Smoke (Fast)**:
