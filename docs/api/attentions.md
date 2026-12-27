@@ -36,7 +36,7 @@ The physical attention mechanisms are organized into 14 foundational architectur
 > - **115 Physical Classes:** Distinct `torch.nn.Module` classes physically compiled with verified 3-level fallback implementations.
 > - **116 Active Registry Keys:** 115 unique physical modules + 1 canonical direct alias (`svd_attention` -> `SVDLinearAttention`).
 > - **Extensible Catalog (116–131):** Extended architectural registry slots (e.g., `chunk_gla_attention`, `multi_scale_retention`, `rwkv6_linear_attention`, `randomized_svd_attention`, `fused_recurrent_attention`) available for future synthetic scaling and hybrid research experiments.
-> For the complete per-class complexity, dispatch backend, and operator tables, refer to [ATTENTION_TAXONOMY_CATALOG.md](../ATTENTION_TAXONOMY_CATALOG.md).
+> For architectural deep dives and published model checkpoints, refer to [Model Zoo](../model_zoo.md) and [Codebase Architecture](../codebase_architecture/README.md).
 > All benchmark results, execution logs, and LaTeX tables are publicly mirrored at:
 > 👉 **[https://huggingface.co/datasets/Hooshaai/neuralops-results](https://huggingface.co/datasets/Hooshaai/neuralops-results)**
 

@@ -114,11 +114,11 @@ neuralops export --output-dir results/benchmarks/ --format all
 
 ## 📚 Architectural Documentation Roadmap
 
-- [🏛️ Full Framework Architecture (7 Structural Layers)](ARCHITECTURE.md)
-- [📦 Modular Surgical Delta Protocol (97% Storage Savings)](MODULAR_SURGICAL_DELTA_SPEC.md)
-- [⚡ Offline Teacher Representation Caching Guide](OFFLINE_TEACHER_CACHING_GUIDE.md)
+- [🏛️ Full Framework Architecture](codebase_architecture/README.md)
+- [📦 In-Place Model Surgery Guide](guides/attention_surgery.md)
+- [⚡ 6-Pillar Knowledge Distillation Architecture](codebase_architecture/07_SIX_PILLAR_KNOWLEDGE_DISTILLATION.md)
 - [🦁 Hooshaai Model Zoo Catalog (432 Models)](model_zoo.md)
 - [🔬 82-Compressor Multi-Rank Ledger Catalog](COMPRESSOR_ZOO_CATALOG.md)
-- [📑 115 Attention Mechanisms Taxonomy](ATTENTION_TAXONOMY_CATALOG.md)
+- [📑 Attention Mechanisms API & Taxonomy](api/attentions.md)
 - [💻 Production CLI Reference Guide](CLI_REFERENCE.md)
 - [🛡️ Security Policies & Fail-Closed Protocols](security.md)
