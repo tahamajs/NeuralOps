@@ -95,7 +95,10 @@ def test_security_md_supports_current_major() -> None:
 
 def test_cuda_pyproject_forms_match_main() -> None:
     """Verify pyproject.cuda.toml matches pyproject.toml forms and has no build-time torch."""
-    import tomllib
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+        import tomli as tomllib  # type: ignore[no-redef]
 
     with open(ROOT_DIR / "pyproject.toml", "rb") as f:
         main_data = tomllib.load(f)
