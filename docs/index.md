@@ -106,14 +106,14 @@ NeuralOps bans hardcoded numeric fallbacks and unverified placeholder outputs. T
 -   :material-rocket-launch: __[Quickstart Guide](QUICKSTART.md)__
     Install NeuralOps, execute in-place attention surgery, compress models, and deploy continuous batching serving in under 5 minutes.
 
--   :material-view-dashboard: __[Telemetry Dashboard](dashboard.html)__
+-   :material-view-dashboard: __[Telemetry Dashboard](visualization/dashboard.html)__
     Live GPU telemetry, dynamic VRAM tracking, throughput metrics, and hardware temperature monitor.
 
--   :material-chart-bell-curve: __[Ada Roofline Interactive](roofline_interactive.html)__
+-   :material-chart-bell-curve: __[Ada Roofline Interactive](visualization/roofline_interactive.html)__
     Explore arithmetic intensity vs. attained TFLOPS across all 58 Triton and 140 native CUDA modules.
 
--   :material-cube-scan: __[3D Attention Lab](visualizer/index.html)__
-    WebGL 3D interactive atlas inspecting the latent manifolds of all registered attention mechanisms and compressors. Also explore the standalone __[3D Latent Manifold](visualizer/latent_manifold.html)__.
+-   :material-cube-scan: __[3D Attention Lab](https://huggingface.co/spaces/Hooshaai/3d-neural-architecture-visualizer)__
+    WebGL 3D interactive atlas inspecting the latent manifolds of all registered attention mechanisms and compressors. Also explore the standalone __[3D Latent Manifold](visualization/visualizer/latent_manifold.html)__.
 
 -   :material-database-search: __[HuggingFace Benchmark Dataset](https://huggingface.co/datasets/Hooshaai/neuralops-results)__
     Official published empirical benchmark telemetry, latency, perplexity, and error records across all unified modules.

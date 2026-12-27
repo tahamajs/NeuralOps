@@ -4,7 +4,7 @@ NeuralOps implements **26 canonical Triton JIT kernel modules (housing 62 unifie
 
 [![Release](https://img.shields.io/badge/release-v2.4.0-blue.svg)](https://github.com/tahamajs/NeuralOps/releases/tag/v2.4.0)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Benchmark%20Ledger-Hooshaai%2Fneuralops--results-ffcc00)](https://huggingface.co/datasets/Hooshaai/neuralops-results)
-[![Interactive Roofline](https://img.shields.io/badge/%E2%9A%A1%20Interactive%20Roofline-RTX%204070-blue)](../roofline_interactive.html)
+[![Interactive Roofline](https://img.shields.io/badge/%E2%9A%A1%20Interactive%20Roofline-RTX%204070-blue)](../visualization/roofline_interactive.html)
 [![Hardware Verified](https://img.shields.io/badge/Hardware%20Verified-RTX%204070%20(SM%208.9)-76B900?logo=nvidia&logoColor=white)](https://huggingface.co/datasets/Hooshaai/neuralops-results)
 
 ---

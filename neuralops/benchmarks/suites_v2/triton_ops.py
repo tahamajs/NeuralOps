@@ -55,7 +55,7 @@ class TritonOpsBenchmark(AbstractBaseBenchmark):
         self.warmup_iterations = custom.get("warmup_iterations", 3)
         self.benchmark_iterations = custom.get("benchmark_iterations", 10)
 
-        self.start_time = torch.cuda.Event(enable_timing=True)
+        self.start_time = time.perf_counter()
         self.results_table: List[Dict[str, Any]] = []
 
     @staticmethod
@@ -113,7 +113,7 @@ class TritonOpsBenchmark(AbstractBaseBenchmark):
     def run_iteration(
         self,
         step: int,
-        kernel_name: str,
+        kernel_name: str = "linear_attn",
         **kwargs: Any,
     ) -> Dict[str, float]:
         self.flush_l2_cache()
@@ -207,9 +207,7 @@ class TritonOpsBenchmark(AbstractBaseBenchmark):
             step += 1
 
     def generate_summary(self) -> ExecutionSummary:
-        duration = _sanitize_float(
-            torch.cuda.Event(enable_timing=True) - getattr(self, "start_time", torch.cuda.Event(enable_timing=True))
-        )
+        duration = _sanitize_float(time.perf_counter() - getattr(self, "start_time", time.perf_counter()))
         total = len(self.results_table)
         passed = sum(1 for r in self.results_table if r.get("status") == "PASS")
         failed_runtime = total - passed

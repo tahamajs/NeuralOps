@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import math
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Protocol, cast
 
 import torch
 import torch.nn as nn
@@ -30,6 +30,16 @@ except ImportError:
 from neuralops.core.registry import create_attention
 
 logger = logging.getLogger(__name__)
+
+
+class _CudaEvent(Protocol):
+    def record(self) -> None: ...
+    def elapsed_time(self, end_event: _CudaEvent) -> float: ...
+
+
+def _create_cuda_event() -> _CudaEvent:
+    event_ctor: Callable[..., _CudaEvent] = cast(Callable[..., _CudaEvent], torch.cuda.Event)
+    return event_ctor(enable_timing=True)
 
 
 class AttentionBenchmark(AbstractBaseBenchmark):
@@ -71,7 +81,7 @@ class AttentionBenchmark(AbstractBaseBenchmark):
         else:
             self.dtypes = ["fp32"]
 
-        self.start_time = torch.cuda.Event(enable_timing=True)
+        self.start_time = time.perf_counter()
         self.results_table: List[Dict[str, Any]] = []
 
     def _resolve_torch_dtype(self, dtype_str: str) -> torch.dtype:
@@ -91,7 +101,7 @@ class AttentionBenchmark(AbstractBaseBenchmark):
     def run_iteration(
         self,
         step: int,
-        mechanism: str,
+        mechanism: str = "standard",
         batch_size: int = 1,
         seq_len: int = 128,
         head_dim: int = 64,
@@ -254,9 +264,7 @@ class AttentionBenchmark(AbstractBaseBenchmark):
             step += 1
 
     def generate_summary(self) -> ExecutionSummary:
-        duration = _sanitize_float(
-            torch.cuda.Event(enable_timing=True) - getattr(self, "start_time", torch.cuda.Event(enable_timing=True))
-        )
+        duration = _sanitize_float(time.perf_counter() - getattr(self, "start_time", time.perf_counter()))
         total = len(self.results_table)
         passed = sum(1 for r in self.results_table if r.get("status") == "PASS")
         failed_oom = sum(1 for r in self.results_table if r.get("status") == "FAILED_OOM")
@@ -337,8 +345,8 @@ class AttentionBenchmarkSuite:
                 check=False,
             )
             git_dirty = len(status_res.stdout.strip()) > 0
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Failed to collect git metadata: %s", exc)
 
         suites = getattr(self.config, "suites", ())
         if not suites:
@@ -361,7 +369,8 @@ class AttentionBenchmarkSuite:
                             if mech == "cosformer":
                                 from neuralops.layers.linear.cosformer import CosformerAttention
 
-                                mod = CosformerAttention(dim=dim, num_heads=num_heads).to(device=device)
+                                cosformer_ctor = cast(Callable[..., nn.Module], CosformerAttention)
+                                mod = cosformer_ctor(dim=dim, num_heads=num_heads).to(device=device)
                             else:
                                 from neuralops.core.registry import create_attention
 
@@ -377,8 +386,8 @@ class AttentionBenchmarkSuite:
 
                             # Timing measurement
                             if device.type == "cuda" and torch.cuda.is_available():
-                                start_event = torch.cuda.Event(enable_timing=True)
-                                end_event = torch.cuda.Event(enable_timing=True)
+                                start_event = _create_cuda_event()
+                                end_event = _create_cuda_event()
                                 torch.cuda.synchronize()
                                 start_event.record()
                                 with torch.no_grad():

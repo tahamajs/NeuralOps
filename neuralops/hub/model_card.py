@@ -65,6 +65,7 @@ def compute_verification_badge(
         return ("Status-Degraded", "yellow")
     return ("Status-Negative_Result", "orange")
 
+
 ZOO_SPECS: dict[str, dict[str, Any]] = {
     "bert_attention": {
         "display_name": "BERT-Base Subquadratic Attention Zoo",

@@ -50,7 +50,7 @@ except ImportError:
 
 from transformers.generation import GenerationMixin
 
-__all__ = ["NeuralOpsPreTrainedModel", "NeuralOpsModel", "NeuralOpsForCausalLM"]
+__all__ = ["NeuralOpsConfig", "NeuralOpsPreTrainedModel", "NeuralOpsModel", "NeuralOpsForCausalLM"]
 
 
 class NeuralOpsPreTrainedModel(PreTrainedModel):

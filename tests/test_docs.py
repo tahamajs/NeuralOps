@@ -20,15 +20,16 @@ REQUIRED_DOCS = [
     "CODE_OF_CONDUCT.md",
     "SECURITY.md",
     "CITATION.cff",
-    "docs/API_REFERENCE.md",
-    "docs/ARCHITECTURE.md",
-    "docs/MIGRATION_GUIDE.md",
-    "docs/TROUBLESHOOTING.md",
+    "docs/index.md",
     "docs/QUICKSTART.md",
+    "docs/MIGRATION_GUIDE.md",
+    "docs/CLI_REFERENCE.md",
+    "docs/ROADMAP.md",
     "docs/RENAME_MAP.md",
-    "docs/HUGGINGFACE_UPLOAD.md",
-    "docs/COMPARISON.md",
-    "docs/api/api.md",
+    "docs/codebase_architecture/README.md",
+    "docs/api/attentions.md",
+    "docs/api/compression.md",
+    "docs/api/kernels.md",
 ]
 
 

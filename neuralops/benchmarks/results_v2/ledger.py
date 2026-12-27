@@ -6,11 +6,13 @@ Atomic storage writer to JSONL, SQLite, and Parquet (AGENTS.md Rule 4.3).
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 import sqlite3
-from typing import Any
 
 from neuralops.benchmarks.results_v2.record import CanonicalRecord
+
+logger = logging.getLogger(__name__)
 
 try:
     import pyarrow as pa
@@ -129,5 +131,5 @@ class BenchmarkLedger:
                     pq.write_table(combined_table, str(self.parquet_path))
                 else:
                     pq.write_table(new_table, str(self.parquet_path))
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Failed to write Parquet ledger at %s: %s", self.parquet_path, exc)

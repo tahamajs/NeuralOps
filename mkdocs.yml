@@ -71,104 +71,18 @@ extra:
       link: https://huggingface.co/datasets/Hooshaai/neuralops-results
 
 exclude_docs: |
-  /index.html
-  visualizer/README.md
-  visualizer/DEMO.md
-  visualizer/DETAIL_AUDIT.md
-  visualizer/docs/*
-  visualizer/docs/**/*
-  visualization/*
-  visualization/**/*
-  Attention_Visualization_Dashboard/*
-  Attention_Visualization_Dashboard/**/*
-  Mapping_Apply_the_Attention_Style_Interactive_Dashboard_to_ALL_Transformer_Components/*
-  Mapping_Apply_the_Attention_Style_Interactive_Dashboard_to_ALL_Transformer_Components/**/*
-  archive/*
-  archive/**/*
-  archive_reports/*
-  archive_reports/**/*
-  audit/*
-  audit/**/*
-  blog/*
-  blog/**/*
-  content/*
-  content/**/*
-  app/*
-  app/**/*
-  developer_notes/*
-  developer_notes/**/*
-  huggingface/*
-  huggingface/**/*
-  integrations/*
-  integrations/**/*
-  internal_notes/*
-  internal_notes/**/*
-  module_metadata/*
-  module_metadata/**/*
-  presentation/*
-  presentation/**/*
-  results/*
-  results/**/*
-  roadmap/*
-  roadmap/**/*
-  scripts/*
-  scripts/**/*
-  surgery/*
-  surgery/**/*
-  reports/README.md
-  reports/ACADEMIC_COMPREHENSIVE_AUDIT_AND_MIGRATION_SPEC.md
-  reports/BENCHMARK_CLEANUP_AND_STANDARDIZATION_PLAN.md
-  reports/BENCHMARK_ECOSYSTEM_DEEP_AUDIT_AND_ACTION_PLAN.md
-  reports/BENCHMARK_ECOSYSTEM_EXHAUSTIVE_USER_GUIDE_AND_AUDIT.md
-  reports/BENCHMARK_EXHAUSTIVE_CODEBASE_CLEANUP_AND_REFACTORING_SPEC.md
-  reports/BENCHMARK_MASTER_AUDIT_USER_GUIDE_AND_REFACTORING_SPEC.md
-  reports/BENCHMARK_STORAGE_AND_CONFIG_ARCHITECTURE_PLAN.md
-  reports/BENCHMARK_UNIFIED_STORAGE_CONFIGURATION_AND_EXECUTION_STANDARD.md
-  reports/DIRECTORY_ARCHITECTURE_BLUEPRINT_2026-11-04.md
-  reports/FINAL_CERTIFICATION_20261019.md
-  reports/KD_EXPERIMENT_SUMMARY.md
-  reports/MULTI_AGENT_*
-  reports/NEURALOPS_BENCHMARK_ECOSYSTEM_MASTER_ENCYCLOPEDIA.md
-  reports/PHASE1_EFFICIENCY_SWEEP_AUDIT_REPORT.md
-  reports/QWEN_WIKITEXT2_KD_ABLATION_MASTER_REPORT.md
-  reports/RESULTS_INDEX.md
-  reports/SCRIPTS_FORENSIC_AUDIT_2026-11-04.md
-  reports/SKILL_DISCOVERY_LOG.md
-  reports/SKILL_EVALUATION_MATRIX.md
-  reports/TRITON_26_KERNELS_COMPREHENSIVE_REPORT.md
-  reports/ULTIMATE_BENCHMARK_ECOSYSTEM_AUDIT_AND_4AGENT_EXECUTION_BLUEPRINT.md
-  reports/UNIFIED_BENCHMARK_CONFIG_TRACKING_ARCHITECTURE_SPEC.md
-  README_DETAIL.md
-  DIRECTORY_MODERNIZATION_STATUS.md
-  reports/archive/*
-  reports/archive/**/*
-  reports/benchmarks/*
-  reports/benchmarks/**/*
-  AUDIT_*
-  SURGERY_*
-  *_verification.md
-  recipe-*
-  ACADEMIC_BAD_RESULTS_REPORT_*
-  Attention_Mechanisms_For_Paper.md
-  CLI_DECISION_BRIEF.md
-  COMPLETE_RESEARCH_GUIDE.md
-  CONTRIBUTING_TESTING.md
-  DEPLOYMENT.md
-  KERNEL_COMPLETION_REPORT.md
-  KERNEL_GAP_AUDIT.md
-  NOTEBOOK_UPDATE_GUIDE.md
-  ROADMAP_V1_7_DX_AND_ECOSYSTEM.md
-  SERVING_FRAMEWORKS_SYNC_PLAN.md
-  SERVING_INTEGRATION_REPORT.md
-  START_HERE.md
-  phase1-version-decision.md
-  fallback_list.md
+  BERT_ATTENTION_ZOO_TRAINING_PLAN.md
+  roadmap/TENSORRT_LLM_PLAN.md
+  benchmarks/FIXES.md
 
 nav:
   - Home: index.md
   - Quickstart: QUICKSTART.md
-  - Troubleshooting: TROUBLESHOOTING.md
   - Migration Guide: MIGRATION_GUIDE.md
+  - Migrations:
+      - Migration Overview: migrations/README.md
+      - v1 to v2: migrations/v1_to_v2.md
+      - v2.3 to v2.4: migrations/v2.3_to_v2.4.md
   - Guides:
       - Getting Started: guides/getting_started.md
       - How NeuralOps Works: guides/how_neuralops_works.md
@@ -176,13 +90,17 @@ nav:
       - Model Compression: guides/model_compression.md
       - Kernel Dispatch: guides/kernel_dispatch.md
       - Production Serving: guides/production_serving.md
+      - Deployment Guide: DEPLOYMENT.md
+  - Surgery Framework:
+      - Surgery Pipeline: surgery/pipeline.md
+      - Surgery Recipe: surgery/recipe.md
+      - Surgery Registry: surgery/registry.md
+      - Surgery Validation: surgery/validation.md
   - Visualizer & Dashboards:
-      - Architecture & Telemetry Dashboard: dashboard.html
-      - 3D Attention Lab & Atlas: visualizer/index.html
-      - 3D Latent Manifold Geometry: visualizer/latent_manifold.html
-      - Ada Roofline Interactive: roofline_interactive.html
+      - Architecture & Telemetry Dashboard: visualization/dashboard.html
+      - 3D Latent Manifold Geometry: visualization/visualizer/latent_manifold.html
+      - Ada Roofline Interactive: visualization/roofline_interactive.html
   - Architecture:
-      - Whole Framework Overview: ARCHITECTURE.md
       - Overview: codebase_architecture/README.md
       - Registry & Lazy Discovery: codebase_architecture/01_REGISTRY_AND_LAZY_DISCOVERY.md
       - 3-Level Fallback Dispatch: codebase_architecture/02_THREE_LEVEL_DISPATCH_HIERARCHY.md
@@ -195,21 +113,17 @@ nav:
       - Hardware Telemetry & Roofline: codebase_architecture/09_HARDWARE_TELEMETRY_AND_ROOFLINE_ENGINE.md
       - Benchmark Suite & Reproducibility: codebase_architecture/10_BENCHMARK_SUITE_AND_MANIFEST_REPRODUCIBILITY.md
   - API Reference:
-      - API Index: API_REFERENCE.md
-      - Core Python API: api/api.md
       - 131 Attention Mechanisms: api/attentions.md
       - 82 Compression Engines: api/compression.md
       - Kernels & 3-Level Dispatch: api/kernels.md
       - Serving Integrations: api/integrations.md
       - Results Ledger & Provenance: api/results_ledger.md
-      - CLI Reference: api/cli_reference.md
-  - Technical Specifications (v2.1.0):
+      - CLI Reference: CLI_REFERENCE.md
+  - Technical Specifications:
       - 82-Compressor Zoo Catalog: COMPRESSOR_ZOO_CATALOG.md
-      - 115 Attention Mechanisms Taxonomy: ATTENTION_TAXONOMY_CATALOG.md
-      - Modular Surgical Delta Specification: MODULAR_SURGICAL_DELTA_SPEC.md
-      - Offline Teacher Representation Caching: OFFLINE_TEACHER_CACHING_GUIDE.md
       - 5-Format Unified Persistence: BENCHMARK_PERSISTENCE_SPEC.md
-      - CUDA & Triton Systems Architecture: KERNEL_SYSTEMS_GUIDE.md
+      - Recipe Format Guide: recipe-format.md
+      - Recipe Language Specification: recipe-language-spec.md
   - Tutorials:
       - 01 Quickstart: tutorials/01_quickstart.md
       - 02 Roofline Analysis: tutorials/02_roofline.md
@@ -238,9 +152,7 @@ nav:
       - Systems, Surgery & Serving Ergonomics: ROADMAP_V1_7_SYSTEMS_AND_DEPLOYMENT.md
   - Ecosystem:
       - Model Zoo: model_zoo.md
-      - 3D Visualizer: visualizer.md
-      - Framework Comparison: COMPARISON.md
-      - Hugging Face Upload: HUGGINGFACE_UPLOAD.md
+      - 3D Visualizer: visualization/visualizer.md
       - Legacy Rename Map: RENAME_MAP.md
   - Changelog: changelog.md
   - Security: security.md

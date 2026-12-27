@@ -96,14 +96,14 @@ class NeedleInAHaystackBenchmark(AbstractBaseBenchmark):
         if limit is not None and isinstance(limit, int) and limit > 0:
             self.grid = self.grid[:limit]
 
-        self.start_time = torch.cuda.Event(enable_timing=True)
+        self.start_time = time.perf_counter()
         self.results_table: List[Dict[str, Any]] = []
 
     def run_iteration(
         self,
         step: int,
-        ctx_len: int,
-        depth: float,
+        ctx_len: int = 1024,
+        depth: float = 0.5,
         **kwargs: Any,
     ) -> Dict[str, float]:
         self.flush_l2_cache()
@@ -141,9 +141,8 @@ class NeedleInAHaystackBenchmark(AbstractBaseBenchmark):
             def eval_retrieval() -> torch.Tensor:
                 with torch.no_grad():
                     out = self.model(input_ids)
-                    if hasattr(out, "logits"):
-                        return out.logits
-                    return out
+                    logits: torch.Tensor = out.logits if hasattr(out, "logits") else out
+                    return logits
 
             latency_ms, _ = self.measure_latency(eval_retrieval, warmup=1, repeat=3)
 
@@ -223,9 +222,7 @@ class NeedleInAHaystackBenchmark(AbstractBaseBenchmark):
             step += 1
 
     def generate_summary(self) -> ExecutionSummary:
-        duration = _sanitize_float(
-            torch.cuda.Event(enable_timing=True) - getattr(self, "start_time", torch.cuda.Event(enable_timing=True))
-        )
+        duration = _sanitize_float(time.perf_counter() - getattr(self, "start_time", time.perf_counter()))
         total = len(self.results_table)
         passed = sum(1 for r in self.results_table if r.get("status") == "PASS")
         failed_runtime = total - passed

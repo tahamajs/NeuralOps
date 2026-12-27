@@ -11,7 +11,7 @@ The CLI is implemented via `neuralops.benchmarks.cli` using `argparse` with stru
 
 ## 1. Global Flags & Architecture Policy
 
-In accordance with [AGENTS.md Section 10](file:///Users/tahamajs/dev/Project/AGENTS.md#L273), the CLI follows strict configuration and operational contracts:
+In accordance with [AGENTS.md](../AGENTS.md), the CLI follows strict configuration and operational contracts:
 - **Configuration Precedence:** `defaults < config.yaml < environment variables < explicit CLI flags`.
 - **Fail-Closed Execution:** Explicit `--device cuda` fails closed if CUDA is unavailable; execution never silently falls back to CPU or mocks execution.
 - **Output Streaming:** When `--json` is supplied, stdout contains valid JSON only; progress diagnostics and notices are routed to stderr or suppressed.

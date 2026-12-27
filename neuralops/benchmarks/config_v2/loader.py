@@ -6,7 +6,6 @@ The single sanctioned entrypoint for loading benchmark YAMLs (Rule 3.3).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 import yaml
 from pydantic import ValidationError
 
@@ -17,7 +16,7 @@ from neuralops.core.exceptions import ConfigValidationError
 def parse_yaml_string(content: str) -> BenchmarkConfig:
     """Parse a YAML string into a strictly-validated BenchmarkConfig."""
     try:
-        raw: Any = yaml.safe_load(content)
+        raw: object = yaml.safe_load(content)
         if not isinstance(raw, dict):
             raise ConfigValidationError(f"Expected YAML mapping at root, got {type(raw).__name__}")
         return BenchmarkConfig(**raw)
@@ -35,3 +34,10 @@ def load_benchmark_config(path: str | Path) -> BenchmarkConfig:
 
     content = file_path.read_text(encoding="utf-8")
     return parse_yaml_string(content)
+
+
+__all__ = [
+    "ConfigValidationError",
+    "load_benchmark_config",
+    "parse_yaml_string",
+]

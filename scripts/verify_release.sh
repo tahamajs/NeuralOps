@@ -23,7 +23,7 @@ grep -c "2.4.0" CHANGELOG.md
 echo ""
 
 echo "--- Step 5: Critical file presence check ---"
-for f in CHANGELOG.md BREAKING_CHANGES.md docs/truth_audit.md issues/wave6_hotfix_backlog.md; do
+for f in CHANGELOG.md README.md pyproject.toml docs/MIGRATION_GUIDE.md; do
     if [ -f "$f" ] && [ -s "$f" ]; then
         echo "PRESENT: $f"
     else
