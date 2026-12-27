@@ -22,15 +22,7 @@ import torch.nn as nn
 from neuralops.benchmarks.core.base import AbstractBaseBenchmark, ExecutionSummary, _sanitize_float
 from neuralops.config.benchmark_schema import CompressionSweepParameters
 
-try:
-    from neuralops.compressors import COMPRESSOR_REGISTRY
-except ImportError:
-    try:
-        from neuralops.compression import COMPRESSOR_REGISTRY
-    except ImportError:
-        from neuralops.core.registry import COMPRESSOR_REGISTRY
-
-from neuralops.core.registry import create_compressor
+from neuralops.core.registry import COMPRESSOR_REGISTRY, create_compressor
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +35,8 @@ class _BenchmarkHostModule(nn.Module):
         self.fc2 = nn.Linear(out_features, out_features)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.fc2(self.act(self.fc1(x)))
+        out: torch.Tensor = self.fc2(self.act(self.fc1(x)))
+        return out
 
 
 def _count_module_params(model: nn.Module, compressor: Any = None) -> int:
@@ -92,20 +85,20 @@ class CompressionBenchmark(AbstractBaseBenchmark):
         self.warmup_iterations = custom.get("warmup_iterations", 2)
         self.benchmark_iterations = custom.get("benchmark_iterations", 5)
 
-        self.start_time = torch.cuda.Event(enable_timing=True)
+        self.start_time = time.perf_counter()
         self.results_table: List[Dict[str, Any]] = []
 
     def run_iteration(
         self,
         step: int,
-        compressor_name: str,
+        compressor_name: str = "svd",
         target_ratio: float = 0.50,
         **kwargs: Any,
     ) -> Dict[str, float]:
         self.flush_l2_cache()
 
         torch.manual_seed(42 + step)
-        host_model = _BenchmarkHostModule(self.dim, self.dim).to(device=self.device)
+        host_model: nn.Module = _BenchmarkHostModule(self.dim, self.dim).to(device=self.device)
         total_orig_params = _count_module_params(host_model)
 
         rank = max(4, int(self.dim * (1.0 - target_ratio)))
@@ -203,9 +196,7 @@ class CompressionBenchmark(AbstractBaseBenchmark):
             step += 1
 
     def generate_summary(self) -> ExecutionSummary:
-        duration = _sanitize_float(
-            torch.cuda.Event(enable_timing=True) - getattr(self, "start_time", torch.cuda.Event(enable_timing=True))
-        )
+        duration = _sanitize_float(time.perf_counter() - getattr(self, "start_time", time.perf_counter()))
         total = len(self.results_table)
         passed = sum(1 for r in self.results_table if r.get("status") == "PASS")
         failed_runtime = total - passed

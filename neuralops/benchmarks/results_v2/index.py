@@ -7,7 +7,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import sqlite3
-from typing import Any
 
 from neuralops.benchmarks.results_v2.record import CanonicalRecord
 
@@ -59,7 +58,7 @@ class ResultsIndex:
         conn.row_factory = sqlite3.Row
         try:
             query = "SELECT * FROM records WHERE 1=1"
-            params: list[Any] = []
+            params: list[str] = []
             if run_id is not None:
                 query += " AND run_id = ?"
                 params.append(run_id)

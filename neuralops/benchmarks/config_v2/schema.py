@@ -5,7 +5,6 @@ Follows AGENTS.md Section 3 rules (frozen, extra='forbid', tuple defaults).
 
 from __future__ import annotations
 
-from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 

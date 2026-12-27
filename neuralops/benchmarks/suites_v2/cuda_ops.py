@@ -12,6 +12,7 @@ CUDA ops benchmark suite evaluating native CUDA C++ kernels and 3-tier fallbacks
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any, Dict, List, Optional, Tuple
 
 import torch
@@ -53,8 +54,7 @@ class CudaOpsBenchmark(AbstractBaseBenchmark):
         self.warmup_iterations = custom.get("warmup_iterations", 2)
         self.benchmark_iterations = custom.get("benchmark_iterations", 5)
 
-        self.start_event = torch.cuda.Event(enable_timing=True)
-        self.start_event.record()
+        self.start_time = time.perf_counter()
         self.results_table: List[Dict[str, Any]] = []
 
     @staticmethod
@@ -95,7 +95,7 @@ class CudaOpsBenchmark(AbstractBaseBenchmark):
     def run_iteration(
         self,
         step: int,
-        kernel_name: str,
+        kernel_name: str = "cosformer",
         **kwargs: Any,
     ) -> Dict[str, float]:
         self.flush_l2_cache()
@@ -171,7 +171,7 @@ class CudaOpsBenchmark(AbstractBaseBenchmark):
             step += 1
 
     def generate_summary(self) -> ExecutionSummary:
-        duration = _sanitize_float(self.start_event.elapsed_time(torch.cuda.Event(enable_timing=True)))
+        duration = _sanitize_float(time.perf_counter() - getattr(self, "start_time", time.perf_counter()))
         total = len(self.results_table)
         passed = sum(1 for r in self.results_table if r.get("status") == "PASS")
         failed_runtime = total - passed

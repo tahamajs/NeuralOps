@@ -56,7 +56,7 @@ class ServingBenchmark(AbstractBaseBenchmark):
         if limit is not None and isinstance(limit, int) and limit > 0:
             self.batch_sizes = self.batch_sizes[:limit]
 
-        self.start_time = torch.cuda.Event(enable_timing=True)
+        self.start_time = time.perf_counter()
         self.results_table: List[Dict[str, Any]] = []
 
     def run_iteration(
@@ -161,9 +161,7 @@ class ServingBenchmark(AbstractBaseBenchmark):
             step += 1
 
     def generate_summary(self) -> ExecutionSummary:
-        duration = _sanitize_float(
-            torch.cuda.Event(enable_timing=True) - getattr(self, "start_time", torch.cuda.Event(enable_timing=True))
-        )
+        duration = _sanitize_float(time.perf_counter() - getattr(self, "start_time", time.perf_counter()))
         total = len(self.results_table)
         passed = sum(1 for r in self.results_table if r.get("status") == "PASS")
         failed_runtime = total - passed

@@ -14,8 +14,7 @@ Command-line entrypoint for executing knowledge distillation attention benchmark
 from __future__ import annotations
 
 import argparse
-import logging
-import sys
+import warnings
 
 from neuralops.benchmarks.kd.config import BenchmarkConfig
 from neuralops.benchmarks.kd.runner import KDRunner
@@ -142,8 +141,14 @@ def parse_args() -> BenchmarkConfig:
     )
 
 
-def main() -> None:
-    """CLI execution entrypoint."""
+def run_kd_cli() -> None:
+    """Deprecated module runner; prefer `neuralops benchmark --config <config>.yaml`."""
+    warnings.warn(
+        "Running `python -m neuralops.benchmarks.kd` is deprecated and will be removed in v3.0.0. "
+        "Use `neuralops benchmark --config <config>.yaml` instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     from neuralops.utils.logging_config import configure_logging
 
     configure_logging(level="INFO", dedup=True)
@@ -153,4 +158,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # DEPRECATED_ENTRYPOINT
+    run_kd_cli()
