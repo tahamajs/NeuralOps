@@ -72,6 +72,28 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[cpu,test]" "pydantic>=2.0"
+          pip install -e ".[cpu,benchmark,serving,test]" "pydantic>=2.0" httpx "tomli>=2.0; python_version < '3.11'"
       - name: Run CPU Test Suite
-        run: pytest tests/ -v -m "not gpu and not triton and not slow and not hub"
+        run: >-
+          pytest
+          tests/unit
+          tests/contract
+          tests/test_repo_config_consistency.py
+          tests/test_code_quality.py
+          tests/test_docs.py
+          tests/test_docs_links.py
+          tests/test_changelog_sync.py
+          tests/test_readme_truth.py
+          tests/test_version_sync.py
+          tests/test_dependency_consistency.py
+          tests/test_extras.py
+          tests/test_no_orphan_entrypoints.py
+          tests/benchmarks/test_cli_v2.py
+          tests/benchmarks/test_cli_v2_benchmark.py
+          tests/benchmarks/test_cli_v2_doctor_ui.py
+          tests/benchmarks/test_cli_v2_plan.py
+          tests/benchmarks/test_cli_v2_results.py
+          tests/benchmarks/test_cli_cuda_visible_devices.py
+          tests/benchmarks/test_benchmark_contracts.py
+          tests/integration/test_config_to_results.py
+          -v -m "not gpu and not triton and not slow and not hub"

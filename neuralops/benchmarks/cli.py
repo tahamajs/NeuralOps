@@ -2848,3 +2848,10 @@ def _legacy_main(argv: list[str] | None = None) -> int:
     from neuralops.benchmarks.cli_v2.main import main as v2_main
 
     return v2_main(argv)
+
+
+def __getattr__(name: str) -> Any:
+    """Provide backward-compatible access to deprecated ``main`` alias (removed in v3.0.0)."""
+    if name == "main":
+        return _legacy_main
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

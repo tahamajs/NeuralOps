@@ -7,10 +7,14 @@
 #   https://github.com/tahamajs/NeuralOps/graphs/contributors
 """Test that all declared extras are valid."""
 
-import tomllib
 from pathlib import Path
 
 import pytest
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+    import tomli as tomllib  # type: ignore[no-redef]
 
 
 REQUIRED_EXTRAS = [

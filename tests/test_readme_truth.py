@@ -11,8 +11,12 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
-import tomllib
 import pytest
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+    import tomli as tomllib  # type: ignore[no-redef]
 
 from scripts.docs.check_readme_sections import check_readme_sections
 
